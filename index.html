@@ -1,188 +1,37 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IA JOYA - Mendoza</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#5c1220;min-height:100vh;display:flex;justify-content:center;padding:10px}
-.app{width:100%;max-width:480px;height:92vh;display:flex;flex-direction:column;background:white;border-radius:28px;overflow:hidden}
-.header{background:#2b0a12;padding:14px;text-align:center;color:white}
-.robot-zone{text-align:center;padding:10px}
-#chat{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:88%;padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.5}
-.ia{background:#f0f0f0;align-self:flex-start}
-.yo{background:#5c1220;color:white;align-self:flex-end}
-.input-zone{display:flex;gap:8px;padding:10px;background:#f0f0f0}
-textarea{flex:1;padding:12px;border-radius:22px;border:1px solid #ccc;font-size:15px}
-button{padding:0 20px;border-radius:22px;background:#5c1220;color:white;border:none;font-weight:bold}
-a{color:#5c1220;font-weight:bold}
-</style>
-</head>
-<body>
-<div class="app">
-<div class="header"><h1>IA JOYA Mendoza</h1><p>Alquileres - Lugares - Vinos</p></div>
-<div class="robot-zone"><div>🤖🍷</div><div>Mendoza - Malbec - Sol - Vinedo</div></div>
-<div id="chat"><div class="msg ia">Hola, soy Joya, la IA de Mendoza Argentina que te facilitará todo respecto a nuestra provincia. Preguntame de alquileres, lugares o vinos.</div></div>
-<div class="input-zone">
-<textarea id="texto" rows="1" placeholder="Preguntame lo que quieras..."></textarea>
-<button type="button" onclick="enviar()">ENVIAR</button>
-</div>
-</div>
-<script>
-function agregar(t,c){var chat=document.getElementById("chat");var d=document.createElement("div");d.className="msg "+c;d.innerHTML=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
-function enviar(){var input=document.getElementById("texto");var t=input.value.trim();if(!t)return;agregar(t,"yo");input.value="";setTimeout(function(){responder(t);},300);}
-function detectarIdioma(m){
-if(/[\u4e00-\u9fff]/.test(m)) return "zh";
-if(/[\u0400-\u04ff]/.test(m)) return "ru";
-if(/[\u0600-\u06ff]/.test(m)) return "ar";
-if(/[\u0900-\u097f]/.test(m)) return "hi";
-if(m.includes("hello")||m.includes("rent")||m.includes("where")||m.includes("how much")||m.includes("please")||m.includes("degrees")||m.includes("temperature")) return "en";
-if(m.includes("hallo")||m.includes("bitte")||m.includes("wo ist")||m.includes("danke")||m.includes("miete")||m.includes("grad")) return "de";
-if(m.includes("ola")||m.includes("obrigado")||m.includes("aluguel")||m.includes("onde")||m.includes("por favor")||m.includes("graus")) return "pt";
-if(m.includes("bonjour")||m.includes("merci")||m.includes("location")||m.includes("ou est")||m.includes("degres")) return "fr";
-if(m.includes("ciao")||m.includes("grazie")||m.includes("affitto")||m.includes("dove")||m.includes("gradi")) return "it";
-return "es";
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IA JOYA - Mendoza</title><style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#5c1220;display:flex;justify-content:center;padding:10px}.app{width:100%;max-width:480px;height:92vh;display:flex;flex-direction:column;background:#fff;border-radius:28px;overflow:hidden}.header{background:#2b0a12;padding:14px;text-align:center;color:#fff}#chat{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px}.msg{max-width:88%;padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.5}.ia{background:#f0f0f0}.yo{background:#5c1220;color:#fff;align-self:flex-end}.input-zone{display:flex;gap:8px;padding:10px;background:#f0f0f0}textarea{flex:1;padding:12px;border-radius:22px;border:1px solid #ccc}button{padding:0 20px;border-radius:22px;background:#5c1220;color:#fff;border:none;font-weight:bold}a{color:#5c1220;font-weight:bold}</style></head><body><div class="app"><div class="header"><h1>IA JOYA Mendoza</h1><p>Alquileres - Lugares - Vinos</p></div><div id="chat"><div class="msg ia">Hola, soy Joya, la IA de Mendoza. Preguntame de alquileres, lugares, vinos, altura o clima.</div></div><div class="input-zone"><textarea id="texto" rows="1" placeholder="Preguntame..."></textarea><button onclick="enviar()">ENVIAR</button></div></div><script>
+// LUGARES: [clave, nombre, lat, lon, altura msnm]
+const L=[["capital","Ciudad de Mendoza",-32.89,-68.84,746],["godoy","Godoy Cruz",-32.92,-68.84,750],["guaymallen","Guaymallen",-32.90,-68.79,660],["las heras","Las Heras",-32.85,-68.83,720],["lujan","Lujan de Cuyo",-33.04,-68.88,918],["maipu","Maipu",-32.98,-68.79,715],["lavalle","Lavalle",-32.72,-68.59,650],["san martin","San Martin",-33.07,-68.47,653],["junin","Junin",-33.13,-68.72,658],["rivadavia","Rivadavia",-33.19,-68.46,658],["santa rosa","Santa Rosa",-33.44,-68.16,609],["la paz","La Paz",-33.46,-67.55,504],["tunuyan","Tunuyan",-33.57,-69.01,874],["tupungato","Tupungato",-33.37,-69.15,1072],["san carlos","San Carlos",-33.77,-69.04,928],["san rafael","San Rafael",-34.61,-68.33,666],["alvear","General Alvear",-35,-67.70,465],["malargue","Malargue",-35.47,-69.58,1416],["penitentes","Penitentes",-32.84,-69.84,2580],["uspallata","Uspallata",-32.59,-69.34,1891],["potrerillos","Potrerillos",-32.95,-69.21,1350],["cacheuta","Cacheuta",-33.02,-69.11,1238],["las lenas","Las Lenas",-35.14,-70.08,2240],["aconcagua","Aconcagua",-32.65,-70.01,6962],["puente del inca","Puente del Inca",-32.82,-69.91,2720],["villavicencio","Villavicencio",-32.52,-68.99,1750],["laguna del diamante","Laguna del Diamante",-34.10,-69.68,3300]];
+// VINOS: clave -> [nombre, sabor, hoja, tiempo, origen]
+const V={malbec:["Malbec - Tinto","Ciruela, mora, violeta y chocolate. Rey de Mendoza.","Hoja grande, 5 lobulos, verde oscuro.","Cosecha marzo-abril. Bueno a los 3 años.","Francia. Mejor: Lujan de Cuyo y Valle de Uco."],sauvignon:["Sauvignon Blanc - Blanco","Pomelo, maracuya, pasto cortado. Fresco y acido.","Hoja mediana, 5 lobulos, verde claro, forma de estrella.","Cosecha feb-marzo. Se toma joven.","Loira, Francia. Mejor: Marlborough y Valle de Uco."],chardonnay:["Chardonnay - Blanco","Manzana verde, limon, manteca si tiene madera.","Hoja mediana, casi redonda.","Cosecha feb-marzo.","Borgoña, Francia."],torrontes:["Torrontes - Blanco","Jazmin, rosas, durazno. Floral, unico de Argentina.","Hoja mediana, 5 lobulos.","Cosecha feb-marzo. Se toma joven.","Argentina. Mejor: Cafayate, Salta."],"cabernet sauvignon":["Cabernet Sauvignon - Tinto","Cassis, pimiento, cedro. Potente, guarda 10-20 años.","Hoja mediana, 5 lobulos en estrella.","Cosecha abril-mayo.","Burdeos, Francia."],merlot:["Merlot - Tinto","Cereza, ciruela roja, chocolate. Suave.","Hoja mediana, redondeada.","Cosecha marzo.","Burdeos, Francia."],"pinot noir":["Pinot Noir - Tinto","Frutilla, cereza, rosas. Elegante y liviano.","Hoja pequeña, casi redonda, 3 lobulos.","Cosecha feb-marzo.","Borgoña, Francia."],syrah:["Syrah - Tinto","Pimienta negra, mora, cuero.","Hoja mediana, alargada.","Cosecha marzo-abril.","Rodano, Francia."],tempranillo:["Tempranillo - Tinto","Cereza, vainilla, cuero. Vino de Rioja.","Hoja grande, 5 lobulos.","Cosecha feb-marzo.","Rioja, España."],bonarda:["Bonarda - Tinto","Mora, frambuesa, suave.","Hoja grande, alargada.","Cosecha marzo-abril.","Italia. Mejor: Mendoza Este."],"cabernet franc":["Cabernet Franc - Tinto","Pimiento, frambuesa, violeta.","Hoja mediana, 5 lobulos.","Cosecha marzo.","Loira, Francia."],tannat:["Tannat - Tinto","El mas tanico. Potente, oscuro.","Hoja grande, gruesa.","Cosecha abril.","Francia. Mejor: Uruguay."],sangiovese:["Sangiovese - Tinto","Cereza acida, tomate, hierbas. Chianti.","Hoja mediana.","Cosecha marzo-abril.","Toscana, Italia."],nebbiolo:["Nebbiolo - Tinto","Rosas, alquitran, cereza seca. Barolo.","Hoja mediana, 3 lobulos.","Cosecha octubre en Italia.","Piamonte, Italia."],zinfandel:["Zinfandel - Tinto","Mermelada de mora, pimienta.","Hoja grande.","Cosecha marzo.","Croacia. Mejor: California."],riesling:["Riesling - Blanco","Lima, manzana, acidez alta.","Hoja pequeña, redonda.","Ciclo largo, clima frio.","Alemania."],gewurztraminer:["Gewurztraminer - Blanco","Lichi, rosas, jengibre.","Hoja mediana, 3 lobulos.","Cosecha marzo.","Alsacia, Francia."],"pinot grigio":["Pinot Grigio - Blanco","Pera, manzana, limon. Liviano.","Hoja pequeña, casi redonda.","Cosecha febrero.","Veneto, Italia."],viognier:["Viognier - Blanco","Damasco, durazno, flores.","Hoja mediana, alargada.","Cosecha marzo.","Rodano, Francia."],chenin:["Chenin Blanc - Blanco","Manzana, miel, membrillo.","Hoja mediana.","Ciclo largo.","Loira, Francia."],semillon:["Semillon - Blanco","Miel, higo, limon.","Hoja mediana.","Ciclo medio.","Burdeos, Francia."],albarino:["Albariño - Blanco","Lima, durazno, salino. Ideal con mariscos.","Hoja mediana.","Ciclo medio.","Rias Baixas, España."],moscatel:["Moscatel - Blanco Dulce","Uva, miel, flores. Dulce.","Hoja grande.","Cosecha marzo.","Mediterraneo."],blend:["Blend - Mezcla","Mezcla de 2 o mas cepas. Ej: Malbec+Cabernet.","Varias hojas, varias cepas.","3-5 años, grandes 10-20 años.","Burdeos, Francia."],"red blend":["Red Blend - Corte Tinto","Solo tintas. Ej: Malbec+Merlot+Cabernet Franc.","Mezcla de hojas tintas.","3-5 años.","Burdeos. Mejor: Mendoza."],espumante:["Espumante - Burbujas","Manzana, pan tostado, limon.","Depende: Chardonnay o Pinot Noir.","2-3 años de 2da fermentacion.","Champagne, Francia."],rose:["Rosado - Rose","Frutilla, cereza, flores. Fresco.","Hoja de uva tinta, poco contacto.","Se toma joven.","Provenza, Francia."]};
+function A(t,c){let d=document.createElement("div");d.className="msg "+c;d.innerHTML=t;document.getElementById("chat").appendChild(d);d.scrollIntoView()}
+function enviar(){let i=document.getElementById("texto"),t=i.value.trim();if(!t)return;A(t,"yo");i.value="";setTimeout(()=>responder(t),200)}
+function lug(m){return L.find(x=>m.includes(x[0]))||L[0]}
+function vin(m){return Object.keys(V).find(k=>m.includes(k))?V[Object.keys(V).find(k=>m.includes(k))]:null}
+function links(l,T){let q=encodeURIComponent(l[1]+", Mendoza, Argentina");return `<br><br><a href='https://www.airbnb.com.ar/s/${encodeURIComponent(l[1])}/homes' target='_blank'>${T} ${l[1]}</a><br><a href='https://www.booking.com/searchresults.es.html?ss=${q}' target='_blank'>Ver Booking en ${l[1]}</a><br><a href='https://maps.google.com/?q=${q}' target='_blank'>Ver Mapa de ${l[1]}</a>`}
+async function clima(l){A("Buscando grados en vivo en "+l[1]+"...","ia");try{let r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l[2]}&longitude=${l[3]}&current=temperature_2m`),j=await r.json(),c=j.current.temperature_2m,f=(c*9/5+32).toFixed(1);A(`En <b>${l[1]}</b> ahora hace:<br><b>${c}° Centigrados (C)</b><br><b>${f}° Fahrenheit (F)</b>`,"ia")}catch(e){A("No pude traer los grados en vivo.","ia")}}
+async function responder(o){
+let m=o.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""), l=lug(m), v=vin(m);
+let es=/(clima|grados|temperatura|frio|calor|llueve|weather|degrees)/.test(m), al=/(altura|altitud|msnm|nivel del mar|altitude)/.test(m), vi=/(vino|wine|vinho|blend|organico|premiados|mejor vino|hoja|cepa|tintos|blancos)/.test(m)||v;
+// ALTURA
+if(al){if(/(todas|todos|18|lista)/.test(m)){let s=L.slice(0,18).sort((a,b)=>b[4]-a[4]).map(x=>`🏔️ <b>${x[1]}:</b> ${x[4]} msnm`).join("<br>");A("<b>ALTURA - 18 DEPARTAMENTOS</b><br><br>"+s+"<br><br>Mas alto: Malargue. Mas bajo: General Alvear.","ia")}else A(`<b>${l[1]}</b><br>Altura: <b>${l[4]} metros (msnm)</b>`,"ia");return}
+// VINOS
+if(vi){
+if(m.includes("organico")){A("<b>Organico vs Normal</b><br><b>ORGANICO:</b> Sin pesticidas, levaduras naturales, menos sulfitos, mas puro.<br><b>NORMAL:</b> Con pesticidas, levaduras de laboratorio, mas sulfitos.","ia");return}
+if(m.includes("premiad")||m.includes("mejor vino")||m.includes("top")){A("<b>TOP 3 MUNDIAL</b><br>🥇 <b>1. Chateau Petrus</b> - Burdeos, Merlot. +3.000 USD.<br>🥈 <b>2. Romanee-Conti</b> - Borgoña, Pinot Noir. +15.000 USD.<br>🥉 <b>3. Vega Sicilia Unico</b> - España, Tempranillo.<br><b>Mas premiados:</b> Burdeos, Borgoña, Toscana, Rioja, Napa, Valle de Uco.","ia");return}
+if(m.includes("tintos")){A("<b>TINTOS:</b> Malbec, Cabernet Sauvignon, Merlot, Syrah, Pinot Noir, Tempranillo, Bonarda, Cabernet Franc, Petit Verdot, Tannat, Sangiovese, Nebbiolo, Zinfandel.","ia");return}
+if(m.includes("blancos")){A("<b>BLANCOS:</b> Sauvignon Blanc, Chardonnay, Torrontes, Riesling, Gewurztraminer, Pinot Grigio, Viognier, Chenin, Semillon, Albariño, Moscatel.","ia");return}
+if(v){A(`<b>${v[0]}</b><br>${v[1]}<br><br><b>HOJA:</b> ${v[2]}<br><b>TIEMPO:</b> ${v[3]}<br><b>ORIGEN:</b> ${v[4]}`,"ia");return}
+A("<b>Vinos</b><br>Preguntame: 'Que vino es el Sauvignon Blanc?' o 'Que es un Blend?' o 'Cual es el mejor vino del mundo?'","ia");return}
+// GRADOS
+if(es){await clima(l);return}
+// ALQUILER
+if(/(alquiler|alquilar|rent|miete|aluguel|capital|penitentes|san martin|lujan|rivadavia|uspallata|maipu|tunuyan|san rafael|malargue|potrerillos|cacheuta|junin)/.test(m)){A(`<b>${l[1]}, Mendoza</b>`+links(l,"Ver Airbnb en"),"ia");return}
+if(m.startsWith("en ")&&m.length<30){await clima(l);A(`<b>${l[1]}</b>`+links(l,"Ver Airbnb en"),"ia");return}
+// HORA / SALUDO / CHISTE
+if(m.includes("hora")||m.includes("time")){A("En Mendoza ahora son las <b>"+new Date().toLocaleTimeString("es-AR",{timeZone:"America/Argentina/Mendoza",hour:"2-digit",minute:"2-digit",hour12:false})+"</b>.","ia");return}
+if(m.includes("chiste")||m.includes("joke")){A("¿Que le dice una uva a otra? ¡No me pises que me haces vino!","ia");return}
+if(/(hola|hello|hallo|ola|bonjour|ciao|buenas)/.test(m)){A("Hola, soy Joya, la IA de Mendoza. Decime donde queres alquilar, o preguntame de vinos, altura o clima.","ia");return}
+A("No entendí bien, ¿podrías escribirme de nuevo? Gracias. Ej: 'Alquiler en Penitentes' o 'Cuantos grados en Malargue?' o 'Que vino es el Sauvignon Blanc?' o 'Altura de Tupungato?'","ia");
 }
-var TEXTOS={
-es:{saludo:"Hola, soy Joya, la IA de Mendoza Argentina que te facilitará todo respecto a nuestra provincia. Decime en que lugar queres alquilar. Ej: Penitentes, Rivadavia, San Martin",noEntiendo:"No entendí bien, ¿podrías escribirme de nuevo? Gracias. Decime por ejemplo: 'Alquiler en Penitentes' o 'Cuantos grados hacen en Malargue?'",airbnb:"Ver Airbnb en",booking:"Ver Booking en",mapa:"Ver Mapa de"},
-en:{saludo:"Hello, I am Joya, the AI of Mendoza Argentina that will make everything about our province easier for you. Tell me where you want to rent. Ex: Penitentes, Rivadavia, San Martin",noEntiendo:"I didn't understand well, could you write to me again? Thank you. Tell me for example: 'Rental in Penitentes' or 'How many degrees in Malargue?'",airbnb:"See Airbnb in",booking:"See Booking in",mapa:"See Map of"},
-de:{saludo:"Hallo, ich bin Joya, die KI von Mendoza Argentinien, die dir alles über unsere Provinz erleichtern wird. Sag mir, wo du mieten möchtest. Z.B: Penitentes, Rivadavia, San Martin",noEntiendo:"Ich habe nicht gut verstanden, könntest du mir nochmal schreiben? Danke. Sag mir z.B: 'Miete in Penitentes' oder 'Wie viel Grad in Malargue?'",airbnb:"Airbnb ansehen in",booking:"Booking ansehen in",mapa:"Karte ansehen von"},
-pt:{saludo:"Olá, eu sou Joya, a IA de Mendoza Argentina que facilitará tudo sobre nossa província para você. Me diga onde você quer alugar. Ex: Penitentes, Rivadavia, San Martin",noEntiendo:"Não entendi bem, você poderia escrever para mim novamente? Obrigado. Me diga por exemplo: 'Aluguel em Penitentes' ou 'Quantos graus em Malargue?'",airbnb:"Ver Airbnb em",booking:"Ver Booking em",mapa:"Ver Mapa de"},
-ru:{saludo:"Привет, я Джоя, ИИ Мендосы, Аргентина, который облегчит тебе всё о нашей провинции. Скажи, где ты хочешь арендовать. Например: Пенитентес, Ривадавия, Сан-Мартин",noEntiendo:"Я не совсем поняла, не могли бы вы написать мне ещё раз? Спасибо. Напишите, например: 'Аренда в Пенитентес' или 'Сколько градусов в Маларгуэ?'",airbnb:"Смотреть Airbnb в",booking:"Смотреть Booking в",mapa:"Смотреть карту"},
-fr:{saludo:"Bonjour, je suis Joya, l'IA de Mendoza Argentine qui vous facilitera tout sur notre province. Dites-moi où vous voulez louer. Ex: Penitentes, Rivadavia, San Martin",noEntiendo:"Je n'ai pas bien compris, pourriez-vous m'écrire à nouveau ? Merci. Dites-moi par exemple: 'Location à Penitentes' ou 'Combien de degrés à Malargue?'",airbnb:"Voir Airbnb à",booking:"Voir Booking à",mapa:"Voir la carte de"},
-it:{saludo:"Ciao, sono Joya, l'IA di Mendoza Argentina che ti faciliterà tutto sulla nostra provincia. Dimmi dove vuoi affittare. Es: Penitentes, Rivadavia, San Martin",noEntiendo:"Non ho capito bene, potresti scrivermi di nuovo? Grazie. Dimmi per esempio: 'Affitto a Penitentes' o 'Quanti gradi a Malargue?'",airbnb:"Vedi Airbnb a",booking:"Vedi Booking a",mapa:"Vedi Mappa di"},
-zh:{saludo:"你好，我是Joya，来自阿根廷门多萨的人工智能，将为你提供关于我们省份的一切便利。告诉我你想在哪里租房。例如：Penitentes, Rivadavia, San Martin",noEntiendo:"我不太明白，你能再写一次吗？谢谢。例如告诉我：'在 Penitentes 租房' 或 '在 Malargue 多少度？'",airbnb:"查看 Airbnb 在",booking:"查看 Booking 在",mapa:"查看地图"},
-ar:{saludo:"مرحباً، أنا جويا، ذكاء اصطناعي من مندوزا الأرجنتين سيسهل عليك كل شيء عن مقاطعتنا. أخبرني أين تريد أن تستأجر. مثال: Penitentes, Rivadavia, San Martin",noEntiendo:"لم أفهم جيداً، هل يمكنك الكتابة إلي مرة أخرى؟ شكراً. أخبرني مثلاً: 'إيجار في Penitentes' أو 'كم درجة في Malargue؟'",airbnb:"عرض Airbnb في",booking:"عرض Booking في",mapa:"عرض خريطة"},
-hi:{saludo:"नमस्ते, मैं Joya हूँ, अर्जेंटीना के Mendoza की AI जो हमारे प्रांत के बारे में सब कुछ आसान कर देगी। मुझे बताओ तुम कहाँ किराया लेना चाहते हो। जैसे: Penitentes, Rivadavia, San Martin",noEntiendo:"मैं ठीक से समझ नहीं पाई, क्या तुम मुझे फिर से लिख सकते हो? धन्यवाद। मुझे जैसे बताओ: 'Penitentes में किराया' या 'Malargue में कितने डिग्री हैं?'",airbnb:"Airbnb देखें",booking:"Booking देखें",mapa:"नक्शा देखें"}
-};
-// COORDENADAS REALES DE LOS 18 DEPARTAMENTOS + LUGARES TURISTICOS
-function coordsDe(m){
-if(m.includes("malargue")) return {nombre:"Malargue",lat:-35.47,lon:-69.58};
-if(m.includes("san rafael")) return {nombre:"San Rafael",lat:-34.61,lon:-68.33};
-if(m.includes("alvear")) return {nombre:"General Alvear",lat:-35.0,lon:-67.70};
-if(m.includes("san carlos")) return {nombre:"San Carlos",lat:-33.77,lon:-69.04};
-if(m.includes("tupungato")) return {nombre:"Tupungato",lat:-33.37,lon:-69.15};
-if(m.includes("tunuyan")) return {nombre:"Tunuyan",lat:-33.57,lon:-69.01};
-if(m.includes("la paz")) return {nombre:"La Paz",lat:-33.46,lon:-67.55};
-if(m.includes("santa rosa")) return {nombre:"Santa Rosa",lat:-33.44,lon:-68.16};
-if(m.includes("rivadavia")) return {nombre:"Rivadavia",lat:-33.19,lon:-68.46};
-if(m.includes("junin")) return {nombre:"Junin",lat:-33.13,lon:-68.72};
-if(m.includes("san martin")) return {nombre:"San Martin",lat:-33.07,lon:-68.47};
-if(m.includes("lavalle")) return {nombre:"Lavalle",lat:-32.72,lon:-68.59};
-if(m.includes("lujan")) return {nombre:"Lujan de Cuyo",lat:-33.04,lon:-68.88};
-if(m.includes("maipu")) return {nombre:"Maipu",lat:-32.98,lon:-68.79};
-if(m.includes("godoy")) return {nombre:"Godoy Cruz",lat:-32.92,lon:-68.84};
-if(m.includes("guaymallen")) return {nombre:"Guaymallen",lat:-32.90,lon:-68.79};
-if(m.includes("las heras")) return {nombre:"Las Heras",lat:-32.85,lon:-68.83};
-if(m.includes("capital")||m.includes("ciudad")) return {nombre:"Ciudad de Mendoza",lat:-32.89,lon:-68.84};
-if(m.includes("penitentes")) return {nombre:"Penitentes",lat:-32.84,lon:-69.84};
-if(m.includes("uspallata")) return {nombre:"Uspallata",lat:-32.59,lon:-69.34};
-if(m.includes("potrerillos")) return {nombre:"Potrerillos",lat:-32.95,lon:-69.21};
-if(m.includes("cacheuta")) return {nombre:"Cacheuta",lat:-33.02,lon:-69.11};
-if(m.includes("chacras")) return {nombre:"Chacras de Coria",lat:-32.98,lon:-68.88};
-if(m.includes("laguna del diamante")) return {nombre:"Laguna del Diamante",lat:-34.10,lon:-69.68};
-if(m.includes("valle grande")) return {nombre:"Valle Grande",lat:-34.81,lon:-68.47};
-if(m.includes("los reyunos")) return {nombre:"Los Reyunos",lat:-34.61,lon:-68.64};
-if(m.includes("puente del inca")) return {nombre:"Puente del Inca",lat:-32.82,lon:-69.91};
-if(m.includes("aconcagua")) return {nombre:"Aconcagua",lat:-32.65,lon:-70.01};
-if(m.includes("las lenas")) return {nombre:"Las Lenas",lat:-35.14,lon:-70.08};
-if(m.includes("villavicencio")) return {nombre:"Villavicencio",lat:-32.52,lon:-68.99};
-return {nombre:"Ciudad de Mendoza",lat:-32.89,lon:-68.84};
-}
-function lugarLimpio(orig){
-var m=orig.toLowerCase();
-if(m.includes("laguna del diamante")) return "Laguna del Diamante, Mendoza, Argentina";
-if(m.includes("san martin")) return "San Martin, Mendoza, Argentina";
-if(m.includes("lujan")) return "Lujan de Cuyo, Mendoza, Argentina";
-if(m.includes("penitentes")||m.includes("penitente")) return "Penitentes, Mendoza, Argentina";
-if(m.includes("uspallata")) return "Uspallata, Mendoza, Argentina";
-if(m.includes("rivadavia")) return "Rivadavia, Mendoza, Argentina";
-if(m.includes("potrerillos")) return "Potrerillos, Mendoza, Argentina";
-if(m.includes("cacheuta")) return "Cacheuta, Mendoza, Argentina";
-if(m.includes("chacras")) return "Chacras de Coria, Mendoza, Argentina";
-if(m.includes("maipu")) return "Maipu, Mendoza, Argentina";
-if(m.includes("tunuyan")) return "Tunuyan, Mendoza, Argentina";
-if(m.includes("tupungato")) return "Tupungato, Mendoza, Argentina";
-if(m.includes("san rafael")) return "San Rafael, Mendoza, Argentina";
-if(m.includes("malargue")) return "Malargue, Mendoza, Argentina";
-if(m.includes("godoy")) return "Godoy Cruz, Mendoza, Argentina";
-if(m.includes("guaymallen")) return "Guaymallen, Mendoza, Argentina";
-if(m.includes("las heras")) return "Las Heras, Mendoza, Argentina";
-if(m.includes("lavalle")) return "Lavalle, Mendoza, Argentina";
-if(m.includes("junin")) return "Junin, Mendoza, Argentina";
-if(m.includes("santa rosa")) return "Santa Rosa, Mendoza, Argentina";
-if(m.includes("la paz")) return "La Paz, Mendoza, Argentina";
-if(m.includes("san carlos")) return "San Carlos, Mendoza, Argentina";
-if(m.includes("alvear")) return "General Alvear, Mendoza, Argentina";
-if(m.includes("valle grande")) return "Valle Grande, Mendoza, Argentina";
-if(m.includes("los reyunos")) return "Los Reyunos, Mendoza, Argentina";
-if(m.includes("puente del inca")) return "Puente del Inca, Mendoza, Argentina";
-if(m.includes("aconcagua")) return "Aconcagua, Mendoza, Argentina";
-if(m.includes("las lenas")) return "Las Lenas, Mendoza, Argentina";
-if(m.includes("villavicencio")) return "Villavicencio, Mendoza, Argentina";
-if(m.includes("capital")||m.includes("ciudad")) return "Ciudad de Mendoza, Mendoza, Argentina";
-if(m.includes("rental")||m.includes("rent")||m.includes("miete")||m.includes("aluguel")) return "Mendoza, Argentina";
-var limpio=orig.toLowerCase().replace(/\b(necesito|quiero|alquiler|alquilar|cerca|para|buscar|ver|donde|en|de|la|el|los|las|un|una|unos|unas|por|con|hola|hello|hallo|ola|bonjour|ciao)\b/g," ").replace(/\s+/g," ").trim();
-if(!limpio) return "";
-limpio=limpio.charAt(0).toUpperCase()+limpio.slice(1);
-return limpio+", Mendoza, Argentina";
-}
-async function responder(orig){
-var m=orig.toLowerCase();
-var idioma=detectarIdioma(m);
-var T=TEXTOS[idioma]||TEXTOS.es;
-var esGrados=m.includes("clima")||m.includes("tiempo")||m.includes("llueve")||m.includes("frio")||m.includes("calor")||m.includes("grados")||m.includes("temperatura")||m.includes("weather")||m.includes("degrees")||m.includes("temperature")||m.includes("wetter")||m.includes("graus")||m.includes("degres")||m.includes("centigrados")||m.includes("fahrenheit")||m.includes("farenheit");
-var lugar=lugarLimpio(orig);
-var coord=coordsDe(m);
-// 1. GRADOS POR LUGAR - CON COORDENADAS VERIDICAS
-if(esGrados){
-agregar("Buscando los grados en vivo en "+coord.nombre+"...","ia");
-try{
-var r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+coord.lat+"&longitude="+coord.lon+"&current=temperature_2m&temperature_unit=celsius");
-var j=await r.json();
-var c=j.current.temperature_2m;
-var f=(c*9/5+32).toFixed(1);
-agregar("En <b>"+coord.nombre+", Mendoza</b> ahora hace:<br><br><b>"+c+"° Centigrados (C)</b><br><b>"+f+"° Fahrenheit (F)</b><br><br>Clima seco y soleado, tipico de nuestra provincia.<br><br><a href='https://www.smn.gob.ar/pronostico/ciudades/Mendoza' target='_blank'>Ver clima Mendoza - Servicio Meteorologico</a>","ia");
-}catch(e){
-agregar("No pude traer los grados en vivo de "+coord.nombre+", pero podes verlos aca:<br><br><a href='https://www.smn.gob.ar/pronostico/ciudades/Mendoza' target='_blank'>Ver clima Mendoza - Servicio Meteorologico</a>","ia");
-}
-return;
-}
-// 2. SOLO LUGAR COMO "En Malargue?" -> Da grados + alquiler de ese lugar
-if(lugar && lugar!=="Mendoza, Argentina" && m.trim().startsWith("en ") && m.length<30){
-agregar("En <b>"+coord.nombre+"</b> queres grados o alquiler? Te doy los dos:","ia");
-try{
-var r2=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+coord.lat+"&longitude="+coord.lon+"&current=temperature_2m&temperature_unit=celsius");
-var j2=await r2.json();
-var c2=j2.current.temperature_2m;
-var f2=(c2*9/5+32).toFixed(1);
-var qAirbnb2=encodeURIComponent(lugar.replace(/,/g,""));
-var q2=encodeURIComponent(lugar);
-agregar("Grados en <b>"+coord.nombre+"</b>: <b>"+c2+"°C / "+f2+"°F</b><br><br><a href='https://www.airbnb.com.ar/s/"+qAirbnb2+"/homes' target='_blank'>"+T.airbnb+" "+lugar+"</a><br><a href='https://www.booking.com/searchresults.es.html?ss="+q2+"' target='_blank'>"+T.booking+" "+lugar+"</a><br><a href='https://maps.google.com/?q="+q2+"' target='_blank'>"+T.mapa+" "+lugar+"</a>","ia");
-}catch(e){
-agregar(T.noEntiendo,"ia");
-}
-return;
-}
-if(lugar && lugar!=="Mendoza, Argentina" && (m.includes("alquiler")||m.includes("alquilar")||m.includes("rent")||m.includes("miete")||m.includes("aluguel")||m.includes("capital")||m.includes("penitentes")||m.includes("san martin")||m.includes("lujan")||m.includes("rivadavia")||m.includes("uspallata")||m.includes("laguna")||m.includes("maipu")||m.includes("tunuyan")||m.includes("san rafael")||m.includes("malargue")||m.includes("potrerillos")||m.includes("cacheuta")||m.includes("junin"))){
-var qAirbnb=encodeURIComponent(lugar.replace(/,/g,""));
-var q=encodeURIComponent(lugar);
-var links="<br><br><a href='https://www.airbnb.com.ar/s/"+qAirbnb+"/homes' target='_blank'>"+T.airbnb+" "+lugar+"</a><br><a href='https://www.booking.com/searchresults.es.html?ss="+q+"' target='_blank'>"+T.booking+" "+lugar+"</a><br><a href='https://maps.google.com/?q="+q+"' target='_blank'>"+T.mapa+" "+lugar+"</a>";
-agregar("<b>"+lugar+"</b>"+links,"ia");return;
-}
-if(m.includes("hora")||m.includes("time")||m.includes("uhr")){
-var ahora=new Date().toLocaleTimeString("es-AR",{timeZone:"America/Argentina/Mendoza",hour:"2-digit",minute:"2-digit",hour12:false});
-agregar("En Mendoza, Argentina, ahora son las <b>"+ahora+"</b>.","ia");return;
-}
-if(m.includes("chiste")||m.includes("joke")||m.includes("witz")||m.includes("piada")){agregar("¿Que le dice una uva a otra? ¡No me pises que me haces vino!","ia");return;}
-if(m.includes("hola")||m.includes("hello")||m.includes("hallo")||m.includes("ola")||m.includes("bonjour")||m.includes("ciao")||m.includes("buenas")){agregar(T.saludo,"ia");return;}
-if(m.includes("malbec")){agregar("Malbec: rey de Mendoza. Ciruela, mora y chocolate.","ia");return;}
-if(m.includes("todas")||m.includes("localidades")||m.includes("departamentos")){agregar("Los 18 departamentos: Capital, Godoy Cruz, Guaymallen, Las Heras, Lujan de Cuyo, Maipu, Lavalle, San Martin, Junin, Rivadavia, Santa Rosa, La Paz, Tunuyan, Tupungato, San Carlos, San Rafael, General Alvear, Malargue.","ia");return;}
-agregar(T.noEntiendo,"ia");
-}
-document.getElementById("texto").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();enviar();}});
-</script>
-</body>
-</html>
+document.getElementById("texto").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();enviar()}});
+</script></body></html>

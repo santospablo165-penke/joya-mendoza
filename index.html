@@ -73,19 +73,15 @@ return limpio+", Mendoza, Argentina";
 }
 function responder(orig){
 var m=orig.toLowerCase();
-// HORA Y CLIMA VAN PRIMERO, ANTES QUE LUGARES - ASI NO LOS CONFUNDE CON UN LUGAR
-if(m.includes("hora")){
-var ahora=new Date().toLocaleTimeString("es-AR",{timeZone:"America/Argentina/Mendoza",hour:"2-digit",minute:"2-digit"});
-agregar("En Mendoza, Argentina, ahora son las <b>"+ahora+"</b>.","ia");return;
-}
-if(m.includes("clima")||m.includes("tiempo")||m.includes("llueve")||m.includes("frio")||m.includes("calor")){
-agregar("El clima en Mendoza hoy: soleado y seco, tipico de nuestra provincia. Maxima 28, minima 14. Para el clima en vivo, miralo aca:<br><br>Clima: <a href='https://www.smn.gob.ar/pronostico/ciudades/Mendoza' target='_blank'>Ver clima Mendoza en el Servicio Meteorologico</a><br>Mapa del clima: <a href='https://www.windy.com/-33.45/-69.02' target='_blank'>Ver Windy Mendoza</a>","ia");return;
-}
+if(m.includes("hora")){var ahora=new Date().toLocaleTimeString("es-AR",{timeZone:"America/Argentina/Mendoza",hour:"2-digit",minute:"2-digit"});agregar("En Mendoza, Argentina, ahora son las <b>"+ahora+"</b>.","ia");return;}
+if(m.includes("clima")||m.includes("tiempo")||m.includes("llueve")||m.includes("frio")||m.includes("calor")){agregar("El clima en Mendoza hoy: soleado y seco, tipico de nuestra provincia. Para el clima en vivo, miralo aca:<br><br>Clima: <a href='https://www.smn.gob.ar/pronostico/ciudades/Mendoza' target='_blank'>Ver clima Mendoza en el Servicio Meteorologico</a><br>Mapa del clima: <a href='https://www.windy.com/-33.45/-69.02' target='_blank'>Ver Windy Mendoza</a>","ia");return;}
 if(m.includes("chiste")){var chistes=["¿Que le dice una uva a otra? ¡No me pises que me haces vino!","¿Por que el Malbec nunca esta triste? Porque siempre esta en su punto.","¿Que hace una bodega en el gimnasio? ¡Hace fondo!"];agregar(chistes[Math.floor(Math.random()*chistes.length)]+"<br><br>¿Queres otro? Pedime otro chiste o preguntame por un lugar.","ia");return;}
 if(m.includes("hola")||m.includes("buenas")||m.includes("que tal")){agregar("Hola, soy Joya, la IA de Mendoza Argentina que te facilitará todo respecto a nuestra provincia. Decime en que lugar queres alquilar. Ej: Penitentes, Rivadavia, San Martin","ia");return;}
 var lugar=lugarLimpio(orig);
+// ARREGLO: Airbnb SIN comas, Booking y Mapa CON comas
+var qAirbnb=encodeURIComponent(lugar.replace(/,/g,""));
 var q=encodeURIComponent(lugar);
-var links="<br><br>Airbnb: <a href='https://www.airbnb.com.ar/s/"+q+"/homes' target='_blank'>Ver Airbnb en "+lugar+"</a><br>Booking: <a href='https://www.booking.com/searchresults.es.html?ss="+q+"' target='_blank'>Ver Booking en "+lugar+"</a><br>Mapa: <a href='https://maps.google.com/?q="+q+"' target='_blank'>Ver Mapa de "+lugar+"</a>";
+var links="<br><br>Airbnb: <a href='https://www.airbnb.com.ar/s/"+qAirbnb+"/homes' target='_blank'>Ver Airbnb en "+lugar+"</a><br>Booking: <a href='https://www.booking.com/searchresults.es.html?ss="+q+"' target='_blank'>Ver Booking en "+lugar+"</a><br>Mapa: <a href='https://maps.google.com/?q="+q+"' target='_blank'>Ver Mapa de "+lugar+"</a>";
 if(m.includes("laguna del diamante")){agregar("<b>Laguna del Diamante, Mendoza</b><br>Reserva natural en San Carlos, a mas de 3000 metros."+links,"ia");return;}
 if(m.includes("san martin")){agregar("<b>San Martin, Mendoza</b><br>Este de Mendoza, bodegas, olivares. Es San Martin de MENDOZA, no el de Buenos Aires."+links,"ia");return;}
 if(m.includes("lujan")){agregar("<b>Lujan de Cuyo, Mendoza</b><br>Tierra del Malbec."+links,"ia");return;}

@@ -17,6 +17,12 @@ body{background:#5c1220;display:flex;justify-content:center;padding:10px}
 textarea{flex:1;padding:12px;border-radius:22px;border:1px solid #ccc}
 button{padding:0 20px;border-radius:22px;background:#5c1220;color:#fff;border:none;font-weight:bold}
 a{color:#5c1220;font-weight:bold}
+.menu{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.circulo{width:68px;height:68px;border-radius:50%;background:#fff;border:3px solid #5c1220;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:22px;box-shadow:0 3px 8px #ccc}
+.circulo span{font-size:10px;font-weight:bold;color:#5c1220;margin-top:2px}
+.hojas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.hoja{width:56px;height:56px;border-radius:50%;background:#e8f5e9;border:2px solid #2e7d32;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:20px}
+.hoja span{font-size:8px;font-weight:bold;color:#2e7d32;text-align:center;line-height:1}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chip{background:#fff;border:1px solid #5c1220;color:#5c1220;padding:6px 10px;border-radius:20px;font-size:13px;cursor:pointer}
 .feed{display:flex;gap:10px;margin-top:8px;font-size:13px;color:#666}
@@ -31,7 +37,7 @@ a{color:#5c1220;font-weight:bold}
 </div>
 <div id="chat"></div>
 <div class="input-zone">
-<textarea id="texto" rows="1" placeholder="Preguntame..."></textarea>
+<textarea id="texto" rows="1" placeholder="Escribí acá..."></textarea>
 <button onclick="enviar()">ENVIAR</button>
 </div>
 </div>
@@ -63,51 +69,14 @@ const L=[
 ["aconcagua","Aconcagua",-32.65,-70.01,6962]
 ];
 const V={
-malbec:["Malbec - Tinto",
-"Ciruela, mora, violeta y chocolate. Rey de Mendoza.",
-"Hoja grande, 5 lobulos, verde oscuro.",
-"Cosecha marzo-abril. Bueno a los 3 años.",
-"Francia. Mejor: Lujan de Cuyo y Valle de Uco."],
-sauvignon:["Sauvignon Blanc - Blanco",
-"Pomelo, maracuya, pasto cortado. Fresco y acido.",
-"Hoja mediana, 5 lobulos, verde claro, estrella.",
-"Cosecha feb-marzo. Se toma joven.",
-"Loira, Francia. Mejor: Marlborough y Valle de Uco."],
-chardonnay:["Chardonnay - Blanco",
-"Manzana verde, limon, manteca si tiene madera.",
-"Hoja mediana, casi redonda.",
-"Cosecha feb-marzo.",
-"Borgoña, Francia."],
-torrontes:["Torrontes - Blanco",
-"Jazmin, rosas, durazno. Floral, unico de Argentina.",
-"Hoja mediana, 5 lobulos.",
-"Cosecha feb-marzo. Se toma joven.",
-"Argentina. Mejor: Cafayate, Salta."],
-"cabernet sauvignon":["Cabernet Sauvignon - Tinto",
-"Cassis, pimiento, cedro. Potente, guarda 10-20 años.",
-"Hoja mediana, 5 lobulos en estrella.",
-"Cosecha abril-mayo.",
-"Burdeos, Francia."],
-merlot:["Merlot - Tinto",
-"Cereza, ciruela roja, chocolate. Suave.",
-"Hoja mediana, redondeada.",
-"Cosecha marzo.",
-"Burdeos, Francia."],
-"pinot noir":["Pinot Noir - Tinto",
-"Frutilla, cereza, rosas. Elegante y liviano.",
-"Hoja pequeña, casi redonda, 3 lobulos.",
-"Cosecha feb-marzo.",
-"Borgoña, Francia."],
-blend:["Blend - Mezcla",
-"Mezcla de 2 o mas cepas. Ej: Malbec+Cabernet.",
-"Varias hojas, varias cepas.",
-"3-5 años, grandes 10-20 años.",
-"Burdeos, Francia."],
-"red blend":["Red Blend - Corte Tinto",
-"Solo tintas. Ej: Malbec+Merlot+Cabernet Franc.",
-"Mezcla de hojas tintas.",
-"3-5 años.",
-"Burdeos. Mejor: Mendoza."]
+malbec:["Malbec - Tinto","Ciruela, mora, violeta y chocolate. Rey de Mendoza.","Hoja grande, 5 lobulos, verde oscuro.","Cosecha marzo-abril. Bueno a los 3 años.","Francia. Mejor: Lujan de Cuyo y Valle de Uco."],
+sauvignon:["Sauvignon Blanc - Blanco","Pomelo, maracuya, pasto cortado. Fresco y acido.","Hoja mediana, 5 lobulos, verde claro, estrella.","Cosecha feb-marzo. Se toma joven.","Loira, Francia. Mejor: Marlborough y Valle de Uco."],
+chardonnay:["Chardonnay - Blanco","Manzana verde, limon, manteca si tiene madera.","Hoja mediana, casi redonda.","Cosecha feb-marzo.","Borgoña, Francia."],
+torrontes:["Torrontes - Blanco","Jazmin, rosas, durazno. Floral, unico de Argentina.","Hoja mediana, 5 lobulos.","Cosecha feb-marzo. Se toma joven.","Argentina. Mejor: Cafayate, Salta."],
+"cabernet sauvignon":["Cabernet Sauvignon - Tinto","Cassis, pimiento, cedro. Potente, guarda 10-20 años.","Hoja mediana, 5 lobulos en estrella.","Cosecha abril-mayo.","Burdeos, Francia."],
+merlot:["Merlot - Tinto","Cereza, ciruela roja, chocolate. Suave.","Hoja mediana, redondeada.","Cosecha marzo.","Burdeos, Francia."],
+"pinot noir":["Pinot Noir - Tinto","Frutilla, cereza, rosas. Elegante y liviano.","Hoja pequeña, casi redonda, 3 lobulos.","Cosecha feb-marzo.","Borgoña, Francia."],
+blend:["Blend - Mezcla","Mezcla de 2 o mas cepas. Ej: Malbec+Cabernet.","Varias hojas, varias cepas.","3-5 años, grandes 10-20 años.","Burdeos, Francia."]
 };
 let paso=0;
 let datos={lugar:"",fecha:"",personas:"",presupuesto:""};
@@ -126,19 +95,38 @@ chat.appendChild(d);
 d.scrollIntoView();
 }
 function feedback(el,ok){
-el.parentNode.innerHTML=ok?"Gracias por tu feedback ❤️ ¡Seguimos!":"Gracias, voy a mejorar 🙏 ¿Qué buscabas? Decime: 'Alquiler en...' o 'Vino...'";
+el.parentNode.innerHTML=ok?"Gracias por tu feedback ❤️ ¡Seguimos!":"Gracias, voy a mejorar 🙏 Decime: 'Hospedaje en...' o 'Vino...'";
 }
 function enviarTexto(txt){
 document.getElementById("texto").value=txt;
 enviar();
 }
+function menu(){
+return "<div class='menu'>"
++"<div class='circulo' onclick='enviarTexto(\"Vinos\")'>🍷<span>Vinos</span></div>"
++"<div class='circulo' onclick='enviarTexto(\"Hospedaje\")'>🏠<span>Hospedaje</span></div>"
++"<div class='circulo' onclick='enviarTexto(\"Paisajes\")'>🏔️<span>Paisajes</span></div>"
++"<div class='circulo' onclick='enviarTexto(\"Donde ir\")'>📍<span>Donde ir</span></div>"
++"</div>";
+}
+function hojas(){
+return "<div class='hojas'>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Malbec?\")'>🍇<span>Malbec</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Sauvignon Blanc?\")'>🍃<span>Sauvignon</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Chardonnay?\")'>🍃<span>Chardonnay</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Torrontes?\")'>🌸<span>Torrontes</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Cabernet Sauvignon?\")'>🍇<span>Cabernet</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Merlot?\")'>🍒<span>Merlot</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Pinot Noir?\")'>🌹<span>Pinot Noir</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que es un Blend?\")'>🍷<span>Blend</span></div>"
++"</div><p style='text-align:center;font-size:12px;margin-top:6px'>Tocá una hojita para ver su vino 🍃</p>";
+}
 function chips(){
 return "<div class='chips'>"
-+"<span class='chip' onclick='enviarTexto(\"Alquiler en Penitentes\")'>🏔️ Penitentes</span>"
-+"<span class='chip' onclick='enviarTexto(\"Alquiler en San Rafael\")'>🏞️ San Rafael</span>"
-+"<span class='chip' onclick='enviarTexto(\"Alquiler en Malargue\")'>⛷️ Malargue</span>"
++"<span class='chip' onclick='enviarTexto(\"Hospedaje en Penitentes\")'>🏔️ Penitentes</span>"
++"<span class='chip' onclick='enviarTexto(\"Hospedaje en San Rafael\")'>🏞️ San Rafael</span>"
++"<span class='chip' onclick='enviarTexto(\"Hospedaje en Malargue\")'>⛷️ Malargue</span>"
 +"<span class='chip' onclick='enviarTexto(\"Cuantos grados en Tupungato?\")'>🌡️ Grados</span>"
-+"<span class='chip' onclick='enviarTexto(\"Que vino es el Sauvignon Blanc?\")'>🍷 Vinos</span>"
 +"</div>";
 }
 function enviar(){
@@ -161,8 +149,11 @@ let q=encodeURIComponent(l[1]+", Mendoza, Argentina");
 let a=encodeURIComponent(l[1]);
 return "<br><br><a href='https://www.airbnb.com.ar/s/"+a+"/homes' target='_blank'>🏠 Ver Airbnb en "+l[1]+"</a>"
 +"<br><a href='https://www.booking.com/searchresults.es.html?ss="+q+"' target='_blank'>🏨 Ver Booking en "+l[1]+"</a>"
-+"<br><a href='https://maps.google.com/?q="+q+"' target='_blank'>🗺️ Ver Mapa de "+l[1]+"</a>"
-+"<br><br><b>¿Querés que te ayude a reservar?</b><br>Escribí: 'Quiero reservar'";
++"<br><a href='https://maps.google.com/?q="+q+"' target='_blank'>🗺️ Ver Mapa de "+l[1]+"</a>";
+}
+function finBusqueda(){
+return "<br><br>✅ <b>¿Querés buscar en otro lugar?</b><br>Tocá otro destino 👇"+chips()
++"<br><br>🍷 <b>¿Querés ver qué vino probar allá?</b><br>Escribí: 'Vinos'";
 }
 async function clima(l){
 A("Buscando grados en vivo en "+l[1]+"...","ia");
@@ -171,7 +162,7 @@ let r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+l[2]+"&long
 let j=await r.json();
 let c=j.current.temperature_2m;
 let f=(c*9/5+32).toFixed(1);
-A("En <b>"+l[1]+"</b> ahora hace:<br><b>"+c+"° Centigrados (C)</b><br><b>"+f+"° Fahrenheit (F)</b><br><br>¿Querés ver alquileres acá? Escribí: 'Alquiler en "+l[1]+"'","ia");
+A("En <b>"+l[1]+"</b> ahora hace:<br><b>"+c+"° Centigrados (C)</b><br><b>"+f+"° Fahrenheit (F)</b><br><br>¿Querés ver hospedaje acá? Escribí: 'Hospedaje en "+l[1]+"'","ia");
 }catch(e){
 A("No pude traer los grados en vivo.","ia");
 }
@@ -201,16 +192,33 @@ if(paso===4){
 datos.presupuesto=o;
 paso=0;
 let l=lug(datos.lugar.toLowerCase());
-A("¡Listo! Ya tengo tu búsqueda:<br><br>📍 <b>Lugar:</b> "+datos.lugar+"<br>📅 <b>Fecha:</b> "+datos.fecha+"<br>👥 <b>Personas:</b> "+datos.personas+"<br>💰 <b>Presupuesto:</b> "+o+"<br><br>Acá tenés las mejores opciones:"+links(l),"ia");
+A("¡Listo! Ya tengo tu búsqueda:<br><br>📍 <b>Lugar:</b> "+datos.lugar+"<br>📅 <b>Fecha:</b> "+datos.fecha+"<br>👥 <b>Personas:</b> "+datos.personas+"<br>💰 <b>Presupuesto:</b> "+o+"<br><br>Acá tenés las mejores opciones:"+links(l)+finBusqueda(),"ia");
 return;
 }
 let l=lug(m);
 let v=vin(m);
-let es=/(clima|grados|temperatura|frio|calor|llueve|weather|degrees)/.test(m);
+let es=/(clima|grados|temperatura|frio|calor|llueve)/.test(m);
 let al=/(altura|altitud|msnm|nivel del mar)/.test(m);
 let vi=/(vino|wine|vinho|blend|organico|premiados|mejor vino|hoja|cepa|tintos|blancos)/.test(m)||v;
+if(m==="vinos"||m.includes("vino")&&m.length<10){
+A("<b>🍷 Vinos de Mendoza</b><br><br>Tocá una hojita de cada variedad para ver su sabor, su hoja y su tiempo 👇"+hojas(),"ia");
+return;
+}
+if(m.includes("hospedaje")&&m.length<12){
+A("<b>🏠 Hospedaje en Mendoza</b><br><br>¿Dónde querés hospedarte?<br>Te ayudo paso a paso.<br><br><b>Paso 1 de 4:</b> ¿Dónde querés alquilar?"+chips(),"ia");
+paso=1;
+return;
+}
+if(m.includes("paisaje")){
+A("<b>🏔️ Paisajes de Mendoza</b><br><br>✨ <b>Penitentes:</b> Nieve y montaña<br>✨ <b>Potrerillos:</b> Dique turquesa<br>✨ <b>Valle Grande - San Rafael:</b> Río Atuel<br>✨ <b>Las Leñas - Malargue:</b> Esquí<br>✨ <b>Puente del Inca:</b> Maravilla natural<br>✨ <b>Aconcagua:</b> Techo de América<br><br>¿Cuál querés conocer? Escribí: 'Hospedaje en Potrerillos'","ia");
+return;
+}
+if(m.includes("donde ir")||m.includes("donde puedo ir")){
+A("<b>📍 ¿Dónde ir en Mendoza?</b><br><br>🍷 <b>Si te gusta el vino:</b> Luján de Cuyo, Maipú, Valle de Uco<br>⛷️ <b>Si te gusta la nieve:</b> Penitentes, Las Leñas<br>🏞️ <b>Si te gusta el río:</b> San Rafael, Valle Grande<br>🏔️ <b>Si te gusta la montaña:</b> Uspallata, Potrerillos, Aconcagua<br><br>Decime qué te gusta y te armo el plan.","ia");
+return;
+}
 if(m.includes("quiero reservar")||m.includes("reservar")){
-A("¡Dale! Te ayudo a buscar tu alquiler.<br><br><b>Paso 1 de 4:</b> ¿Dónde querés alquilar? Ej: Penitentes, San Rafael, Malargue","ia");
+A("¡Dale! Te ayudo a buscar tu hospedaje.<br><br><b>Paso 1 de 4:</b> ¿Dónde querés hospedarte? Ej: Penitentes, San Rafael, Malargue","ia");
 paso=1;
 return;
 }
@@ -219,7 +227,7 @@ if(/(todas|todos|18|lista)/.test(m)){
 let s=L.slice(0,18).sort((a,b)=>b[4]-a[4]).map(x=>"🏔️ <b>"+x[1]+":</b> "+x[4]+" msnm").join("<br>");
 A("<b>ALTURA - 18 DEPARTAMENTOS</b><br><br>"+s,"ia");
 }else{
-A("<b>"+l[1]+"</b><br>Altura: <b>"+l[4]+" metros (msnm)</b><br><br>¿Querés ver alquileres acá? Escribí: 'Alquiler en "+l[1]+"'","ia");
+A("<b>"+l[1]+"</b><br>Altura: <b>"+l[4]+" metros (msnm)</b><br><br>¿Querés ver hospedaje acá? Escribí: 'Hospedaje en "+l[1]+"'","ia");
 }
 return;
 }
@@ -228,22 +236,18 @@ if(m.includes("organico")){
 A("<b>Organico vs Normal</b><br><b>ORGANICO:</b> Sin pesticidas, levaduras naturales.<br><b>NORMAL:</b> Con pesticidas, levaduras de laboratorio.","ia");
 return;
 }
-if(m.includes("premiad")||m.includes("mejor vino")||m.includes("top")){
-A("<b>TOP 3 MUNDIAL</b><br>🥇 <b>1. Chateau Petrus</b> - Burdeos.<br>🥈 <b>2. Romanee-Conti</b> - Borgoña.<br>🥉 <b>3. Vega Sicilia Unico</b> - España.","ia");
-return;
-}
 if(v){
-A("<b>"+v[0]+"</b><br>"+v[1]+"<br><br><b>HOJA:</b> "+v[2]+"<br><b>TIEMPO:</b> "+v[3]+"<br><b>ORIGEN:</b> "+v[4]+"<br><br>¿Querés que te recomiende un vino para un alquiler en Mendoza? Escribí: 'Quiero reservar'","ia");
+A("<b>"+v[0]+"</b><br>"+v[1]+"<br><br><b>HOJA:</b> "+v[2]+"<br><b>TIEMPO:</b> "+v[3]+"<br><b>ORIGEN:</b> "+v[4]+"<br><br>¿Querés probar este vino en Mendoza? Escribí: 'Hospedaje en Lujan de Cuyo'","ia");
 return;
 }
-A("<b>Vinos</b><br>Preguntame: 'Que vino es el Sauvignon Blanc?'","ia");
+A("<b>🍷 Vinos</b><br>Tocá una hojita 👇"+hojas(),"ia");
 return;
 }
 if(es){
 await clima(l);
 return;
 }
-if(/(alquiler|alquilar|rent)/.test(m)){
+if(/(hospedaje|alquiler|alquilar|rent)/.test(m)){
 let lugarDetectado=lug(m);
 if(m.includes("penitentes")||m.includes("san rafael")||m.includes("malargue")||m.includes("lujan")||m.includes("tunuyan")||m.includes("tupungato")||m.includes("maipu")||m.includes("san martin")||m.includes("rivadavia")||m.includes("uspallata")||m.includes("potrerillos")||m.includes("cacheuta")||m.includes("junin")||m.includes("capital")){
 A("¡Buena elección! <b>"+lugarDetectado[1]+"</b> es hermoso.<br><br>Para darte lo mejor, hagámoslo paso a paso:<br><br><b>Paso 2 de 4:</b> ¿Para cuándo lo querés?","ia");
@@ -251,13 +255,8 @@ datos.lugar=lugarDetectado[1];
 paso=2;
 return;
 }
-A("¡Dale! Te ayudo a buscar tu alquiler.<br><br><b>Paso 1 de 4:</b> ¿Dónde querés alquilar?"+chips(),"ia");
+A("¡Dale! Te ayudo a buscar tu hospedaje.<br><br><b>Paso 1 de 4:</b> ¿Dónde querés hospedarte?"+chips(),"ia");
 paso=1;
-return;
-}
-if(m.startsWith("en ")&&m.length<30){
-await clima(l);
-A("<b>"+l[1]+"</b>"+links(l),"ia");
 return;
 }
 if(m.includes("hora")){
@@ -270,12 +269,12 @@ A("¿Que le dice una uva a otra? ¡No me pises que me haces vino!","ia");
 return;
 }
 if(/(hola|hello|buenas)/.test(m)){
-A("Hola, soy Joya, la IA de Mendoza. ¿En qué te ayudo hoy?<br>¿Querés buscar un <b>alquiler</b>?"+chips(),"ia");
+A("Buenas y santas persona bella, bienvenido/a a la página que te brinda toda la información de Mendoza!!!<br><br>¿Qué querés conocer hoy? Tocá un circulito 👇"+menu(),"ia");
 return;
 }
-A("No entendí bien, ¿podrías escribirme de nuevo? Gracias.<br>Ej: 'Quiero reservar' o 'Alquiler en Penitentes' o 'Que vino es el Sauvignon Blanc?'"+chips(),"ia");
+A("No entendí bien, ¿podrías escribirme de nuevo? Gracias.<br>Ej: 'Hospedaje en Penitentes' o 'Vinos' o 'Donde ir'"+menu(),"ia");
 }
-A("Hola, soy Joya, la IA de Mendoza. Preguntame de alquileres, lugares, vinos, altura o clima.<br><br>¿En qué te ayudo hoy?"+chips(),"ia");
+A("Buenas y santas persona bella, bienvenido/a a la página que te brinda toda la información de Mendoza!!!<br><br>¿Qué querés conocer hoy? Tocá un circulito 👇"+menu(),"ia");
 document.getElementById("texto").addEventListener("keydown",e=>{
 if(e.key==="Enter"){e.preventDefault();enviar();}
 });

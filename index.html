@@ -46,17 +46,51 @@ if(m.includes("ciao")||m.includes("grazie")||m.includes("affitto")||m.includes("
 return "es";
 }
 var TEXTOS={
-es:{saludo:"Hola, soy Joya, la IA de Mendoza Argentina que te facilitará todo respecto a nuestra provincia. Decime en que lugar queres alquilar. Ej: Penitentes, Rivadavia, San Martin",noEntiendo:"No entendí bien, ¿podrías escribirme de nuevo? Gracias. Decime por ejemplo: 'Alquiler en Penitentes' o 'Alquiler en San Martin'.",airbnb:"Ver Airbnb en",booking:"Ver Booking en",mapa:"Ver Mapa de"},
-en:{saludo:"Hello, I am Joya, the AI of Mendoza Argentina that will make everything about our province easier for you. Tell me where you want to rent. Ex: Penitentes, Rivadavia, San Martin",noEntiendo:"I didn't understand well, could you write to me again? Thank you. Tell me for example: 'Rental in Penitentes' or 'Rental in San Martin'.",airbnb:"See Airbnb in",booking:"See Booking in",mapa:"See Map of"},
-de:{saludo:"Hallo, ich bin Joya, die KI von Mendoza Argentinien, die dir alles über unsere Provinz erleichtern wird. Sag mir, wo du mieten möchtest. Z.B: Penitentes, Rivadavia, San Martin",noEntiendo:"Ich habe nicht gut verstanden, könntest du mir nochmal schreiben? Danke. Sag mir z.B: 'Miete in Penitentes' oder 'Miete in San Martin'.",airbnb:"Airbnb ansehen in",booking:"Booking ansehen in",mapa:"Karte ansehen von"},
-pt:{saludo:"Olá, eu sou Joya, a IA de Mendoza Argentina que facilitará tudo sobre nossa província para você. Me diga onde você quer alugar. Ex: Penitentes, Rivadavia, San Martin",noEntiendo:"Não entendi bem, você poderia escrever para mim novamente? Obrigado. Me diga por exemplo: 'Aluguel em Penitentes' ou 'Aluguel em San Martin'.",airbnb:"Ver Airbnb em",booking:"Ver Booking em",mapa:"Ver Mapa de"},
-ru:{saludo:"Привет, я Джоя, ИИ Мендосы, Аргентина, который облегчит тебе всё о нашей провинции. Скажи, где ты хочешь арендовать. Например: Пенитентес, Ривадавия, Сан-Мартин",noEntiendo:"Я не совсем поняла, не могли бы вы написать мне ещё раз? Спасибо. Напишите, например: 'Аренда в Пенитентес' или 'Аренда в Сан-Мартин'.",airbnb:"Смотреть Airbnb в",booking:"Смотреть Booking в",mapa:"Смотреть карту"},
-fr:{saludo:"Bonjour, je suis Joya, l'IA de Mendoza Argentine qui vous facilitera tout sur notre province. Dites-moi où vous voulez louer. Ex: Penitentes, Rivadavia, San Martin",noEntiendo:"Je n'ai pas bien compris, pourriez-vous m'écrire à nouveau ? Merci. Dites-moi par exemple: 'Location à Penitentes' ou 'Location à San Martin'.",airbnb:"Voir Airbnb à",booking:"Voir Booking à",mapa:"Voir la carte de"},
-it:{saludo:"Ciao, sono Joya, l'IA di Mendoza Argentina che ti faciliterà tutto sulla nostra provincia. Dimmi dove vuoi affittare. Es: Penitentes, Rivadavia, San Martin",noEntiendo:"Non ho capito bene, potresti scrivermi di nuovo? Grazie. Dimmi per esempio: 'Affitto a Penitentes' o 'Affitto a San Martin'.",airbnb:"Vedi Airbnb a",booking:"Vedi Booking a",mapa:"Vedi Mappa di"},
-zh:{saludo:"你好，我是Joya，来自阿根廷门多萨的人工智能，将为你提供关于我们省份的一切便利。告诉我你想在哪里租房。例如：Penitentes, Rivadavia, San Martin",noEntiendo:"我不太明白，你能再写一次吗？谢谢。例如告诉我：'在 Penitentes 租房' 或 '在 San Martin 租房'。",airbnb:"查看 Airbnb 在",booking:"查看 Booking 在",mapa:"查看地图"},
-ar:{saludo:"مرحباً، أنا جويا، ذكاء اصطناعي من مندوزا الأرجنتين سيسهل عليك كل شيء عن مقاطعتنا. أخبرني أين تريد أن تستأجر. مثال: Penitentes, Rivadavia, San Martin",noEntiendo:"لم أفهم جيداً، هل يمكنك الكتابة إلي مرة أخرى؟ شكراً. أخبرني مثلاً: 'إيجار في Penitentes' أو 'إيجار في San Martin'.",airbnb:"عرض Airbnb في",booking:"عرض Booking في",mapa:"عرض خريطة"},
-hi:{saludo:"नमस्ते, मैं Joya हूँ, अर्जेंटीना के Mendoza की AI जो हमारे प्रांत के बारे में सब कुछ आसान कर देगी। मुझे बताओ तुम कहाँ किराया लेना चाहते हो। जैसे: Penitentes, Rivadavia, San Martin",noEntiendo:"मैं ठीक से समझ नहीं पाई, क्या तुम मुझे फिर से लिख सकते हो? धन्यवाद। मुझे जैसे बताओ: 'Penitentes में किराया' या 'San Martin में किराया'।",airbnb:"Airbnb देखें",booking:"Booking देखें",mapa:"नक्शा देखें"}
+es:{saludo:"Hola, soy Joya, la IA de Mendoza Argentina que te facilitará todo respecto a nuestra provincia. Decime en que lugar queres alquilar. Ej: Penitentes, Rivadavia, San Martin",noEntiendo:"No entendí bien, ¿podrías escribirme de nuevo? Gracias. Decime por ejemplo: 'Alquiler en Penitentes' o 'Cuantos grados hacen en Malargue?'",airbnb:"Ver Airbnb en",booking:"Ver Booking en",mapa:"Ver Mapa de"},
+en:{saludo:"Hello, I am Joya, the AI of Mendoza Argentina that will make everything about our province easier for you. Tell me where you want to rent. Ex: Penitentes, Rivadavia, San Martin",noEntiendo:"I didn't understand well, could you write to me again? Thank you. Tell me for example: 'Rental in Penitentes' or 'How many degrees in Malargue?'",airbnb:"See Airbnb in",booking:"See Booking in",mapa:"See Map of"},
+de:{saludo:"Hallo, ich bin Joya, die KI von Mendoza Argentinien, die dir alles über unsere Provinz erleichtern wird. Sag mir, wo du mieten möchtest. Z.B: Penitentes, Rivadavia, San Martin",noEntiendo:"Ich habe nicht gut verstanden, könntest du mir nochmal schreiben? Danke. Sag mir z.B: 'Miete in Penitentes' oder 'Wie viel Grad in Malargue?'",airbnb:"Airbnb ansehen in",booking:"Booking ansehen in",mapa:"Karte ansehen von"},
+pt:{saludo:"Olá, eu sou Joya, a IA de Mendoza Argentina que facilitará tudo sobre nossa província para você. Me diga onde você quer alugar. Ex: Penitentes, Rivadavia, San Martin",noEntiendo:"Não entendi bem, você poderia escrever para mim novamente? Obrigado. Me diga por exemplo: 'Aluguel em Penitentes' ou 'Quantos graus em Malargue?'",airbnb:"Ver Airbnb em",booking:"Ver Booking em",mapa:"Ver Mapa de"},
+ru:{saludo:"Привет, я Джоя, ИИ Мендосы, Аргентина, который облегчит тебе всё о нашей провинции. Скажи, где ты хочешь арендовать. Например: Пенитентес, Ривадавия, Сан-Мартин",noEntiendo:"Я не совсем поняла, не могли бы вы написать мне ещё раз? Спасибо. Напишите, например: 'Аренда в Пенитентес' или 'Сколько градусов в Маларгуэ?'",airbnb:"Смотреть Airbnb в",booking:"Смотреть Booking в",mapa:"Смотреть карту"},
+fr:{saludo:"Bonjour, je suis Joya, l'IA de Mendoza Argentine qui vous facilitera tout sur notre province. Dites-moi où vous voulez louer. Ex: Penitentes, Rivadavia, San Martin",noEntiendo:"Je n'ai pas bien compris, pourriez-vous m'écrire à nouveau ? Merci. Dites-moi par exemple: 'Location à Penitentes' ou 'Combien de degrés à Malargue?'",airbnb:"Voir Airbnb à",booking:"Voir Booking à",mapa:"Voir la carte de"},
+it:{saludo:"Ciao, sono Joya, l'IA di Mendoza Argentina che ti faciliterà tutto sulla nostra provincia. Dimmi dove vuoi affittare. Es: Penitentes, Rivadavia, San Martin",noEntiendo:"Non ho capito bene, potresti scrivermi di nuovo? Grazie. Dimmi per esempio: 'Affitto a Penitentes' o 'Quanti gradi a Malargue?'",airbnb:"Vedi Airbnb a",booking:"Vedi Booking a",mapa:"Vedi Mappa di"},
+zh:{saludo:"你好，我是Joya，来自阿根廷门多萨的人工智能，将为你提供关于我们省份的一切便利。告诉我你想在哪里租房。例如：Penitentes, Rivadavia, San Martin",noEntiendo:"我不太明白，你能再写一次吗？谢谢。例如告诉我：'在 Penitentes 租房' 或 '在 Malargue 多少度？'",airbnb:"查看 Airbnb 在",booking:"查看 Booking 在",mapa:"查看地图"},
+ar:{saludo:"مرحباً، أنا جويا، ذكاء اصطناعي من مندوزا الأرجنتين سيسهل عليك كل شيء عن مقاطعتنا. أخبرني أين تريد أن تستأجر. مثال: Penitentes, Rivadavia, San Martin",noEntiendo:"لم أفهم جيداً، هل يمكنك الكتابة إلي مرة أخرى؟ شكراً. أخبرني مثلاً: 'إيجار في Penitentes' أو 'كم درجة في Malargue؟'",airbnb:"عرض Airbnb في",booking:"عرض Booking في",mapa:"عرض خريطة"},
+hi:{saludo:"नमस्ते, मैं Joya हूँ, अर्जेंटीना के Mendoza की AI जो हमारे प्रांत के बारे में सब कुछ आसान कर देगी। मुझे बताओ तुम कहाँ किराया लेना चाहते हो। जैसे: Penitentes, Rivadavia, San Martin",noEntiendo:"मैं ठीक से समझ नहीं पाई, क्या तुम मुझे फिर से लिख सकते हो? धन्यवाद। मुझे जैसे बताओ: 'Penitentes में किराया' या 'Malargue में कितने डिग्री हैं?'",airbnb:"Airbnb देखें",booking:"Booking देखें",mapa:"नक्शा देखें"}
 };
+// COORDENADAS REALES DE LOS 18 DEPARTAMENTOS + LUGARES TURISTICOS
+function coordsDe(m){
+if(m.includes("malargue")) return {nombre:"Malargue",lat:-35.47,lon:-69.58};
+if(m.includes("san rafael")) return {nombre:"San Rafael",lat:-34.61,lon:-68.33};
+if(m.includes("alvear")) return {nombre:"General Alvear",lat:-35.0,lon:-67.70};
+if(m.includes("san carlos")) return {nombre:"San Carlos",lat:-33.77,lon:-69.04};
+if(m.includes("tupungato")) return {nombre:"Tupungato",lat:-33.37,lon:-69.15};
+if(m.includes("tunuyan")) return {nombre:"Tunuyan",lat:-33.57,lon:-69.01};
+if(m.includes("la paz")) return {nombre:"La Paz",lat:-33.46,lon:-67.55};
+if(m.includes("santa rosa")) return {nombre:"Santa Rosa",lat:-33.44,lon:-68.16};
+if(m.includes("rivadavia")) return {nombre:"Rivadavia",lat:-33.19,lon:-68.46};
+if(m.includes("junin")) return {nombre:"Junin",lat:-33.13,lon:-68.72};
+if(m.includes("san martin")) return {nombre:"San Martin",lat:-33.07,lon:-68.47};
+if(m.includes("lavalle")) return {nombre:"Lavalle",lat:-32.72,lon:-68.59};
+if(m.includes("lujan")) return {nombre:"Lujan de Cuyo",lat:-33.04,lon:-68.88};
+if(m.includes("maipu")) return {nombre:"Maipu",lat:-32.98,lon:-68.79};
+if(m.includes("godoy")) return {nombre:"Godoy Cruz",lat:-32.92,lon:-68.84};
+if(m.includes("guaymallen")) return {nombre:"Guaymallen",lat:-32.90,lon:-68.79};
+if(m.includes("las heras")) return {nombre:"Las Heras",lat:-32.85,lon:-68.83};
+if(m.includes("capital")||m.includes("ciudad")) return {nombre:"Ciudad de Mendoza",lat:-32.89,lon:-68.84};
+if(m.includes("penitentes")) return {nombre:"Penitentes",lat:-32.84,lon:-69.84};
+if(m.includes("uspallata")) return {nombre:"Uspallata",lat:-32.59,lon:-69.34};
+if(m.includes("potrerillos")) return {nombre:"Potrerillos",lat:-32.95,lon:-69.21};
+if(m.includes("cacheuta")) return {nombre:"Cacheuta",lat:-33.02,lon:-69.11};
+if(m.includes("chacras")) return {nombre:"Chacras de Coria",lat:-32.98,lon:-68.88};
+if(m.includes("laguna del diamante")) return {nombre:"Laguna del Diamante",lat:-34.10,lon:-69.68};
+if(m.includes("valle grande")) return {nombre:"Valle Grande",lat:-34.81,lon:-68.47};
+if(m.includes("los reyunos")) return {nombre:"Los Reyunos",lat:-34.61,lon:-68.64};
+if(m.includes("puente del inca")) return {nombre:"Puente del Inca",lat:-32.82,lon:-69.91};
+if(m.includes("aconcagua")) return {nombre:"Aconcagua",lat:-32.65,lon:-70.01};
+if(m.includes("las lenas")) return {nombre:"Las Lenas",lat:-35.14,lon:-70.08};
+if(m.includes("villavicencio")) return {nombre:"Villavicencio",lat:-32.52,lon:-68.99};
+return {nombre:"Ciudad de Mendoza",lat:-32.89,lon:-68.84};
+}
 function lugarLimpio(orig){
 var m=orig.toLowerCase();
 if(m.includes("laguna del diamante")) return "Laguna del Diamante, Mendoza, Argentina";
@@ -88,7 +122,6 @@ if(m.includes("puente del inca")) return "Puente del Inca, Mendoza, Argentina";
 if(m.includes("aconcagua")) return "Aconcagua, Mendoza, Argentina";
 if(m.includes("las lenas")) return "Las Lenas, Mendoza, Argentina";
 if(m.includes("villavicencio")) return "Villavicencio, Mendoza, Argentina";
-if(m.includes("san jose")) return "San Jose, Mendoza, Argentina";
 if(m.includes("capital")||m.includes("ciudad")) return "Ciudad de Mendoza, Mendoza, Argentina";
 if(m.includes("rental")||m.includes("rent")||m.includes("miete")||m.includes("aluguel")) return "Mendoza, Argentina";
 var limpio=orig.toLowerCase().replace(/\b(necesito|quiero|alquiler|alquilar|cerca|para|buscar|ver|donde|en|de|la|el|los|las|un|una|unos|unas|por|con|hola|hello|hallo|ola|bonjour|ciao)\b/g," ").replace(/\s+/g," ").trim();
@@ -100,7 +133,39 @@ async function responder(orig){
 var m=orig.toLowerCase();
 var idioma=detectarIdioma(m);
 var T=TEXTOS[idioma]||TEXTOS.es;
+var esGrados=m.includes("clima")||m.includes("tiempo")||m.includes("llueve")||m.includes("frio")||m.includes("calor")||m.includes("grados")||m.includes("temperatura")||m.includes("weather")||m.includes("degrees")||m.includes("temperature")||m.includes("wetter")||m.includes("graus")||m.includes("degres")||m.includes("centigrados")||m.includes("fahrenheit")||m.includes("farenheit");
 var lugar=lugarLimpio(orig);
+var coord=coordsDe(m);
+// 1. GRADOS POR LUGAR - CON COORDENADAS VERIDICAS
+if(esGrados){
+agregar("Buscando los grados en vivo en "+coord.nombre+"...","ia");
+try{
+var r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+coord.lat+"&longitude="+coord.lon+"&current=temperature_2m&temperature_unit=celsius");
+var j=await r.json();
+var c=j.current.temperature_2m;
+var f=(c*9/5+32).toFixed(1);
+agregar("En <b>"+coord.nombre+", Mendoza</b> ahora hace:<br><br><b>"+c+"° Centigrados (C)</b><br><b>"+f+"° Fahrenheit (F)</b><br><br>Clima seco y soleado, tipico de nuestra provincia.<br><br><a href='https://www.smn.gob.ar/pronostico/ciudades/Mendoza' target='_blank'>Ver clima Mendoza - Servicio Meteorologico</a>","ia");
+}catch(e){
+agregar("No pude traer los grados en vivo de "+coord.nombre+", pero podes verlos aca:<br><br><a href='https://www.smn.gob.ar/pronostico/ciudades/Mendoza' target='_blank'>Ver clima Mendoza - Servicio Meteorologico</a>","ia");
+}
+return;
+}
+// 2. SOLO LUGAR COMO "En Malargue?" -> Da grados + alquiler de ese lugar
+if(lugar && lugar!=="Mendoza, Argentina" && m.trim().startsWith("en ") && m.length<30){
+agregar("En <b>"+coord.nombre+"</b> queres grados o alquiler? Te doy los dos:","ia");
+try{
+var r2=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+coord.lat+"&longitude="+coord.lon+"&current=temperature_2m&temperature_unit=celsius");
+var j2=await r2.json();
+var c2=j2.current.temperature_2m;
+var f2=(c2*9/5+32).toFixed(1);
+var qAirbnb2=encodeURIComponent(lugar.replace(/,/g,""));
+var q2=encodeURIComponent(lugar);
+agregar("Grados en <b>"+coord.nombre+"</b>: <b>"+c2+"°C / "+f2+"°F</b><br><br><a href='https://www.airbnb.com.ar/s/"+qAirbnb2+"/homes' target='_blank'>"+T.airbnb+" "+lugar+"</a><br><a href='https://www.booking.com/searchresults.es.html?ss="+q2+"' target='_blank'>"+T.booking+" "+lugar+"</a><br><a href='https://maps.google.com/?q="+q2+"' target='_blank'>"+T.mapa+" "+lugar+"</a>","ia");
+}catch(e){
+agregar(T.noEntiendo,"ia");
+}
+return;
+}
 if(lugar && lugar!=="Mendoza, Argentina" && (m.includes("alquiler")||m.includes("alquilar")||m.includes("rent")||m.includes("miete")||m.includes("aluguel")||m.includes("capital")||m.includes("penitentes")||m.includes("san martin")||m.includes("lujan")||m.includes("rivadavia")||m.includes("uspallata")||m.includes("laguna")||m.includes("maipu")||m.includes("tunuyan")||m.includes("san rafael")||m.includes("malargue")||m.includes("potrerillos")||m.includes("cacheuta")||m.includes("junin"))){
 var qAirbnb=encodeURIComponent(lugar.replace(/,/g,""));
 var q=encodeURIComponent(lugar);
@@ -110,19 +175,6 @@ agregar("<b>"+lugar+"</b>"+links,"ia");return;
 if(m.includes("hora")||m.includes("time")||m.includes("uhr")){
 var ahora=new Date().toLocaleTimeString("es-AR",{timeZone:"America/Argentina/Mendoza",hour:"2-digit",minute:"2-digit",hour12:false});
 agregar("En Mendoza, Argentina, ahora son las <b>"+ahora+"</b>.","ia");return;
-}
-if(m.includes("clima")||m.includes("tiempo")||m.includes("llueve")||m.includes("frio")||m.includes("calor")||m.includes("grados")||m.includes("temperatura")||m.includes("weather")||m.includes("degrees")||m.includes("temperature")||m.includes("wetter")||m.includes("graus")||m.includes("degres")||m.includes("centigrados")||m.includes("fahrenheit")||m.includes("farenheit")){
-agregar("Buscando los grados en vivo en Mendoza...","ia");
-try{
-var r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=-32.89&longitude=-68.84&current=temperature_2m&temperature_unit=celsius");
-var j=await r.json();
-var c=j.current.temperature_2m;
-var f=(c*9/5+32).toFixed(1);
-agregar("En Mendoza, Argentina ahora hace:<br><br><b>"+c+"° Centigrados (C)</b><br><b>"+f+"° Fahrenheit (F)</b><br><br>Clima seco y soleado, tipico de nuestra provincia.<br><br><a href='https://www.smn.gob.ar/pronostico/ciudades/Mendoza' target='_blank'>Ver clima Mendoza - Servicio Meteorologico</a>","ia");
-}catch(e){
-agregar("No pude traer los grados en vivo, pero podes verlos aca:<br><br><a href='https://www.smn.gob.ar/pronostico/ciudades/Mendoza' target='_blank'>Ver clima Mendoza - Servicio Meteorologico</a>","ia");
-}
-return;
 }
 if(m.includes("chiste")||m.includes("joke")||m.includes("witz")||m.includes("piada")){agregar("¿Que le dice una uva a otra? ¡No me pises que me haces vino!","ia");return;}
 if(m.includes("hola")||m.includes("hello")||m.includes("hallo")||m.includes("ola")||m.includes("bonjour")||m.includes("ciao")||m.includes("buenas")){agregar(T.saludo,"ia");return;}

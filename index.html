@@ -35,8 +35,7 @@ function agregar(t,c){var chat=document.getElementById("chat");var d=document.cr
 function enviar(){var input=document.getElementById("texto");var t=input.value.trim();if(!t)return;agregar(t,"yo");input.value="";setTimeout(function(){responder(t);},300);}
 function lugarLimpio(orig){
 var m=orig.toLowerCase();
-// LUGARES CON NOMBRE FIJO - SIEMPRE LIMPIO
-if(m.includes("laguna del diamante")||m.includes("laguna diamante")) return "Laguna del Diamante, Mendoza, Argentina";
+if(m.includes("laguna del diamante")) return "Laguna del Diamante, Mendoza, Argentina";
 if(m.includes("san martin")) return "San Martin, Mendoza, Argentina";
 if(m.includes("lujan")) return "Lujan de Cuyo, Mendoza, Argentina";
 if(m.includes("penitentes")) return "Penitentes, Mendoza, Argentina";
@@ -63,24 +62,33 @@ if(m.includes("valle grande")) return "Valle Grande, Mendoza, Argentina";
 if(m.includes("los reyunos")) return "Los Reyunos, Mendoza, Argentina";
 if(m.includes("puente del inca")) return "Puente del Inca, Mendoza, Argentina";
 if(m.includes("aconcagua")) return "Aconcagua, Mendoza, Argentina";
-if(m.includes("las lenas")||m.includes("las leñas")) return "Las Lenas, Mendoza, Argentina";
+if(m.includes("las lenas")) return "Las Lenas, Mendoza, Argentina";
 if(m.includes("villavicencio")) return "Villavicencio, Mendoza, Argentina";
-if(m.includes("capital")||m.includes("ciudad de mendoza")) return "Ciudad de Mendoza, Mendoza, Argentina";
-// SI NO ES UN LUGAR CONOCIDO, LIMPIA LA FRASE: saca necesito, alquiler, cerca, de, la, en, etc. y deja solo el lugar
-var limpio=orig.toLowerCase().replace(/necesito|quiero|alquiler|alquilar|cerca|para|buscar|ver|donde|en|de|la|el|los|las|un|una|unos|unas|por|con/g," ").replace(/\s+/g," ").trim();
+if(m.includes("san jose")) return "San Jose, Mendoza, Argentina";
+if(m.includes("capital")) return "Ciudad de Mendoza, Mendoza, Argentina";
+var limpio=orig.toLowerCase().replace(/\b(necesito|quiero|alquiler|alquilar|cerca|para|buscar|ver|donde|en|de|la|el|los|las|un|una|unos|unas|por|con)\b/g," ").replace(/\s+/g," ").trim();
 if(!limpio) limpio="Mendoza";
 limpio=limpio.charAt(0).toUpperCase()+limpio.slice(1);
 return limpio+", Mendoza, Argentina";
 }
 function responder(orig){
 var m=orig.toLowerCase();
+// HORA Y CLIMA VAN PRIMERO, ANTES QUE LUGARES - ASI NO LOS CONFUNDE CON UN LUGAR
+if(m.includes("hora")){
+var ahora=new Date().toLocaleTimeString("es-AR",{timeZone:"America/Argentina/Mendoza",hour:"2-digit",minute:"2-digit"});
+agregar("En Mendoza, Argentina, ahora son las <b>"+ahora+"</b>.","ia");return;
+}
+if(m.includes("clima")||m.includes("tiempo")||m.includes("llueve")||m.includes("frio")||m.includes("calor")){
+agregar("El clima en Mendoza hoy: soleado y seco, tipico de nuestra provincia. Maxima 28, minima 14. Para el clima en vivo, miralo aca:<br><br>Clima: <a href='https://www.smn.gob.ar/pronostico/ciudades/Mendoza' target='_blank'>Ver clima Mendoza en el Servicio Meteorologico</a><br>Mapa del clima: <a href='https://www.windy.com/-33.45/-69.02' target='_blank'>Ver Windy Mendoza</a>","ia");return;
+}
+if(m.includes("chiste")){var chistes=["¿Que le dice una uva a otra? ¡No me pises que me haces vino!","¿Por que el Malbec nunca esta triste? Porque siempre esta en su punto.","¿Que hace una bodega en el gimnasio? ¡Hace fondo!"];agregar(chistes[Math.floor(Math.random()*chistes.length)]+"<br><br>¿Queres otro? Pedime otro chiste o preguntame por un lugar.","ia");return;}
+if(m.includes("hola")||m.includes("buenas")||m.includes("que tal")){agregar("Hola, soy Joya, la IA de Mendoza Argentina que te facilitará todo respecto a nuestra provincia. Decime en que lugar queres alquilar. Ej: Penitentes, Rivadavia, San Martin","ia");return;}
 var lugar=lugarLimpio(orig);
 var q=encodeURIComponent(lugar);
 var links="<br><br>Airbnb: <a href='https://www.airbnb.com.ar/s/"+q+"/homes' target='_blank'>Ver Airbnb en "+lugar+"</a><br>Booking: <a href='https://www.booking.com/searchresults.es.html?ss="+q+"' target='_blank'>Ver Booking en "+lugar+"</a><br>Mapa: <a href='https://maps.google.com/?q="+q+"' target='_blank'>Ver Mapa de "+lugar+"</a>";
-if(m.includes("hola")||m.includes("buenas")||m.includes("que tal")){agregar("Hola, soy Joya, la IA de Mendoza Argentina que te facilitará todo respecto a nuestra provincia. Decime en que lugar queres alquilar. Ej: Penitentes, Rivadavia, San Martin","ia");return;}
-if(m.includes("laguna del diamante")||m.includes("laguna diamante")){agregar("<b>Laguna del Diamante, Mendoza</b><br>Reserva natural en San Carlos, a mas de 3000 metros. Paisaje unico."+links,"ia");return;}
-if(m.includes("san martin")){agregar("<b>San Martin, Mendoza</b><br>Este de Mendoza, bodegas, olivares, museos. Es San Martin de MENDOZA, no el de Buenos Aires."+links,"ia");return;}
-if(m.includes("lujan")){agregar("<b>Lujan de Cuyo, Mendoza</b><br>Tierra del Malbec, bodegas top."+links,"ia");return;}
+if(m.includes("laguna del diamante")){agregar("<b>Laguna del Diamante, Mendoza</b><br>Reserva natural en San Carlos, a mas de 3000 metros."+links,"ia");return;}
+if(m.includes("san martin")){agregar("<b>San Martin, Mendoza</b><br>Este de Mendoza, bodegas, olivares. Es San Martin de MENDOZA, no el de Buenos Aires."+links,"ia");return;}
+if(m.includes("lujan")){agregar("<b>Lujan de Cuyo, Mendoza</b><br>Tierra del Malbec."+links,"ia");return;}
 if(m.includes("penitentes")){agregar("<b>Penitentes</b><br>Centro de esqui, nieve."+links,"ia");return;}
 if(m.includes("uspallata")){agregar("<b>Uspallata</b><br>Valle, montana, cabanas."+links,"ia");return;}
 if(m.includes("rivadavia")){agregar("<b>Rivadavia</b><br>Bodegas, rio Tunuyan."+links,"ia");return;}

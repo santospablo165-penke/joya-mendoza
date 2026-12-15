@@ -6,14 +6,7 @@ function agregar(t, c) {
   d.className = "msg " + c; d.innerHTML = t;
   chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
 }
-input.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !e.shiftKey) {
-    e.preventDefault();
-    let s = input.selectionStart; let e2 = input.selectionEnd;
-    input.value = input.value.substring(0, s) + "\n" + input.value.substring(e2);
-    input.selectionStart = input.selectionEnd = s + 1;
-    input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 120) + "px";
-  }
+
 });
 document.getElementById("btnEnviar").addEventListener("click", enviar);
 function enviar() {

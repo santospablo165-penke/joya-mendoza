@@ -68,6 +68,42 @@ const L=[
 ["las lenas","Las Lenas",-35.14,-70.08,2240],
 ["aconcagua","Aconcagua",-32.65,-70.01,6962]
 ];
+// VINO QUE MAS SE PRODUCE Y SE CONSUME EN CADA LUGAR
+const TOP_VINO={
+"malargue":["Malbec de altura","En Malargue, por el frío y la altura (1416 msnm), el que más se fracciona y se produce es el Malbec de altura. Es el más consumido acá: fresco, floral, con ciruela y violeta."],
+"san rafael":["Bonarda","En San Rafael el que más se produce y se consume es la Bonarda. Es la cepa histórica de acá: suave, frutal, ideal para todos los días. Después le sigue el Malbec."],
+"lujan":["Malbec","En Lujan de Cuyo el que más se produce es el Malbec. Es la cuna del Malbec argentino, el más fraccionado y el más consumido en la zona."],
+"maipu":["Malbec","En Maipu el que más se produce es el Malbec, seguido de Bonarda. Es zona histórica, de las primeras bodegas."],
+"tunuyan":["Malbec de altura","En Tunuyan, Valle de Uco, el que más se produce es el Malbec de altura. Intenso, con altura y mucho sol."],
+"tupungato":["Malbec de altura","En Tupungato el que más se produce es el Malbec de altura, por los 1072 msnm. Después Chardonnay."],
+"san martin":["Bonarda","En San Martin el que más se produce es la Bonarda, vino de mesa, muy consumido en la zona este."],
+"rivadavia":["Bonarda","En Rivadavia el que más se produce es la Bonarda, típico del Este mendocino."],
+"junin":["Bonarda","En Junin el que más se produce es la Bonarda, zona este, vinos frutales y suaves."],
+"capital":["Malbec","En Ciudad de Mendoza lo que más se consume es Malbec, en bares y degustaciones de todo Mendoza."],
+"lavalle":["Bonarda","En Lavalle el que más se produce es la Bonarda, zona de vinos de mesa."],
+"godoy":["Malbec","En Godoy Cruz lo que más se consume es Malbec, por los bares y bodegas urbanas."],
+"las heras":["Malbec","En Las Heras lo que más se consume es Malbec."],
+"guaymallen":["Malbec","En Guaymallen lo que más se consume es Malbec."],
+"san carlos":["Malbec de altura","En San Carlos, Valle de Uco, el que más se produce es el Malbec de altura."],
+"alvear":["Bonarda","En General Alvear el que más se produce es la Bonarda, zona sur, vinos suaves."],
+"la paz":["Bonarda","En La Paz el que más se produce es la Bonarda."],
+"santa rosa":["Bonarda","En Santa Rosa el que más se produce es la Bonarda."],
+"penitentes":["Malbec","En Penitentes no hay viñedos por la nieve, pero lo que más se toma en los refugios es Malbec."],
+"uspallata":["Malbec","En Uspallata lo que más se toma es Malbec, por el frío de montaña."],
+"potrerillos":["Malbec","En Potrerillos lo que más se toma es Malbec, en asados junto al dique."],
+"cacheuta":["Malbec","En Cacheuta lo que más se toma es Malbec, en las termas."],
+"las lenas":["Malbec","En Las Leñas lo que más se toma es Malbec, después de esquiar."],
+"aconcagua":["Malbec","En Aconcagua no hay viñedos, pero lo que más se toma en base es Malbec."]
+};
+const VINOS_LUGAR={
+"malargue":"<b>🍷 Vinos en Malargue</b><br><br>Malargue es zona de altura y frío, ideal para:<br>🍇 <b>Malbec de altura:</b> Más fresco, más floral<br>🍇 <b>Cabernet Franc:</b> Pimiento y hierbas<br>🍇 <b>Pinot Noir:</b> Elegante por el frío",
+"san rafael":"<b>🍷 Vinos en San Rafael</b><br><br>🍇 <b>Bonarda:</b> La estrella de San Rafael<br>🍇 <b>Malbec:</b> Frutal y suave<br>🍇 <b>Cabernet Sauvignon:</b> Potente<br><br>📍 Bodegas históricas: Bianchi, La Abeja, Suter.",
+"lujan":"<b>🍷 Vinos en Lujan de Cuyo</b><br><br>La primera zona del Malbec.<br>🍇 <b>Malbec:</b> El mejor del mundo acá<br>🍇 <b>Cabernet Sauvignon:</b> Guarda 10-20 años<br>🍇 <b>Blend:</b> Malbec + Cabernet",
+"maipu":"<b>🍷 Vinos en Maipu</b><br><br>🍇 <b>Malbec:</b> Clásico<br>🍇 <b>Bonarda:</b> Suave<br>🍇 <b>Torrontés:</b> Floral<br><br>📍 Bodegas: Trapiche, Zuccardi, Tempus Alba.",
+"tunuyan":"<b>🍷 Vinos en Tunuyan</b><br><br>Valle de Uco, altura pura.<br>🍇 <b>Malbec de altura:</b> Intenso y floral<br>🍇 <b>Chardonnay:</b> Fresco<br>🍇 <b>Pinot Noir:</b> Elegante",
+"tupungato":"<b>🍷 Vinos en Tupungato</b><br><br>Valle de Uco, 1072 msnm.<br>🍇 <b>Malbec de altura</b><br>🍇 <b>Cabernet Franc</b><br>🍇 <b>Chardonnay</b>",
+"capital":"<b>🍷 Vinos en Ciudad de Mendoza</b><br><br>🍇 <b>Malbec:</b> En todos los bares<br>🍇 <b>Degustaciones:</b> En el centro"
+};
 const V={
 malbec:["Malbec - Tinto","Ciruela, mora, violeta y chocolate. Rey de Mendoza.","Hoja grande, 5 lobulos, verde oscuro.","Cosecha marzo-abril. Bueno a los 3 años.","Francia. Mejor: Lujan de Cuyo y Valle de Uco."],
 sauvignon:["Sauvignon Blanc - Blanco","Pomelo, maracuya, pasto cortado. Fresco y acido.","Hoja mediana, 5 lobulos, verde claro, estrella.","Cosecha feb-marzo. Se toma joven.","Loira, Francia. Mejor: Marlborough y Valle de Uco."],
@@ -80,6 +116,8 @@ blend:["Blend - Mezcla","Mezcla de 2 o mas cepas. Ej: Malbec+Cabernet.","Varias 
 };
 let paso=0;
 let datos={lugar:"",fecha:"",personas:"",presupuesto:""};
+let ultimoLugar="Mendoza";
+let ultimaClave="malargue";
 function A(t,c,conFeedback){
 let chat=document.getElementById("chat");
 let d=document.createElement("div");
@@ -151,9 +189,12 @@ return "<br><br><a href='https://www.airbnb.com.ar/s/"+a+"/homes' target='_blank
 +"<br><a href='https://www.booking.com/searchresults.es.html?ss="+q+"' target='_blank'>🏨 Ver Booking en "+l[1]+"</a>"
 +"<br><a href='https://maps.google.com/?q="+q+"' target='_blank'>🗺️ Ver Mapa de "+l[1]+"</a>";
 }
+function topVinoDe(lugarClave,nombreLugar){
+let t=TOP_VINO[lugarClave]||TOP_VINO["malargue"];
+return "<br><br>🍷 <b>¿Querés ver qué vino probar allá en "+nombreLugar+"?</b><br>En <b>"+nombreLugar+"</b> el vino que más se fracciona, se produce y se consume es el <b>"+t[0]+"</b>.<br>"+t[1]+"<br><br>Escribí: '¿Qué vino se produce más en "+nombreLugar+"?' para verlo de nuevo.";
+}
 function finBusqueda(){
-return "<br><br>✅ <b>¿Querés buscar en otro lugar?</b><br>Tocá otro destino 👇"+chips()
-+"<br><br>🍷 <b>¿Querés ver qué vino probar allá?</b><br>Escribí: 'Vinos'";
+return "<br><br>✅ <b>¿Querés buscar en otro lugar?</b><br>Tocá otro destino 👇"+chips();
 }
 async function clima(l){
 A("Buscando grados en vivo en "+l[1]+"...","ia");
@@ -172,6 +213,8 @@ let m=o.toLowerCase();
 m=m.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 if(paso===1){
 datos.lugar=o;
+ultimoLugar=o;
+ultimaClave=lug(o.toLowerCase())[0];
 paso=2;
 A("¡Perfecto! <b>"+o+"</b> es hermoso.<br><br><b>Paso 2 de 4:</b> ¿Para cuándo lo querés? Ej: 'Este finde' o 'En enero'","ia");
 return;
@@ -192,15 +235,39 @@ if(paso===4){
 datos.presupuesto=o;
 paso=0;
 let l=lug(datos.lugar.toLowerCase());
-A("¡Listo! Ya tengo tu búsqueda:<br><br>📍 <b>Lugar:</b> "+datos.lugar+"<br>📅 <b>Fecha:</b> "+datos.fecha+"<br>👥 <b>Personas:</b> "+datos.personas+"<br>💰 <b>Presupuesto:</b> "+o+"<br><br>Acá tenés las mejores opciones:"+links(l)+finBusqueda(),"ia");
+ultimoLugar=l[1];
+ultimaClave=l[0];
+A("¡Listo! Ya tengo tu búsqueda:<br><br>📍 <b>Lugar:</b> "+datos.lugar+"<br>📅 <b>Fecha:</b> "+datos.fecha+"<br>👥 <b>Personas:</b> "+datos.personas+"<br>💰 <b>Presupuesto:</b> "+o+"<br><br>Acá tenés las mejores opciones:"+links(l)+topVinoDe(l[0],l[1])+finBusqueda(),"ia");
 return;
 }
 let l=lug(m);
 let v=vin(m);
+// PREGUNTA CLAVE: QUE VINO SE PRODUCE MAS EN X
+if(m.includes("produce mas")||m.includes("se produce")||m.includes("mas se fracciona")||m.includes("mas consumido")||m.includes("que vino se")||m.includes("que vino probar alla")){
+let clave=l[0];
+ultimoLugar=l[1];
+ultimaClave=clave;
+let t=TOP_VINO[clave];
+A("🍷 <b>¿Qué vino se produce más en "+l[1]+"?</b><br><br>El que más se fracciona, se produce y se consume en <b>"+l[1]+"</b> es el <b>"+t[0]+"</b>.<br>"+t[1]+"<br><br>¿Querés hospedarte acá para probarlo? Escribí: 'Hospedaje en "+l[1]+"'","ia");
+return;
+}
+if((m.includes("vino")||m.includes("vinos"))&&m.includes(" en ")){
+let clave=Object.keys(VINOS_LUGAR).find(k=>m.includes(k));
+ultimoLugar=l[1];
+ultimaClave=l[0];
+if(clave){
+A(VINOS_LUGAR[clave]+topVinoDe(l[0],l[1])+"<br><br>🍃 O tocá una hojita para ver cada vino 👇"+hojas(),"ia");
+return;
+}else{
+let t=TOP_VINO[l[0]];
+A("<b>🍷 Vinos en "+l[1]+"</b><br><br>En <b>"+l[1]+"</b> el vino que más se produce es el <b>"+t[0]+"</b>.<br>"+t[1]+"<br><br>¿Querés hospedarte acá? Escribí: 'Hospedaje en "+l[1]+"'","ia");
+return;
+}
+}
 let es=/(clima|grados|temperatura|frio|calor|llueve)/.test(m);
 let al=/(altura|altitud|msnm|nivel del mar)/.test(m);
 let vi=/(vino|wine|vinho|blend|organico|premiados|mejor vino|hoja|cepa|tintos|blancos)/.test(m)||v;
-if(m==="vinos"||m.includes("vino")&&m.length<10){
+if(m==="vinos"||(m.includes("vino")&&m.length<10)){
 A("<b>🍷 Vinos de Mendoza</b><br><br>Tocá una hojita de cada variedad para ver su sabor, su hoja y su tiempo 👇"+hojas(),"ia");
 return;
 }
@@ -214,7 +281,7 @@ A("<b>🏔️ Paisajes de Mendoza</b><br><br>✨ <b>Penitentes:</b> Nieve y mont
 return;
 }
 if(m.includes("donde ir")||m.includes("donde puedo ir")){
-A("<b>📍 ¿Dónde ir en Mendoza?</b><br><br>🍷 <b>Si te gusta el vino:</b> Luján de Cuyo, Maipú, Valle de Uco<br>⛷️ <b>Si te gusta la nieve:</b> Penitentes, Las Leñas<br>🏞️ <b>Si te gusta el río:</b> San Rafael, Valle Grande<br>🏔️ <b>Si te gusta la montaña:</b> Uspallata, Potrerillos, Aconcagua<br><br>Decime qué te gusta y te armo el plan.","ia");
+A("<b>📍 ¿Dónde ir en Mendoza?</b><br><br>🍷 <b>Si te gusta el vino:</b> Luján de Cuyo, Maipú, Valle de Uco<br>⛷️ <b>Si te gusta la nieve:</b> Penitentes, Las Leñas<br>🏞️ <b>Si te gusta el río:</b> San Rafael, Valle Grande<br>🏔️ <b>Si te gusta la montaña:</b> Uspallata, Potrerillos, Aconcagua","ia");
 return;
 }
 if(m.includes("quiero reservar")||m.includes("reservar")){
@@ -237,7 +304,7 @@ A("<b>Organico vs Normal</b><br><b>ORGANICO:</b> Sin pesticidas, levaduras natur
 return;
 }
 if(v){
-A("<b>"+v[0]+"</b><br>"+v[1]+"<br><br><b>HOJA:</b> "+v[2]+"<br><b>TIEMPO:</b> "+v[3]+"<br><b>ORIGEN:</b> "+v[4]+"<br><br>¿Querés probar este vino en Mendoza? Escribí: 'Hospedaje en Lujan de Cuyo'","ia");
+A("<b>"+v[0]+"</b><br>"+v[1]+"<br><br><b>HOJA:</b> "+v[2]+"<br><b>TIEMPO:</b> "+v[3]+"<br><b>ORIGEN:</b> "+v[4]+"<br><br>¿Querés probar este vino en <b>"+ultimoLugar+"</b>? Escribí: 'Hospedaje en "+ultimoLugar+"'","ia");
 return;
 }
 A("<b>🍷 Vinos</b><br>Tocá una hojita 👇"+hojas(),"ia");
@@ -249,6 +316,8 @@ return;
 }
 if(/(hospedaje|alquiler|alquilar|rent)/.test(m)){
 let lugarDetectado=lug(m);
+ultimoLugar=lugarDetectado[1];
+ultimaClave=lugarDetectado[0];
 if(m.includes("penitentes")||m.includes("san rafael")||m.includes("malargue")||m.includes("lujan")||m.includes("tunuyan")||m.includes("tupungato")||m.includes("maipu")||m.includes("san martin")||m.includes("rivadavia")||m.includes("uspallata")||m.includes("potrerillos")||m.includes("cacheuta")||m.includes("junin")||m.includes("capital")){
 A("¡Buena elección! <b>"+lugarDetectado[1]+"</b> es hermoso.<br><br>Para darte lo mejor, hagámoslo paso a paso:<br><br><b>Paso 2 de 4:</b> ¿Para cuándo lo querés?","ia");
 datos.lugar=lugarDetectado[1];

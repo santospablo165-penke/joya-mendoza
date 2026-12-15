@@ -38,11 +38,11 @@ if(/[\u4e00-\u9fff]/.test(m)) return "zh";
 if(/[\u0400-\u04ff]/.test(m)) return "ru";
 if(/[\u0600-\u06ff]/.test(m)) return "ar";
 if(/[\u0900-\u097f]/.test(m)) return "hi";
-if(m.includes("hello")||m.includes("hi ")||m.includes("rent")||m.includes("where")||m.includes("how much")||m.includes("please")) return "en";
-if(m.includes("hallo")||m.includes("bitte")||m.includes("wo ist")||m.includes("danke")||m.includes("miete")) return "de";
-if(m.includes("ola")||m.includes("obrigado")||m.includes("aluguel")||m.includes("onde")||m.includes("por favor")) return "pt";
-if(m.includes("bonjour")||m.includes("merci")||m.includes("location")||m.includes("ou est")) return "fr";
-if(m.includes("ciao")||m.includes("grazie")||m.includes("affitto")||m.includes("dove")) return "it";
+if(m.includes("hello")||m.includes("rent")||m.includes("where")||m.includes("how much")||m.includes("please")||m.includes("degrees")||m.includes("temperature")) return "en";
+if(m.includes("hallo")||m.includes("bitte")||m.includes("wo ist")||m.includes("danke")||m.includes("miete")||m.includes("grad")) return "de";
+if(m.includes("ola")||m.includes("obrigado")||m.includes("aluguel")||m.includes("onde")||m.includes("por favor")||m.includes("graus")) return "pt";
+if(m.includes("bonjour")||m.includes("merci")||m.includes("location")||m.includes("ou est")||m.includes("degres")) return "fr";
+if(m.includes("ciao")||m.includes("grazie")||m.includes("affitto")||m.includes("dove")||m.includes("gradi")) return "it";
 return "es";
 }
 var TEXTOS={
@@ -89,33 +89,45 @@ if(m.includes("aconcagua")) return "Aconcagua, Mendoza, Argentina";
 if(m.includes("las lenas")) return "Las Lenas, Mendoza, Argentina";
 if(m.includes("villavicencio")) return "Villavicencio, Mendoza, Argentina";
 if(m.includes("san jose")) return "San Jose, Mendoza, Argentina";
-if(m.includes("capital")||m.includes("mendoza capital")||m.includes("ciudad")) return "Ciudad de Mendoza, Mendoza, Argentina";
-// Ingles y otros idiomas para lugares
-if(m.includes("rental")||m.includes("rent")||m.includes("miete")||m.includes("aluguel")||m.includes("location")||m.includes("affitto")) return "Mendoza, Argentina";
+if(m.includes("capital")||m.includes("ciudad")) return "Ciudad de Mendoza, Mendoza, Argentina";
+if(m.includes("rental")||m.includes("rent")||m.includes("miete")||m.includes("aluguel")) return "Mendoza, Argentina";
 var limpio=orig.toLowerCase().replace(/\b(necesito|quiero|alquiler|alquilar|cerca|para|buscar|ver|donde|en|de|la|el|los|las|un|una|unos|unas|por|con|hola|hello|hallo|ola|bonjour|ciao)\b/g," ").replace(/\s+/g," ").trim();
 if(!limpio) return "";
 limpio=limpio.charAt(0).toUpperCase()+limpio.slice(1);
 return limpio+", Mendoza, Argentina";
 }
-function responder(orig){
+async function responder(orig){
 var m=orig.toLowerCase();
 var idioma=detectarIdioma(m);
 var T=TEXTOS[idioma]||TEXTOS.es;
-// PRIMERO: LUGARES - Asi "Hola necesito alquiler en Mendoza capital" da CAPITAL, no solo Hola
 var lugar=lugarLimpio(orig);
-if(lugar && lugar!=="Mendoza, Argentina" && (m.includes("alquiler")||m.includes("alquilar")||m.includes("rent")||m.includes("miete")||m.includes("aluguel")||m.includes("capital")||m.includes("penitentes")||m.includes("san martin")||m.includes("lujan")||m.includes("rivadavia")||m.includes("uspallata")||m.includes("laguna")||m.includes("maipu")||m.includes("tunuyan")||m.includes("san rafael")||m.includes("malargue")||m.includes("potrerillos")||m.includes("cacheuta"))){
+if(lugar && lugar!=="Mendoza, Argentina" && (m.includes("alquiler")||m.includes("alquilar")||m.includes("rent")||m.includes("miete")||m.includes("aluguel")||m.includes("capital")||m.includes("penitentes")||m.includes("san martin")||m.includes("lujan")||m.includes("rivadavia")||m.includes("uspallata")||m.includes("laguna")||m.includes("maipu")||m.includes("tunuyan")||m.includes("san rafael")||m.includes("malargue")||m.includes("potrerillos")||m.includes("cacheuta")||m.includes("junin"))){
 var qAirbnb=encodeURIComponent(lugar.replace(/,/g,""));
 var q=encodeURIComponent(lugar);
-var links="<br><br>"+T.airbnb+": <a href='https://www.airbnb.com.ar/s/"+qAirbnb+"/homes' target='_blank'>"+T.airbnb+" "+lugar+"</a><br>"+T.booking+": <a href='https://www.booking.com/searchresults.es.html?ss="+q+"' target='_blank'>"+T.booking+" "+lugar+"</a><br>"+T.mapa+": <a href='https://maps.google.com/?q="+q+"' target='_blank'>"+T.mapa+" "+lugar+"</a>";
-agregar("<b>"+lugar+"</b><br>"+links,"ia");return;
+var links="<br><br><a href='https://www.airbnb.com.ar/s/"+qAirbnb+"/homes' target='_blank'>"+T.airbnb+" "+lugar+"</a><br><a href='https://www.booking.com/searchresults.es.html?ss="+q+"' target='_blank'>"+T.booking+" "+lugar+"</a><br><a href='https://maps.google.com/?q="+q+"' target='_blank'>"+T.mapa+" "+lugar+"</a>";
+agregar("<b>"+lugar+"</b>"+links,"ia");return;
 }
-if(m.includes("hora")||m.includes("time")||m.includes("uhr")||m.includes("hora")){var ahora=new Date().toLocaleTimeString("es-AR",{timeZone:"America/Argentina/Mendoza",hour:"2-digit",minute:"2-digit"});agregar("En Mendoza, Argentina, ahora son las <b>"+ahora+"</b>.","ia");return;}
-if(m.includes("clima")||m.includes("weather")||m.includes("wetter")||m.includes("tiempo")){agregar("Clima Mendoza: soleado y seco. <a href='https://www.smn.gob.ar/pronostico/ciudades/Mendoza' target='_blank'>Ver clima Mendoza</a>","ia");return;}
+if(m.includes("hora")||m.includes("time")||m.includes("uhr")){
+var ahora=new Date().toLocaleTimeString("es-AR",{timeZone:"America/Argentina/Mendoza",hour:"2-digit",minute:"2-digit",hour12:false});
+agregar("En Mendoza, Argentina, ahora son las <b>"+ahora+"</b>.","ia");return;
+}
+if(m.includes("clima")||m.includes("tiempo")||m.includes("llueve")||m.includes("frio")||m.includes("calor")||m.includes("grados")||m.includes("temperatura")||m.includes("weather")||m.includes("degrees")||m.includes("temperature")||m.includes("wetter")||m.includes("graus")||m.includes("degres")||m.includes("centigrados")||m.includes("fahrenheit")||m.includes("farenheit")){
+agregar("Buscando los grados en vivo en Mendoza...","ia");
+try{
+var r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=-32.89&longitude=-68.84&current=temperature_2m&temperature_unit=celsius");
+var j=await r.json();
+var c=j.current.temperature_2m;
+var f=(c*9/5+32).toFixed(1);
+agregar("En Mendoza, Argentina ahora hace:<br><br><b>"+c+"° Centigrados (C)</b><br><b>"+f+"° Fahrenheit (F)</b><br><br>Clima seco y soleado, tipico de nuestra provincia.<br><br><a href='https://www.smn.gob.ar/pronostico/ciudades/Mendoza' target='_blank'>Ver clima Mendoza - Servicio Meteorologico</a>","ia");
+}catch(e){
+agregar("No pude traer los grados en vivo, pero podes verlos aca:<br><br><a href='https://www.smn.gob.ar/pronostico/ciudades/Mendoza' target='_blank'>Ver clima Mendoza - Servicio Meteorologico</a>","ia");
+}
+return;
+}
 if(m.includes("chiste")||m.includes("joke")||m.includes("witz")||m.includes("piada")){agregar("¿Que le dice una uva a otra? ¡No me pises que me haces vino!","ia");return;}
 if(m.includes("hola")||m.includes("hello")||m.includes("hallo")||m.includes("ola")||m.includes("bonjour")||m.includes("ciao")||m.includes("buenas")){agregar(T.saludo,"ia");return;}
 if(m.includes("malbec")){agregar("Malbec: rey de Mendoza. Ciruela, mora y chocolate.","ia");return;}
 if(m.includes("todas")||m.includes("localidades")||m.includes("departamentos")){agregar("Los 18 departamentos: Capital, Godoy Cruz, Guaymallen, Las Heras, Lujan de Cuyo, Maipu, Lavalle, San Martin, Junin, Rivadavia, Santa Rosa, La Paz, Tunuyan, Tupungato, San Carlos, San Rafael, General Alvear, Malargue.","ia");return;}
-// SI NO ENTENDIO NADA: MAS EXPLICITO Y EN SU IDIOMA
 agregar(T.noEntiendo,"ia");
 }
 document.getElementById("texto").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();enviar();}});

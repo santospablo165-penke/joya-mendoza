@@ -7,6 +7,12 @@ function agregar(t, c) {
   chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
 };
 document.getElementById("btnEnviar").addEventListener("click", enviar);
+input.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    enviar();
+  }
+});
 function enviar() {
   let t = input.value.trim(); if (!t) return;
   agregar(t.replace(/\n/g, "<br>"), "yo");

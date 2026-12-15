@@ -7,7 +7,6 @@ function agregar(t, c) {
   d.className = "msg " + c; d.innerHTML = t;
   chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
 };
-document.getElementById("btnEnviar").addEventListener("click", enviar);
 input.addEventListener("keydown", function(e) {
   if (e.key === "Enter") {
     e.preventDefault();

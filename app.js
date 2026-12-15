@@ -5,9 +5,7 @@ function agregar(t, c) {
   let d = document.createElement("div");
   d.className = "msg " + c; d.innerHTML = t;
   chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
-}
-
-});
+};
 document.getElementById("btnEnviar").addEventListener("click", enviar);
 function enviar() {
   let t = input.value.trim(); if (!t) return;

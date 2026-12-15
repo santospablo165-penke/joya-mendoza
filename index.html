@@ -35,11 +35,16 @@ function agregar(t,c){var chat=document.getElementById("chat");var d=document.cr
 function enviar(){var input=document.getElementById("texto");var t=input.value.trim();if(!t)return;agregar(t,"yo");input.value="";setTimeout(function(){responder(t);},300);}
 function lugarLimpio(orig){
 var m=orig.toLowerCase();
+// LUGARES CON NOMBRE FIJO - SIEMPRE LIMPIO
+if(m.includes("laguna del diamante")||m.includes("laguna diamante")) return "Laguna del Diamante, Mendoza, Argentina";
 if(m.includes("san martin")) return "San Martin, Mendoza, Argentina";
+if(m.includes("lujan")) return "Lujan de Cuyo, Mendoza, Argentina";
 if(m.includes("penitentes")) return "Penitentes, Mendoza, Argentina";
 if(m.includes("uspallata")) return "Uspallata, Mendoza, Argentina";
 if(m.includes("rivadavia")) return "Rivadavia, Mendoza, Argentina";
-if(m.includes("lujan")) return "Lujan de Cuyo, Mendoza, Argentina";
+if(m.includes("potrerillos")) return "Potrerillos, Mendoza, Argentina";
+if(m.includes("cacheuta")) return "Cacheuta, Mendoza, Argentina";
+if(m.includes("chacras")) return "Chacras de Coria, Mendoza, Argentina";
 if(m.includes("maipu")) return "Maipu, Mendoza, Argentina";
 if(m.includes("tunuyan")) return "Tunuyan, Mendoza, Argentina";
 if(m.includes("tupungato")) return "Tupungato, Mendoza, Argentina";
@@ -54,11 +59,18 @@ if(m.includes("santa rosa")) return "Santa Rosa, Mendoza, Argentina";
 if(m.includes("la paz")) return "La Paz, Mendoza, Argentina";
 if(m.includes("san carlos")) return "San Carlos, Mendoza, Argentina";
 if(m.includes("alvear")) return "General Alvear, Mendoza, Argentina";
-if(m.includes("potrerillos")) return "Potrerillos, Mendoza, Argentina";
-if(m.includes("cacheuta")) return "Cacheuta, Mendoza, Argentina";
-if(m.includes("chacras")) return "Chacras de Coria, Mendoza, Argentina";
-if(m.includes("capital")) return "Ciudad de Mendoza, Mendoza, Argentina";
-return orig+", Mendoza, Argentina";
+if(m.includes("valle grande")) return "Valle Grande, Mendoza, Argentina";
+if(m.includes("los reyunos")) return "Los Reyunos, Mendoza, Argentina";
+if(m.includes("puente del inca")) return "Puente del Inca, Mendoza, Argentina";
+if(m.includes("aconcagua")) return "Aconcagua, Mendoza, Argentina";
+if(m.includes("las lenas")||m.includes("las leñas")) return "Las Lenas, Mendoza, Argentina";
+if(m.includes("villavicencio")) return "Villavicencio, Mendoza, Argentina";
+if(m.includes("capital")||m.includes("ciudad de mendoza")) return "Ciudad de Mendoza, Mendoza, Argentina";
+// SI NO ES UN LUGAR CONOCIDO, LIMPIA LA FRASE: saca necesito, alquiler, cerca, de, la, en, etc. y deja solo el lugar
+var limpio=orig.toLowerCase().replace(/necesito|quiero|alquiler|alquilar|cerca|para|buscar|ver|donde|en|de|la|el|los|las|un|una|unos|unas|por|con/g," ").replace(/\s+/g," ").trim();
+if(!limpio) limpio="Mendoza";
+limpio=limpio.charAt(0).toUpperCase()+limpio.slice(1);
+return limpio+", Mendoza, Argentina";
 }
 function responder(orig){
 var m=orig.toLowerCase();
@@ -66,14 +78,15 @@ var lugar=lugarLimpio(orig);
 var q=encodeURIComponent(lugar);
 var links="<br><br>Airbnb: <a href='https://www.airbnb.com.ar/s/"+q+"/homes' target='_blank'>Ver Airbnb en "+lugar+"</a><br>Booking: <a href='https://www.booking.com/searchresults.es.html?ss="+q+"' target='_blank'>Ver Booking en "+lugar+"</a><br>Mapa: <a href='https://maps.google.com/?q="+q+"' target='_blank'>Ver Mapa de "+lugar+"</a>";
 if(m.includes("hola")||m.includes("buenas")||m.includes("que tal")){agregar("Hola, soy Joya, la IA de Mendoza Argentina que te facilitará todo respecto a nuestra provincia. Decime en que lugar queres alquilar. Ej: Penitentes, Rivadavia, San Martin","ia");return;}
-if(m.includes("san martin")){agregar("<b>San Martin, Mendoza</b><br>Este de Mendoza, bodegas, olivares, museos. OJO: es San Martin de MENDOZA, no el de Buenos Aires."+links,"ia");return;}
+if(m.includes("laguna del diamante")||m.includes("laguna diamante")){agregar("<b>Laguna del Diamante, Mendoza</b><br>Reserva natural en San Carlos, a mas de 3000 metros. Paisaje unico."+links,"ia");return;}
+if(m.includes("san martin")){agregar("<b>San Martin, Mendoza</b><br>Este de Mendoza, bodegas, olivares, museos. Es San Martin de MENDOZA, no el de Buenos Aires."+links,"ia");return;}
+if(m.includes("lujan")){agregar("<b>Lujan de Cuyo, Mendoza</b><br>Tierra del Malbec, bodegas top."+links,"ia");return;}
 if(m.includes("penitentes")){agregar("<b>Penitentes</b><br>Centro de esqui, nieve."+links,"ia");return;}
 if(m.includes("uspallata")){agregar("<b>Uspallata</b><br>Valle, montana, cabanas."+links,"ia");return;}
 if(m.includes("rivadavia")){agregar("<b>Rivadavia</b><br>Bodegas, rio Tunuyan."+links,"ia");return;}
-if(m.includes("lujan")){agregar("<b>Lujan de Cuyo</b><br>Tierra del Malbec."+links,"ia");return;}
 if(m.includes("malbec")){agregar("Malbec: rey de Mendoza. Ciruela, mora y chocolate.","ia");return;}
 if(m.includes("todas")||m.includes("localidades")||m.includes("departamentos")){agregar("Los 18 departamentos: Capital, Godoy Cruz, Guaymallen, Las Heras, Lujan de Cuyo, Maipu, Lavalle, San Martin, Junin, Rivadavia, Santa Rosa, La Paz, Tunuyan, Tupungato, San Carlos, San Rafael, General Alvear, Malargue.","ia");return;}
-agregar("<b>"+orig+"</b><br>Lugar de Mendoza."+links,"ia");
+agregar("<b>"+lugar+"</b><br>Lugar de Mendoza."+links,"ia");
 }
 document.getElementById("texto").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();enviar();}});
 </script>

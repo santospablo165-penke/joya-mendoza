@@ -1,6 +1,7 @@
 // V101 - TODOS LOS 18 DEPARTAMENTOS
 let chat = document.getElementById("chat");
 let input = document.getElementById("texto");
+
 function agregar(t, c) {
   let d = document.createElement("div");
   d.className = "msg " + c; d.innerHTML = t;

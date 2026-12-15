@@ -36,7 +36,6 @@ a{color:#5c1220;font-weight:bold}
 </div>
 </div>
 <script>
-// LUGARES: clave, nombre, lat, lon, altura
 const L=[
 ["capital","Ciudad de Mendoza",-32.89,-68.84,746],
 ["godoy","Godoy Cruz",-32.92,-68.84,750],
@@ -63,7 +62,6 @@ const L=[
 ["las lenas","Las Lenas",-35.14,-70.08,2240],
 ["aconcagua","Aconcagua",-32.65,-70.01,6962]
 ];
-// VINOS: nombre, sabor, hoja, tiempo, origen
 const V={
 malbec:["Malbec - Tinto",
 "Ciruela, mora, violeta y chocolate. Rey de Mendoza.",
@@ -111,7 +109,6 @@ blend:["Blend - Mezcla",
 "3-5 años.",
 "Burdeos. Mejor: Mendoza."]
 };
-let nombre="";
 let paso=0;
 let datos={lugar:"",fecha:"",personas:"",presupuesto:""};
 function A(t,c,conFeedback){
@@ -129,11 +126,10 @@ chat.appendChild(d);
 d.scrollIntoView();
 }
 function feedback(el,ok){
-el.parentNode.innerHTML=ok?"Gracias por tu feedback ❤️ ¡Seguimos!":"Gracias, voy a mejorar 🙏 ¿Qué querías? Decime: 'Alquiler en...' o 'Vino...'";
+el.parentNode.innerHTML=ok?"Gracias por tu feedback ❤️ ¡Seguimos!":"Gracias, voy a mejorar 🙏 ¿Qué buscabas? Decime: 'Alquiler en...' o 'Vino...'";
 }
 function enviarTexto(txt){
-let i=document.getElementById("texto");
-i.value=txt;
+document.getElementById("texto").value=txt;
 enviar();
 }
 function chips(){
@@ -183,19 +179,10 @@ A("No pude traer los grados en vivo.","ia");
 async function responder(o){
 let m=o.toLowerCase();
 m=m.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-// GUARDAR NOMBRE
-if(m.includes("soy ")||m.includes("me llamo")){
-nombre=o.replace(/.*soy /i,"").replace(/.*llamo /i,"").trim();
-nombre=nombre.charAt(0).toUpperCase()+nombre.slice(1);
-A("¡Hola "+nombre+"! ¡Qué alegría que volviste a casa! 😊<br>¿En qué te ayudo hoy?<br>¿Querés buscar un <b>alquiler</b>?"+chips(),"ia");
-paso=0;
-return;
-}
-// PASO A PASO ALQUILER - EMBUDO
 if(paso===1){
 datos.lugar=o;
 paso=2;
-A("¡Perfecto "+(nombre||"")+"! <b>"+o+"</b> es hermoso.<br><br><b>Paso 2 de 4:</b> ¿Para cuándo lo querés? Ej: 'Este finde' o 'En enero'","ia");
+A("¡Perfecto! <b>"+o+"</b> es hermoso.<br><br><b>Paso 2 de 4:</b> ¿Para cuándo lo querés? Ej: 'Este finde' o 'En enero'","ia");
 return;
 }
 if(paso===2){
@@ -214,7 +201,7 @@ if(paso===4){
 datos.presupuesto=o;
 paso=0;
 let l=lug(datos.lugar.toLowerCase());
-A("¡Listo "+(nombre||"")+"! Ya tengo tu búsqueda:<br><br>📍 <b>Lugar:</b> "+datos.lugar+"<br>📅 <b>Fecha:</b> "+datos.fecha+"<br>👥 <b>Personas:</b> "+datos.personas+"<br>💰 <b>Presupuesto:</b> "+o+"<br><br>Acá tenés las mejores opciones:"+links(l),"ia");
+A("¡Listo! Ya tengo tu búsqueda:<br><br>📍 <b>Lugar:</b> "+datos.lugar+"<br>📅 <b>Fecha:</b> "+datos.fecha+"<br>👥 <b>Personas:</b> "+datos.personas+"<br>💰 <b>Presupuesto:</b> "+o+"<br><br>Acá tenés las mejores opciones:"+links(l),"ia");
 return;
 }
 let l=lug(m);
@@ -223,7 +210,7 @@ let es=/(clima|grados|temperatura|frio|calor|llueve|weather|degrees)/.test(m);
 let al=/(altura|altitud|msnm|nivel del mar)/.test(m);
 let vi=/(vino|wine|vinho|blend|organico|premiados|mejor vino|hoja|cepa|tintos|blancos)/.test(m)||v;
 if(m.includes("quiero reservar")||m.includes("reservar")){
-A("¡Dale "+(nombre||"")+"! Para reservar, hagámoslo paso a paso.<br><br><b>Paso 1 de 4:</b> ¿Dónde querés alquilar? Ej: Penitentes, San Rafael, Malargue","ia");
+A("¡Dale! Te ayudo a buscar tu alquiler.<br><br><b>Paso 1 de 4:</b> ¿Dónde querés alquilar? Ej: Penitentes, San Rafael, Malargue","ia");
 paso=1;
 return;
 }
@@ -283,13 +270,12 @@ A("¿Que le dice una uva a otra? ¡No me pises que me haces vino!","ia");
 return;
 }
 if(/(hola|hello|buenas)/.test(m)){
-A("¡Hola "+(nombre?nombre:"")+"! Soy Joya, la IA de Mendoza. ¿Cómo estás?<br>¿Querés buscar un <b>alquiler</b>?"+chips(),"ia");
+A("Hola, soy Joya, la IA de Mendoza. ¿En qué te ayudo hoy?<br>¿Querés buscar un <b>alquiler</b>?"+chips(),"ia");
 return;
 }
 A("No entendí bien, ¿podrías escribirme de nuevo? Gracias.<br>Ej: 'Quiero reservar' o 'Alquiler en Penitentes' o 'Que vino es el Sauvignon Blanc?'"+chips(),"ia");
 }
-// MENSAJE INICIAL
-A("Hola, soy Joya, la IA de Mendoza. Preguntame de alquileres, lugares, vinos, altura o clima.<br><br>¿Cómo te llamás? Escribí: 'Soy Pablo'"+chips(),"ia");
+A("Hola, soy Joya, la IA de Mendoza. Preguntame de alquileres, lugares, vinos, altura o clima.<br><br>¿En qué te ayudo hoy?"+chips(),"ia");
 document.getElementById("texto").addEventListener("keydown",e=>{
 if(e.key==="Enter"){e.preventDefault();enviar();}
 });

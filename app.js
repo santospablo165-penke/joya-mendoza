@@ -475,5 +475,4 @@ saludo = saludo + 'No hace falta que sepas';
 saludo = saludo + ' donde ir, yo te descubro';
 saludo = saludo + ' el lugar. Que te gusta?';
 mostrar(saludo,'ia');
-mostrar(saludo,'ia');
 chips();

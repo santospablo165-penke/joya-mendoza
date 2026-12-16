@@ -1,28 +1,19 @@
-*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
-body{background:#fdf6ee}
-.top{
-background:linear-gradient(135deg,#7b2d26,#b45309,#f59e0b);
-padding:26px 16px 22px;
-text-align:center;
-color:#fff;
-border-radius:0 0 28px 28px;
-box-shadow:0 10px 30px rgba(123,45,38,.35);
-}
-.logo{font-size:46px;font-weight:900;letter-spacing:2px}
-.sub{font-size:16px;margin-top:6px}
-.badge{display:inline-block;margin-top:12px;background:#fff;color:#7b2d26;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:800}
-.fotos{display:flex;gap:10px;padding:14px;overflow-x:auto}
-.fotos img{width:150px;height:100px;object-fit:cover;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
-main{max-width:640px;margin:0 auto;padding:0 12px 12px}
-#chat{display:flex;flex-direction:column;gap:12px}
-.msg{padding:14px 16px;border-radius:20px;background:#fff;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.08);max-width:92%}
-.msg.yo{align-self:flex-end;background:#7b2d26;color:#fff}
-.msg.ia{align-self:flex-start}
-.msg.ia b{color:#7b2d26}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{background:#fff;border:1px solid #f0c9a0;padding:9px 13px;border-radius:999px;font-size:13px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.08)}
-.chip:active{transform:scale(.95);background:#7b2d26;color:#fff}
-.caja{display:flex;gap:8px;background:#fff;padding:8px;border-radius:999px;margin-top:14px;box-shadow:0 8px 22px rgba(0,0,0,.12);position:sticky;bottom:10px}
-.caja input{flex:1;border:0;outline:0;padding:10px 14px;font-size:15px}
-.caja button{background:#7b2d26;color:#fff;border:0;width:48px;height:48px;border-radius:50%;font-size:20px}
-.pie{text-align:center;font-size:12px;opacity:.6;margin:14px 0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Arial,sans-serif}
+body{background:#0f3d2e;display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:480px;background:#f6f1e7;display:flex;flex-direction:column;height:100vh}
+.header{background:#1a5d43;color:#fff;padding:12px;display:flex;align-items:center;gap:10px}
+.header img{width:42px;height:42px;border-radius:50%;background:#fff;padding:3px}
+.header h1{font-size:20px;letter-spacing:2px}
+.header p{font-size:12px;opacity:.9}
+.online{margin-left:auto;font-size:11px;color:#8affb0}
+.chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:85%;padding:10px 12px;border-radius:16px;font-size:15px;line-height:1.4;word-wrap:break-word}
+.msg.ia{background:#fff;align-self:flex-start;border-bottom-left-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.msg.yo{background:#d9f7c5;align-self:flex-end;border-bottom-right-radius:4px}
+.msg a{color:#1a5d43;font-weight:bold;text-decoration:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:#fff;border:1px solid #1a5d43;color:#1a5d43;padding:7px 12px;border-radius:20px;font-size:13px;cursor:pointer}
+.chip:active{background:#1a5d43;color:#fff}
+.input-area{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #ddd}
+.input-area input{flex:1;padding:12px;border-radius:25px;border:1px solid #ccc;outline:none;font-size:15px}
+.input-area button{background:#1a5d43;color:#fff;border:none;width:48px;height:48px;border-radius:50%;font-size:20px;cursor:pointer}

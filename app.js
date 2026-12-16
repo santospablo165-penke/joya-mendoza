@@ -467,9 +467,11 @@ function(e){
 if(e.key==='Enter') enviar();
 });
 
-mostrar('Buenas y santas persona bella.','ia');
-mostrar('Hablame y te recomiendo','ia');
-mostrar('la inmensidad de Mendoza.','ia');
-mostrar('No hace falta que sepas','ia');
-mostrar('donde ir, yo te descubro','ia');
-mostrar('el lugar. Que te gusta?','ia');
+var saludo = 'Buenas y santas';
+saludo = saludo + ' persona bella. ';
+saludo = saludo + 'Hablame y te recomiendo';
+saludo = saludo + ' la inmensidad de Mendoza. ';
+saludo = saludo + 'No hace falta que sepas';
+saludo = saludo + ' donde ir, yo te descubro';
+saludo = saludo + ' el lugar. Que te gusta?';
+mostrar(saludo,'ia');

@@ -3,43 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Joya</title>
-<style>
-body{background:#fdf6ee;font-family:system-ui;padding:16px}
-#chat{display:flex;flex-direction:column;gap:10px}
-.msg{padding:12px;border-radius:14px;background:#fff}
-.msg.yo{background:#7b2d26;color:#fff;align-self:flex-end}
-.caja{display:flex;gap:8px;background:#fff;padding:8px;border-radius:999px;margin-top:16px}
-.caja input{flex:1;border:0;outline:0;padding:10px}
-.caja button{background:#7b2d26;color:#fff;border:0;width:46px;height:46px;border-radius:50%}
-</style>
+<title>Joya - Mendoza</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>JOYA</h1>
-<p>Hablame y te recomiendo la inmensidad de Mendoza</p>
+<div class="top">
+<div class="logo">🍇 JOYA</div>
+<div class="sub">Hablame y te recomiendo la inmensidad de Mendoza</div>
+<div class="badge">✅ Te cuido el bolsillo - Todo cerca</div>
+</div>
+<div class="fotos">
+<img src="https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=600&q=80" alt="Vino">
+<img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="Montana">
+<img src="https://images.unsplash.com/photo-1551524559-8af4e6624178?w=600&q=80" alt="Nieve">
+<img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&q=80" alt="Rio">
+</div>
+<main>
 <div id="chat"></div>
 <div class="caja">
-<input id="texto" placeholder="Escribi aca">
-<button id="btn">Enviar</button>
+<input id="texto" placeholder="Que queres descubrir hoy?">
+<button id="btn">➤</button>
 </div>
-<script>
-var chat=document.getElementById('chat');
-function mostrar(t,quien){
-var d=document.createElement('div');
-d.className='msg '+quien;
-d.textContent=t;
-chat.appendChild(d);
-}
-function enviar(){
-var i=document.getElementById('texto');
-var t=i.value;
-if(t===''){return;}
-mostrar(t,'yo');
-i.value='';
-mostrar('Te escucho capo, me dijiste: '+t,'ia');
-}
-document.getElementById('btn').addEventListener('click',enviar);
-mostrar('Buenas y santas persona bella, Hablame y te recomiendo la inmensidad de Mendoza','ia');
-</script>
+<p class="pie">Hecho con amor en Mendoza ❤️</p>
+</main>
+<script src="app.js?v=4"></script>
 </body>
 </html>

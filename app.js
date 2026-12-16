@@ -72,3 +72,113 @@ cacheuta:["Malbec",
 aconcagua:["Malbec",
 "En Aconcagua lo que mas se toma es Malbec."]
 };
+const DONDE={
+malargue:"Donde en Malargue? Vinoteca Malargue Av. San Martin. Bares Av. San Martin. Patero en puestos ruta a Las Lenas.",
+"san rafael":"Donde en San Rafael? Bianchi Ruta 143. La Abeja Av. Yrigoyen. Patero en Cuadro Nacional.",
+lujan:"Donde en Lujan? Catena Zapata. Achaval Ferrer. Bares Chacras de Coria.",
+maipu:"Donde en Maipu? Trapiche. Zuccardi. Bares centro Maipu.",
+"san martin":"Donde en San Martin? Vinotecas Av. Espana. Patero en Palmira y Buen Orden.",
+capital:"Donde en Ciudad? Mr Wines Av. Sarmiento. Bares Av. Aristides. Patero en Mercado Central."
+};
+const V={
+malbec:["Malbec - Tinto",
+"Ciruela, mora, violeta y chocolate.",
+"Hoja grande, 5 lobulos.",
+"Cosecha marzo-abril.",
+"Francia. Mejor: Lujan y Valle de Uco."],
+sauvignon:["Sauvignon Blanc - Blanco",
+"Pomelo, maracuya, pasto cortado.",
+"Hoja mediana, 5 lobulos.",
+"Cosecha feb-marzo.",
+"Loira, Francia."],
+chardonnay:["Chardonnay - Blanco",
+"Manzana verde, limon, manteca.",
+"Hoja mediana, redonda.",
+"Cosecha feb-marzo.",
+"Borgona, Francia."],
+torrontes:["Torrontes - Blanco",
+"Jazmin, rosas, durazno.",
+"Hoja mediana, 5 lobulos.",
+"Cosecha feb-marzo.",
+"Argentina."],
+"cabernet sauvignon":["Cabernet Sauvignon - Tinto",
+"Cassis, pimiento, cedro.",
+"Hoja mediana, 5 lobulos.",
+"Cosecha abril-mayo.",
+"Burdeos, Francia."],
+merlot:["Merlot - Tinto",
+"Cereza, ciruela, chocolate.",
+"Hoja mediana, redonda.",
+"Cosecha marzo.",
+"Burdeos, Francia."],
+"pinot noir":["Pinot Noir - Tinto",
+"Frutilla, cereza, rosas.",
+"Hoja pequena, 3 lobulos.",
+"Cosecha feb-marzo.",
+"Borgona, Francia."],
+blend:["Blend - Mezcla",
+"Mezcla de 2 o mas cepas.",
+"Varias hojas.",
+"3-5 anios.",
+"Burdeos, Francia."],
+patero:["Vino Patero - Casero",
+"Vino hecho en casa, pisado a pie.",
+"Hoja de uva criolla, grande.",
+"Se hace en vendimia feb-marzo.",
+"Mendoza, tradicion de abuelos."]
+};
+const RAFTING="Rafting en Potrerillos. Rio Mendoza. Empresas: Argentina Rafting Ruta 82, Potrerillos Rafting al lado del dique, Andes Rafting frente al lago. Desde $35.000 por persona, 1 hora y media. Desde 6 anios. Mejor horario 10 a 17 hs.";
+let paso=0;
+let datos={lugar:"",fecha:"",personas:"",presupuesto:""};
+let ultimoLugar="Mendoza";
+let ultimaClave="malargue";
+function A(t,c,f){
+let ch=document.getElementById("chat");
+let d=document.createElement("div");
+d.className="msg "+c;
+d.innerHTML=t;
+if(c==="ia"&&f!==false){
+let fe=document.createElement("div");
+fe.className="feed";
+fe.innerHTML="<span onclick='feedback(this,1)'>👍 Me sirvio</span><span onclick='feedback(this,0)'>👎 No me sirvio</span>";
+d.appendChild(fe);
+}
+ch.appendChild(d);
+d.scrollIntoView();
+}
+function feedback(e,ok){
+e.parentNode.innerHTML=ok?"Gracias ❤️":"Gracias, voy a mejorar 🙏";
+}
+function enviarTexto(t){
+document.getElementById("texto").value=t;
+enviar();
+}
+function menu(){
+return "<div class='menu'>"
++"<div class='circulo' onclick='enviarTexto(\"Vinos\")'>🍷<span>Vinos</span></div>"
++"<div class='circulo' onclick='enviarTexto(\"Hospedaje\")'>🏠<span>Hospedaje</span></div>"
++"<div class='circulo' onclick='enviarTexto(\"Paisajes\")'>🏔️<span>Paisajes</span></div>"
++"<div class='circulo' onclick='enviarTexto(\"Donde ir\")'>📍<span>Donde ir</span></div>"
++"</div>";
+}
+function hojas(){
+return "<div class='hojas'>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Malbec?\")'>🍇<span>Malbec</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Sauvignon Blanc?\")'>🍃<span>Sauvignon</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Chardonnay?\")'>🍃<span>Chardonnay</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Torrontes?\")'>🌸<span>Torrontes</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Cabernet Sauvignon?\")'>🍇<span>Cabernet</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Merlot?\")'>🍒<span>Merlot</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Pinot Noir?\")'>🌹<span>Pinot Noir</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que es un Blend?\")'>🍷<span>Blend</span></div>"
++"<div class='hoja' onclick='enviarTexto(\"Que vino es el Patero?\")'>🏠<span>Patero</span></div>"
++"</div>";
+}
+function chips(){
+return "<div class='chips'>"
++"<span class='chip' onclick='enviarTexto(\"Hospedaje en Penitentes\")'>🏔️ Penitentes</span>"
++"<span class='chip' onclick='enviarTexto(\"Hospedaje en San Rafael\")'>🏞️ San Rafael</span>"
++"<span class='chip' onclick='enviarTexto(\"Hospedaje en Malargue\")'>⛷️ Malargue</span>"
++"<span class='chip' onclick='enviarTexto(\"Rafting en Potrerillos\")'>🛶 Rafting</span>"
++"</div>";
+}

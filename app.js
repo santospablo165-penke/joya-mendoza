@@ -1,83 +1,105 @@
-// JOYA MENDOZA - VERSION FOTO + ARREGLOS
-let paso=0, datos={}, ultimoLugar="Mendoza";
-function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
-function distKm(a,b){let R=6371;let d1=(b[2]-a[2])*Math.PI/180;let d2=(b[3]-a[3])*Math.PI/180;let h=Math.sin(d1/2)**2+Math.cos(a[2]*Math.PI/180)*Math.cos(b[2]*Math.PI/180)*Math.sin(d2/2)**2;return R*2*Math.asin(Math.sqrt(h));}
+const chat = document.getElementById("chat");
+const entrada = document.getElementById("entrada");
+const enviar = document.getElementById("enviar");
 
-// LUGARES + DIQUES CON GPS REAL
-const L=[
-["mendoza","Ciudad de Mendoza",-32.8894,-68.8458],["maipu","Maipú",-32.9806,-68.7856],["lujan","Luján de Cuyo",-33.0395,-68.8819],["godoy cruz","Godoy Cruz",-32.9285,-68.8434],["guaymallen","Guaymallén",-32.9021,-68.8275],["las heras","Las Heras",-32.8511,-68.8428],["lavalle","Lavalle",-32.7261,-68.5947],["san martin","San Martín",-33.0814,-68.4686],["junin","Junín",-33.1471,-68.7211],["rivadavia","Rivadavia",-33.1917,-68.4661],["san rafael","San Rafael",-34.6177,-68.3361],["malargue","Malargüe",-35.4747,-69.5849],["tunuyan","Tunuyán",-33.5772,-69.0146],["tupungato","Tupungato",-33.3721,-69.1478],["san carlos","San Carlos",-33.7769,-69.0456],["general alvear","General Alvear",-34.9741,-67.6874],["la paz","La Paz",-33.4611,-67.5478],["santa rosa","Santa Rosa",-33.2536,-68.1661],
-// DIQUES
-["potrerillos","Dique Potrerillos",-32.9508,-69.2161],["cacheuta","Cacheuta",-33.0158,-69.1161],["uspallata","Uspallata",-32.5911,-69.3461],["valle grande","Dique Valle Grande",-34.7661,-68.4331],["el carrizal","Dique El Carrizal",-33.3111,-68.7361],["nihil","Dique El Nihuil",-35.0331,-68.6831],["agua del toro","Dique Agua del Toro",-34.5831,-69.0331],["los reyunos","Dique Los Reyunos",-34.6161,-68.5161],["penitentes","Penitentes",-32.8411,-69.8431],["las lenas","Las Leñas",-35.1431,-70.0811]
-];
-
-const VINOS={
-"malbec":["Malbec - Tinto","Frutal, ciruela, mora. El más famoso del mundo.","HOJA: Hoja mediana, 3-5 lóbulos.","TIEMPO: Cosecha feb-marzo. Se toma de 3 a 5 años.","ORIGEN: Mendoza. Mejor: Luján, Maipú."],
-"sauvignon":["Sauvignon Blanc - Blanco","Fresco, cítrico, pasto cortado.","HOJA: Hoja chica, 3 lóbulos.","TIEMPO: Cosecha ene-feb. Se toma joven.","ORIGEN: Tupungato, Valle de Uco."],
-"chardonnay":["Chardonnay - Blanco","Manzana, pera, manteca.","HOJA: Hoja mediana, 5 lóbulos.","TIEMPO: Cosecha feb. Se toma joven o con madera.","ORIGEN: Tupungato, Tunuyán."],
-"torrontes":["Torrontes - Blanco","Jazmín, rosas, durazno. Floral, único de Argentina.","HOJA: Hoja mediana, 5 lóbulos.","TIEMPO: Cosecha feb-marzo. Se toma joven.","ORIGEN: Argentina. Mejor: Cafayate, Salta."],
-"cabernet":["Cabernet Sauvignon - Tinto","Intenso, pimiento, cassis.","HOJA: Hoja mediana, 5 lóbulos profundos.","TIEMPO: Cosecha mar-abr. 5 a 10 años.","ORIGEN: San Rafael, Valle de Uco."],
-"merlot":["Merlot - Tinto","Suave, ciruela, chocolate.","HOJA: Hoja mediana, 3 lóbulos.","TIEMPO: Cosecha feb-mar. 3 a 5 años.","ORIGEN: Maipú, Luján."],
-"pinot noir":["Pinot Noir - Tinto","Delicado, frutilla, cereza.","HOJA: Hoja chica, 3 lóbulos.","TIEMPO: Cosecha feb. Se toma joven.","ORIGEN: Valle de Uco, Patagonia."],
-"blend":["Blend - Tinto","Mezcla de Malbec + Cabernet. Complejo.","HOJA: Mezcla de hojas.","TIEMPO: Cosecha feb-abr. 5 años.","ORIGEN: Mendoza, Valle de Uco."]
-};
-
-function lug(m){return L.find(x=>norm(m).includes(x[0]))||L[0];}
-function cercanos(l){return L.filter(x=>distKm(l,x)<=50 && x[0]!==l[0]).sort((a,b)=>distKm(l,a)-distKm(l,b));}
-function voto(){return `<div class="voto"><b onclick="alert('¡Gracias!')">👍 Me sirvió</b> &nbsp; <b onclick="alert('Gracias, lo mejoramos')">👎 No me sirvió</b></div>`;}
-function circulos(){return `<div class="circulos">
-<div class="circulo" onclick="poner('Vinos')"><span>🍷</span>Vinos</div>
-<div class="circulo" onclick="poner('Hospedaje')"><span>🏠</span>Hospedaje</div>
-<div class="circulo" onclick="poner('Paisajes')"><span>🏔️</span>Paisajes</div>
-<div class="circulo" onclick="poner('Donde ir')"><span>📍</span>Donde ir</div>
-</div>`;}
-function hojas(){return `<div class="hojas">`+Object.keys(VINOS).map(k=>`<div class="hoja" onclick="poner('Que vino es el ${k}?')"><span>🍇</span>${k.charAt(0).toUpperCase()+k.slice(1)}</div>`).join("")+`</div><div style="text-align:center;margin-top:8px;font-size:13px">Tocá una hojita para ver su vino 🍃</div>`;}
-function mapa(l){let q=encodeURIComponent(l[1]+", Mendoza");return `<br><br>📍 <b>GPS / Mapa:</b> <a href="https://maps.google.com/?q=${q}" target="_blank">Ver ${l[1]} en Google Maps 🗺️</a> - Está a ${Math.round(distKm(l,L[0]))} km de Ciudad.`;}
-function cercaTxt(l){let c=cercanos(l);if(!c.length) return "";return `<br><br>📍 <b>Cerca de ${l[1]} (menos de 50 km):</b><br>`+c.map(x=>`• <b>${x[1]}</b> a ${Math.round(distKm(l,x))} km`).join("<br>");}
-function links(l){let q=encodeURIComponent(l[1]+", Mendoza");return `<br><br><a href="https://www.airbnb.com.ar/s/${encodeURIComponent(l[1])}/homes" target="_blank">🏠 Airbnb en ${l[1]}</a><br><a href="https://www.booking.com/searchresults.es.html?ss=${q}" target="_blank">🏨 Booking en ${l[1]}</a>`;}
-
-function A(t,q){let c=document.getElementById("chat");let d=document.createElement("div");d.className="msg "+(q==="yo"?"yo":"ia");d.innerHTML=t+voto();if(q==="yo") d.innerHTML=t;c.appendChild(d);window.scrollTo(0,document.body.scrollHeight);}
-function poner(t){document.getElementById("texto").value=t;enviar();}
-function enviar(){let i=document.getElementById("texto");let t=i.value.trim();if(!t)return;A(t,"yo");i.value="";setTimeout(()=>responder(t),200);}
-
-function responder(o){
-let m=norm(o);
-
-// RAFTING - AHORA SI ENTIENDE ORIGEN Y DESTINO
-if(m.includes("rafting")){
-  let destino = m.includes("potrerillos") ? lug("potrerillos") : m.includes("san rafael") ? lug("valle grande") : lug("potrerillos");
-  let origen = lug(m); // si dijo "soy de Luján" lo detecta
-  // Si dijo "soy de X" sacamos ese lugar
-  let matchOrigen = m.match(/soy de ([a-z ]+)/);
-  if(matchOrigen) origen = lug(matchOrigen[1]);
-  let km = Math.round(distKm(origen,destino));
-  A(`<b>🛶 Rafting en ${destino[1]}</b><br>Río Mendoza. Nivel 2-3, ideal familias.<br><br>📍 <b>Vos estás en ${origen[1]}:</b> te quedan ${km} km hasta ${destino[1]}. En auto aprox ${Math.max(1,Math.round(km/60))} hs.<br>🚌 Micro desde Terminal Ciudad a Potrerillos.<br>🚗 En auto: Ruta 82.<br>${mapa(destino)}${cercaTxt(destino)}`, "ia"); return;
+function agregar(texto, quien) {
+  const div = document.createElement("div");
+  div.className = "msg " + quien;
+  div.innerHTML = texto;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
 }
-// DIQUES
-if(m.includes("dique")||m.includes("potrerillos")||m.includes("valle grande")||m.includes("carrizal")||m.includes("nihil")||m.includes("reyunos")){
-  let l=lug(m); ultimoLugar=l[1];
-  A(`<b>🏞️ ${l[1]}</b><br>Ideal para pasar el día, mate, foto y kayak.<br>${mapa(l)}${cercaTxt(l)}${links(l)}`, "ia"); return;
+
+function mostrarCirculos() {
+  const div = document.createElement("div");
+  div.className = "circulos";
+  div.innerHTML = `
+    <div class="circulo" onclick="elegir('vinos')"><span>🍷</span>Vinos</div>
+    <div class="circulo" onclick="elegir('hospedaje')"><span>🏠</span>Hospedaje</div>
+    <div class="circulo" onclick="elegir('paisajes')"><span>🏔️</span>Paisajes</div>
+    <div class="circulo" onclick="elegir('donde ir')"><span>📍</span>Donde ir</div>
+  `;
+  chat.appendChild(div);
 }
-// VINOS
-if(m.includes("vino")||m.includes("malbec")||m.includes("torrontes")||m.includes("cabernet")||m.includes("sauvignon")||m.includes("chardonnay")||m.includes("merlot")||m.includes("pinot")||m.includes("blend")){
-  if(m.includes("que vino es")||m.includes("que es")){
-    let k=Object.keys(VINOS).find(k=>m.includes(k))||"torrontes"; let v=VINOS[k];
-    A(`<b>${v[0]}</b><br>${v[1]}<br><br><b>${v[2]}</b><br><b>${v[3]}</b><br><b>${v[4]}</b><br><br>¿Querés probar este vino en Mendoza? Escribí: 'Hospedaje en Luján de Cuyo'`, "ia"); return;
+
+function mostrarVoto() {
+  const div = document.createElement("div");
+  div.className = "voto";
+  div.innerHTML = `👍 <b onclick="this.parentElement.innerHTML='¡Gracias! ❤️'">Me sirvió</b> &nbsp; 👎 <b onclick="this.parentElement.innerHTML='Gracias por avisar, lo mejoramos 🙏'">No me sirvió</b>`;
+  chat.appendChild(div);
+}
+
+function inicio() {
+  chat.innerHTML = "";
+  agregar("Buenas y santas persona bella, bienvenido/a a Joya, la página que te brinda toda la info de Mendoza!!!", "ia");
+  agregar("¿Qué querés conocer hoy? Tocá un circuito 👇", "ia");
+  mostrarCirculos();
+  mostrarVoto();
+}
+
+function elegir(opcion) {
+  if (opcion === "vinos") {
+    agregar("Vinos", "yo");
+    agregar("Tenemos bodegas en Luján de Cuyo y Maipú. ¿Querés que te recomiende una bodega para visitar hoy? Tocá una:", "ia");
+    agregar(`<div class="hojas"><span class="hoja" onclick="responderHoja('Bodega López')">Bodega López</span><span class="hoja" onclick="responderHoja('Bodega Trapiche')">Trapiche</span><span class="hoja" onclick="responderHoja('Bodega Trivento')">Trivento</span></div>`, "ia");
   }
-  A(`<b>🍷 Vinos de Mendoza</b><br>Tocá una hojita de cada variedad para ver su sabor, su hoja y su tiempo 👇`+hojas(), "ia"); return;
+  if (opcion === "hospedaje") {
+    agregar("Hospedaje", "yo");
+    agregar("Tenemos alquileres en Ciudad, Chacras de Coria y Maipú. Decime cuántas personas son y por cuántos días.", "ia");
+  }
+  if (opcion === "paisajes") {
+    agregar("Paisajes", "yo");
+    agregar("Los paisajes más lindos: Potrerillos, Cacheuta, Los Penitentes y Puente del Inca. Tocá uno:", "ia");
+    agregar(`<div class="hojas"><span class="hoja" onclick="responderHoja('Potrerillos')">Potrerillos</span><span class="hoja" onclick="responderHoja('Cacheuta')">Cacheuta</span><span class="hoja" onclick="responderHoja('Los Penitentes')">Los Penitentes</span><span class="hoja" onclick="responderHoja('Puente del Inca')">Puente del Inca</span></div>`, "ia");
+  }
+  if (opcion === "donde ir") {
+    agregar("Donde ir", "yo");
+    agregar("Si estás en Ciudad: Peatonal, Parque San Martín y Cerro de la Gloria. Si estás en montaña: Potrerillos, Los Penitentes y Puente del Inca por Ruta 7.", "ia");
+  }
+  mostrarVoto();
 }
-if(m.includes("paisaje")||m.includes("paisajes")){A(`<b>🏔️ Paisajes</b><br>• Dique Potrerillos - Montaña y agua<br>• Valle Grande - Cañón en San Rafael<br>• Penitentes - Nieve<br>• Cacheuta - Termas<br>Escribí el nombre y te doy GPS y distancia. Ej: 'Dique Valle Grande'`, "ia"); return;}
-if(m.includes("donde ir")){A(`<b>📍 Donde ir?</b><br>🍷 Vino: Luján, Maipú<br>⛷️ Nieve: Penitentes, Las Leñas<br>🏞️ Río: San Rafael<br>🛶 Rafting: Potrerillos`+circulos(), "ia"); return;}
-// HOSPEDAJE PASOS
-if(paso===1){datos.lugar=o;ultimoLugar=o;paso=2;A(`Perfecto! <b>${o}</b><br><b>Paso 2 de 4:</b> ¿Para cuándo? ¿Cuántos días?`, "ia"); return;}
-if(paso===2){datos.fecha=o;paso=3;A(`Genial <b>${o}</b><br><b>Paso 3 de 4:</b> ¿Cuántas personas?`, "ia"); return;}
-if(paso===3){datos.personas=o;paso=4;A(`Perfecto <b>${o}</b><br><b>Paso 4 de 4:</b> ¿Qué presupuesto tenés? Decí 'poco presupuesto' o 'tengo plata'`, "ia"); return;}
-if(paso===4){datos.presupuesto=o;paso=0;let l=lug(datos.lugar);ultimoLugar=l[1];A(`Listo!<br>📍 <b>Lugar:</b> ${datos.lugar}<br>📅 <b>Fecha:</b> ${datos.fecha}<br>👥 <b>Personas:</b> ${datos.personas}<br>💰 <b>Presupuesto:</b> ${o}${links(l)}${mapa(l)}${cercaTxt(l)}<br><br>📍 <b>Seguís en ${l[1]}?</b> Tenés esto cerca tuyo.`, "ia"); return;}
-if(m.includes("hospedaje")||m.includes("alquiler")){
-  if(m.length<14){A(`<b>🏠 Hospedaje</b><br><b>Paso 1 de 4:</b> ¿Dónde querés alquilar?`, "ia");paso=1;return;}
-  let l=lug(m);A(`Buena elección! <b>${l[1]}</b><br><b>Paso 2 de 4:</b> ¿Para cuándo?`, "ia");paso=2;return;
+
+function responderHoja(lugar) {
+  agregar(lugar, "yo");
+  responder(lugar);
 }
-if(m.includes("hola")||m.includes("buenas")){A(`Buenas y santas persona bella, bienvenido/a a Joya, la página que te brinda toda la info de Mendoza!!!<br><br>¿Qué querés conocer hoy? Tocá un circulito 👇`+circulos(), "ia"); return;}
-A(`No entendí bien, ¿podrías escribirme de nuevo? Gracias.<br>Ej: 'Hospedaje en Penitentes' o 'Vinos' o 'Donde ir'`+circulos(), "ia");
+
+function responder(texto) {
+  const t = texto.toLowerCase();
+
+  // CORRECCIÓN PENITENTES - va en Paisajes / Montaña, no en Vinos
+  if (t.includes("penitente")) {
+    agregar("🏔️ <b>Los Penitentes</b> es un centro de esquí y montaña en Las Heras, sobre Ruta 7, camino a Chile, cerca de Puente del Inca.<br><br>En invierno tiene nieve y esquí, en verano tiene trekking y paisajes de alta montaña. Queda a unas 2 hs de Ciudad de Mendoza.<br><br>¿Querés que te diga cómo llegar o dónde hospedarte cerca?", "ia");
+    mostrarVoto();
+    return;
+  }
+  if (t.includes("potrerillos")) {
+    agregar("Potrerillos es un dique hermoso a 1 hora de Ciudad, ideal para rafting, kayak y asado con vista. Por Ruta 7.", "ia");
+  } else if (t.includes("cacheuta")) {
+    agregar("Cacheuta tiene termas y rafting en el Río Mendoza. Ideal para pasar el día.", "ia");
+  } else if (t.includes("puente del inca")) {
+    agregar("Puente del Inca es un puente natural de color ocre sobre el Río Cuevas, en alta montaña. Se ve desde la ruta, no se puede pisar.", "ia");
+  } else if (t.includes("vino") || t.includes("bodega")) {
+    agregar("Para vinos te recomiendo Maipú y Luján de Cuyo. Hay visitas guiadas y degustaciones.", "ia");
+  } else if (t.includes("hospedaje") || t.includes("alquiler") || t.includes("dormir")) {
+    agregar("Tenemos alquileres en Ciudad, Chacras y Maipú. Decime cuántas personas y fechas.", "ia");
+  } else {
+    agregar("Te entiendo. Tocá un circuito arriba 👆 o escribime qué querés: vinos, hospedaje, paisajes o donde ir. Si es Los Penitentes, escribilo así y te cuento todo.", "ia");
+  }
+  mostrarVoto();
 }
-A(`Buenas y santas persona bella, bienvenido/a a Joya, la página que te brinda toda la info de Mendoza!!!<br><br>¿Qué querés conocer hoy? Tocá un circulito 👇`+circulos(), "ia");
-document.getElementById("texto").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();enviar();}});
+
+enviar.addEventListener("click", () => {
+  const texto = entrada.value.trim();
+  if (!texto) return;
+  agregar(texto, "yo");
+  entrada.value = "";
+  responder(texto);
+});
+
+entrada.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") enviar.click();
+});
+
+inicio();

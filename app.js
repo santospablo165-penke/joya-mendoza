@@ -1,5 +1,6 @@
 // JOYA MENDOZA - VERSION FOTO + ARREGLOS
 let paso=0, datos={}, ultimoLugar="Mendoza";
+let memoriaIntento="", memoriaDatos={};
 function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
 function distKm(a,b){let R=6371;let d1=(b[2]-a[2])*Math.PI/180;let d2=(b[3]-a[3])*Math.PI/180;let h=Math.sin(d1/2)**2+Math.cos(a[2]*Math.PI/180)*Math.cos(b[2]*Math.PI/180)*Math.sin(d2/2)**2;return R*2*Math.asin(Math.sqrt(h));}
 

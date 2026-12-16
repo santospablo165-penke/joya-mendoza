@@ -82,7 +82,8 @@ if(m.includes("vino")||m.includes("malbec")||m.includes("torrontes")||m.includes
 if(m.includes("paisaje")||m.includes("paisajes")){A(`<b>🏔️ Paisajes</b><br>• Dique Potrerillos - Montaña y agua<br>• Valle Grande - Cañón en San Rafael<br>• Penitentes - Nieve<br>• Cacheuta - Termas<br>Escribí el nombre y te doy GPS y distancia. Ej: 'Dique Valle Grande'`, "ia"); return;}
 if(m.includes("donde ir")){A(`<b>📍 Donde ir?</b><br>🍷 Vino: Luján, Maipú<br>⛷️ Nieve: Penitentes, Las Leñas<br>🏞️ Río: San Rafael<br>🛶 Rafting: Potrerillos`+circulos(), "ia"); return;}
 // HOSPEDAJE PASOS
-if(paso===1){datos.lugar=o;ultimoLugar=o;paso=2;A(`Perfecto! <b>${o}</b><br><b>Paso 2 de 4:</b> ¿Para cuándo? ¿Cuántos días?`, "ia"); return;}
+if(paso===1){memoriaIntento="hospedaje"; memoriaDatos={...datos, presupuesto:o};
+datos.lugar=o;ultimoLugar=o;paso=2;A(`Perfecto! <b>${o}</b><br><b>Paso 2 de 4:</b> ¿Para cuándo? ¿Cuántos días?`, "ia"); return;}
 if(paso===2){datos.fecha=o;paso=3;A(`Genial <b>${o}</b><br><b>Paso 3 de 4:</b> ¿Cuántas personas?`, "ia"); return;}
 if(paso===3){datos.personas=o;paso=4;A(`Perfecto <b>${o}</b><br><b>Paso 4 de 4:</b> ¿Qué presupuesto tenés? Decí 'poco presupuesto' o 'tengo plata'`, "ia"); return;}
 if(paso===4){datos.presupuesto=o;paso=0;let l=lug(datos.lugar);ultimoLugar=l[1];A(`Listo!<br>📍 <b>Lugar:</b> ${datos.lugar}<br>📅 <b>Fecha:</b> ${datos.fecha}<br>👥 <b>Personas:</b> ${datos.personas}<br>💰 <b>Presupuesto:</b> ${o}${links(l)}${mapa(l)}${cercaTxt(l)}<br><br>📍 <b>Seguís en ${l[1]}?</b> Tenés esto cerca tuyo.`, "ia"); return;}

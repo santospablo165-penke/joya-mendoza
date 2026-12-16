@@ -43,6 +43,19 @@ function enviar(){let i=document.getElementById("texto");let t=i.value.trim();if
 function responder(o){
 let m=norm(o);
 
+if(m.startsWith("y en ") || m.startsWith("y ")){
+  let l = lug(m);
+  ultimoLugar = l[1];
+  if(memoriaIntento==="hospedaje"){
+    A(`Dale, lo mismo pero en <b>${l[1]}</b>.<br>📍 <b>Lugar:</b> ${l[1]}<br>📅 <b>Fecha:</b> ${memoriaDatos.fecha||datos.fecha||"la misma"}<br>👥 <b>Personas:</b> ${memoriaDatos.personas||datos.personas||"las mismas"}<br>💰 <b>Presupuesto:</b> ${memoriaDatos.presupuesto||datos.presupuesto||"el mismo"}${links(l)}${mapa(l)}${cercaTxt(l)}`, "ia");
+    return;
+  }
+  if(memoriaIntento==="vinos"){
+    A(`En <b>${l[1]}</b> también: ${vinoCerca(l)}${mapa(l)}${cercaTxt(l)}`, "ia"); return;
+  }
+  A(`¿En <b>${l[1]}</b> querés lo mismo que antes? Decime: Hospedaje, Vinos o Rafting`, "ia"); return;
+}
+
 // RAFTING - AHORA SI ENTIENDE ORIGEN Y DESTINO
 if(m.includes("rafting")){
   let destino = m.includes("potrerillos") ? lug("potrerillos") : m.includes("san rafael") ? lug("valle grande") : lug("potrerillos");

@@ -69,14 +69,10 @@ function elegir(opcion) {
   }
   if (opcion === "donde ir") {
     agregar("Donde ir", "yo");
-    if (yaMostroDondeIr) {
-      agregar("Ya te mostré Donde ir arriba 👆. Tocá una opción: ¿En Ciudad o En Montaña?", "ia");
-      agregar(`<div class="hojas"><span class="hoja" onclick="responderHoja('En Ciudad')">En Ciudad</span><span class="hoja" onclick="responderHoja('En Montaña')">En Montaña</span></div>`, "ia");
-    } else {
-      yaMostroDondeIr = true;
-      agregar("¿Dónde estás? Tocá una y te digo a dónde ir:", "ia");
-      agregar(`<div class="hojas"><span class="hoja" onclick="responderHoja('En Ciudad')">En Ciudad</span><span class="hoja" onclick="responderHoja('En Montaña')">En Montaña</span></div>`, "ia");
-    }
+    // CORRECCIÓN: ya no supone que estás en Mendoza
+    agregar("¿Dónde estás? Comentame y te brindo lo que necesites. No importa si estás en Mendoza o en otro lugar, como Pekín, Jujuy o donde sea.", "ia");
+    agregar(`<div class="hojas"><span class="hoja" onclick="responderHoja('Estoy en Mendoza')">Estoy en Mendoza</span><span class="hoja" onclick="responderHoja('Estoy en otra provincia')">Estoy en otra provincia</span><span class="hoja" onclick="responderHoja('Estoy en otro país')">Estoy en otro país</span></div>`, "ia");
+    agregar("O escribilo acá abajo, por ejemplo: Estoy en Pekín, China.", "ia");
   }
   mostrarVoto();
 }
@@ -86,10 +82,9 @@ function responderHoja(lugar) {
   responder(lugar);
 }
 
-// ===== LIMPIEZA GENERAL - acá está el arreglo de fondo =====
 function limpiarTexto(t) {
   return t.toLowerCase()
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // sin acentos: inca = inca
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/puente de el inca/g, "puente del inca")
     .replace(/puente de inca/g, "puente del inca")
     .replace(/los penitente/g, "los penitentes")
@@ -97,16 +92,11 @@ function limpiarTexto(t) {
 }
 
 function sacarLugar(textoOriginal) {
-  // Saca solo el lugar, sin "estoy en", "donde es", "soy de", etc.
   let s = textoOriginal.trim().replace(/\?/g, "").replace(/!/g, "");
-  s = s.replace(/.*(estoy en|soy de|vivo en|vengo de|estoy en|donde es|donde queda|donde esta|donde está|que es|que hay en|en)\s+/i, "$1 ");
-  // Forma simple: quedarnos con lo que viene después del último "en / de / es / queda"
   let partes = s.split(/estoy en|soy de|vivo en|vengo de|donde es|donde queda|donde esta|donde está|que es|en /i);
   let lugar = partes[partes.length - 1].trim();
-  // Si quedó "estoy en Jujuy" todavía, limpiarlo de nuevo
   lugar = lugar.replace(/^(estoy en|soy de|vivo en|vengo de|donde es|donde queda|en)\s+/i, "").trim();
   if (lugar === "" || lugar.toLowerCase() === "donde") lugar = "ahí";
-  // Capitalizar
   return lugar.charAt(0).toUpperCase() + lugar.slice(1);
 }
 
@@ -139,28 +129,43 @@ function responder(textoOriginal) {
   const lugarDetectado = detectarLugar(t);
   if (lugarDetectado) ultimoLugar = lugarDetectado;
 
-  const quiereManejar = t.includes("manejando") || t.includes("manejar") || t.includes("en auto") || t.includes("en coche") || t.includes("ir manejando") || t.includes("como llego") || t.includes("como llegar") || t.includes("llegar");
+  const quiereManejar = t.includes("manejando") || t.includes("manejar") || t.includes("en auto") || t.includes("en coche") || t.includes("como llego") || t.includes("como llegar") || t.includes("llegar");
   const quiereAlquilar = t.includes("alquilar") || t.includes("alquiler") || t.includes("hospedaje") || t.includes("dormir") || t.includes("quedarme") || t.includes("donde dormir");
   const quiereDisponibilidad = t.includes("disponibilidad") || t.includes("disponible") || t.includes("hay lugar") || t.includes("precio") || t.includes("cuanto sale") || t.includes("cuanto cuesta");
   const preguntaDonde = t.includes("donde es") || t.includes("donde queda") || t.includes("donde esta") || t.includes("que es");
-  const diceDondeEsta = t.includes("estoy en") || t.includes("soy de") || t.includes("vivo en") || t.includes("vengo de") || (t.startsWith("en ") && t.split(" ").length <= 3);
+  const diceDondeEsta = t.includes("estoy en") || t.includes("soy de") || t.includes("vivo en") || t.includes("vengo de") || (t.startsWith("en ") && t.split(" ").length <= 4);
 
-  // SI - sigue la conversación anterior
   if ((t === "si" || t === "si quiero" || t === "dale" || t === "dale si") && ultimoLugar) {
     agregar("¡Dale! Para <b>llegar a " + ultimoLugar + "</b>: desde Ciudad de Mendoza por Ruta 7, pasando Potrerillos y Uspallata. Son 2 hs aprox.<br><br>Para <b>alquilar cerca</b>: te conviene Uspallata o Potrerillos, tienen cabañas. Decime cuántas personas y fechas y te digo disponibilidad.", "ia");
     mostrarVoto();
     return;
   }
 
-  // DONDE ESTÁ EL USUARIO - para cualquier ciudad, no solo Jujuy
-  if (diceDondeEsta && !lugarDetectado) {
-    const lugar = sacarLugar(textoOriginal);
-    agregar("¡Buenísimo! Si estás en <b>" + lugar + "</b>, primero tenés que llegar a Ciudad de Mendoza, en avión o micro.<br><br>De ahí, para ir a Los Penitentes y Puente del Inca, agarrás Ruta 7 para el lado de Chile, pasando Potrerillos y Uspallata. Son 2 hs desde Ciudad.<br><br>¿Querés que te diga cómo ir manejando y dónde alquilar?", "ia");
+  // NUEVO DONDE IR
+  if (t.includes("estoy en mendoza")) {
+    agregar("¡Buenísimo, ya estás acá! ¿Estás en Ciudad o en Montaña? Tocá una:", "ia");
+    agregar(`<div class="hojas"><span class="hoja" onclick="responderHoja('En Ciudad')">En Ciudad</span><span class="hoja" onclick="responderHoja('En Montaña')">En Montaña</span></div>`, "ia");
+    mostrarVoto();
+    return;
+  }
+  if (t.includes("estoy en otra provincia")) {
+    agregar("¡Buenísimo! Decime en qué provincia estás, por ejemplo: Estoy en Jujuy, y te digo cómo llegar a Mendoza y a dónde ir. Podés venir en avión a Mendoza o en micro.", "ia");
+    mostrarVoto();
+    return;
+  }
+  if (t.includes("estoy en otro pais") || t.includes("estoy en otro país")) {
+    agregar("¡Buenísimo, bienvenido/a desde afuera! Decime en qué país y ciudad estás, por ejemplo: Estoy en Pekín, China, y te digo cómo llegar a Mendoza: avión a Buenos Aires y después avión a Mendoza, o directo si hay vuelo. Y después te armo a dónde ir.", "ia");
     mostrarVoto();
     return;
   }
 
-  // DONDE QUEDA / DONDE ES - para cualquier lugar
+  if (diceDondeEsta && !lugarDetectado) {
+    const lugar = sacarLugar(textoOriginal);
+    agregar("¡Buenísimo, gracias por avisarme! Si estás en <b>" + lugar + "</b>, no hay problema, podés abrir la página desde ahí.<br><br>Primero tenés que llegar a Ciudad de Mendoza, en avión o micro. De ahí, para ir a Los Penitentes y Puente del Inca, agarrás Ruta 7 para el lado de Chile, pasando Potrerillos y Uspallata. Son 2 hs desde Ciudad.<br><br>¿Querés que te diga cómo ir manejando y dónde alquilar? Decime cuántas personas y cuándo viajan.", "ia");
+    mostrarVoto();
+    return;
+  }
+
   if (preguntaDonde && lugarDetectado) {
     agregar("<b>" + lugarDetectado + "</b> es " + infoLugar(lugarDetectado) + "<br><br>¿Querés que te diga cómo llegar manejando y dónde alquilar cerca?", "ia");
     mostrarVoto();
@@ -168,34 +173,22 @@ function responder(textoOriginal) {
   }
   if (preguntaDonde && !lugarDetectado) {
     const lugar = sacarLugar(textoOriginal);
-    agregar("<b>" + lugar + "</b> queda en Argentina. Si venís a Mendoza, desde Ciudad agarrás Ruta 7 para la montaña. Decime a qué lugar de Mendoza querés ir y te digo cómo llegar.", "ia");
+    agregar("<b>" + lugar + "</b> queda fuera de Mendoza. Si venís a Mendoza, desde Ciudad agarrás Ruta 7 para la montaña. Decime a qué lugar de Mendoza querés ir y te digo cómo llegar.", "ia");
     mostrarVoto();
     return;
   }
 
-  // PEDIDO COMBINADO - manejando + alquilar + disponibilidad, para cualquier lugar
   if (lugarDetectado && (quiereManejar || quiereAlquilar || quiereDisponibilidad)) {
-    ultimoTema = "penitentes";
     let resp = "¡Dale, te armo todo para <b>" + lugarDetectado + "</b>! 🏔️<br><br>";
-    if (quiereManejar) {
-      resp += "<b>Cómo llegar manejando:</b> Ciudad de Mendoza → Potrerillos (1 h) → Uspallata (1 h 30) → " + lugarDetectado + " (2 hs). Todo por Ruta 7, asfaltada. Si es Puente del Inca, parás 20 min para fotos.<br><br>";
-    }
-    if (quiereAlquilar) {
-      resp += "<b>Dónde alquilar:</b> te conviene dormir en Uspallata o Potrerillos, tienen cabañas y es más barato que arriba. En Penitentes mismo hay poco alojamiento.<br><br>";
-    }
-    if (quiereDisponibilidad) {
-      resp += "<b>Disponibilidad:</b> depende de fechas y cuántas personas. En invierno se llena rápido.<br><br>";
-    }
-    if (!quiereManejar && !quiereAlquilar && !quiereDisponibilidad) {
-      resp += infoLugar(lugarDetectado) + "<br><br>";
-    }
+    if (quiereManejar) resp += "<b>Cómo llegar manejando:</b> Ciudad de Mendoza → Potrerillos (1 h) → Uspallata (1 h 30) → " + lugarDetectado + " (2 hs). Todo por Ruta 7, asfaltada. Si es Puente del Inca, parás 20 min para fotos.<br><br>";
+    if (quiereAlquilar) resp += "<b>Dónde alquilar:</b> te conviene dormir en Uspallata o Potrerillos, tienen cabañas y es más barato que arriba. En Penitentes mismo hay poco alojamiento.<br><br>";
+    if (quiereDisponibilidad) resp += "<b>Disponibilidad:</b> depende de fechas y cuántas personas. En invierno se llena rápido.<br><br>";
     resp += "Decime cuántas personas son y cuándo viajan, y te digo qué hay disponible.";
     agregar(resp, "ia");
     mostrarVoto();
     return;
   }
 
-  // SOLO EL LUGAR - descripción
   if (lugarDetectado) {
     agregar("🏔️ <b>" + lugarDetectado + "</b> es " + infoLugar(lugarDetectado) + "<br><br>¿Querés que te diga cómo llegar manejando o dónde alquilar cerca?", "ia");
     mostrarVoto();
@@ -213,10 +206,8 @@ function responder(textoOriginal) {
     return;
   }
   if (t.includes("vino") || t.includes("bodega")) {
-    ultimoTema = "vinos";
     agregar("Para vinos te recomiendo Maipú y Luján de Cuyo. Hay visitas guiadas y degustaciones.", "ia");
   } else if (t.includes("hospedaje") || t.includes("alquiler")) {
-    ultimoTema = "hospedaje";
     agregar("Tenemos alquileres en Ciudad, Chacras y Maipú. Decime cuántas personas y fechas.", "ia");
   } else {
     agregar("Te entiendo. Tocá un circuito arriba 👆 o escribime qué querés: vinos, hospedaje, paisajes o donde ir. Si es Los Penitentes, escribilo así y te cuento todo.", "ia");

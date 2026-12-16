@@ -473,4 +473,3 @@ mostrar('la inmensidad de Mendoza.','ia');
 mostrar('No hace falta que sepas','ia');
 mostrar('donde ir, yo te descubro','ia');
 mostrar('el lugar. Que te gusta?','ia');
-chips();

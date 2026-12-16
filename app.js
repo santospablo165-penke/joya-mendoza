@@ -1,478 +1,83 @@
-// JOYA v19 - nuevo, renglones cortos
-var chat = document.getElementById('chat');
-var textoEl = document.getElementById('texto');
-var paso = 0;
-var datos = [];
-var miLat = 0;
-var miLon = 0;
-var gps = false;
-var ultimoTipo = '';
-var ultimaZona = '';
+// JOYA MENDOZA - VERSION FOTO + ARREGLOS
+let paso=0, datos={}, ultimoLugar="Mendoza";
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function distKm(a,b){let R=6371;let d1=(b[2]-a[2])*Math.PI/180;let d2=(b[3]-a[3])*Math.PI/180;let h=Math.sin(d1/2)**2+Math.cos(a[2]*Math.PI/180)*Math.cos(b[2]*Math.PI/180)*Math.sin(d2/2)**2;return R*2*Math.asin(Math.sqrt(h));}
 
-// nombre, tipo, zona, lat, lon, dato
-var L = [
-['Potrerillos','dique','lujan',
--32.95,-69.18,
-'Rio Mendoza. 55 km de Ciudad.'],
-['El Carrizal','dique','rivadavia',
--33.30,-68.72,
-'Rio Tunuyan. 65 km de Ciudad.'],
-['Valle Grande','dique','san rafael',
--34.78,-68.48,
-'Rio Atuel. 230 km de Ciudad.'],
-['El Nihuil','dique','san rafael',
--35.00,-68.65,
-'Rio Atuel. 270 km de Ciudad.'],
-['Valle de Uco','dique','tunuyan',
--33.55,-69.05,
-'Rio Tunuyan. 100 km de Ciudad.'],
-['Cipolletti','dique','lujan',
--32.97,-68.98,
-'Rio Mendoza. 20 km de Ciudad.'],
-['Medrano','dique','junin',
--33.12,-68.72,
-'Rio Tunuyan. 55 km de Ciudad.'],
-['Los Reyunos','dique','san rafael',
--34.60,-68.65,
-'Rio Diamante. 220 km de Ciudad.'],
-['Lago Potrerillos','lago','lujan',
--32.95,-69.18,
-'Lago del Dique Potrerillos.'],
-['Lago El Carrizal','lago','junin',
--33.30,-68.72,
-'Lago del Dique El Carrizal.'],
-['Lago Valle Grande','lago','san rafael',
--34.78,-68.48,
-'Verde esmeralda.'],
-['Laguna del Diamante','lago','san carlos',
--34.15,-69.70,
-'La mas hermosa.'],
-['Arroyo Tunuyan','arroyo','junin',
--33.12,-68.72,
-'Cruza Valle de Uco y Este.'],
-['Arroyo Mendoza','arroyo','lujan',
--32.95,-69.18,
-'Nace en Alta Montana.'],
-['Arroyo Atuel','arroyo','san rafael',
--34.78,-68.48,
-'Rafting.'],
-['Camping El Carrizal','camping',
-'rivadavia',-33.30,-68.72,
-'Asado, pileta, pesca.'],
-['Camping Potrerillos','camping',
-'lujan',-32.95,-69.18,
-'Al lado del dique.'],
-['Camping Valle Grande','camping',
-'san rafael',-34.78,-68.48,
-'Rio Atuel.'],
-['Camping Junin','camping',
-'junin',-33.15,-68.75,
-'Zona Este, tranqui.'],
-['Bares Aristides','bar','ciudad',
--32.90,-68.85,
-'La calle de los bares.'],
-['Bares Sarmiento','bar','ciudad',
--32.89,-68.84,
-'Peatonal.'],
-['Bares Chacras','bar','lujan',
--33.02,-68.87,
-'Vino y cerveza.'],
-['Bares San Rafael','bar','san rafael',
--34.61,-68.33,
-'Av. Yrigoyen.'],
-['Bares Rivadavia','bar','rivadavia',
--33.18,-68.46,
-'Centro, Av. San Martin.'],
-['Boliches Ciudad','boliche','ciudad',
--32.90,-68.85,
-'Aristides y Parque Central.'],
-['Boliches Chacras','boliche','lujan',
--33.00,-68.89,
-'Boliches grandes.'],
-['Boliches San Rafael','boliche',
-'san rafael',-34.61,-68.33,
-'Av. Yrigoyen.'],
-['Bodegas Lujan','bodega','lujan',
--33.02,-68.87,
-'Catena, Chandon. Malbec.'],
-['Bodegas Maipu','bodega','maipu',
--32.98,-68.78,
-'Lopez, Trapiche. Bicis.'],
-['Bodegas Valle de Uco','bodega',
-'tunuyan',-33.55,-69.05,
-'Salentein. Altura.'],
-['Bodegas Rivadavia','bodega',
-'rivadavia',-33.18,-68.46,
-'Patero, vino dulce.']
+// LUGARES + DIQUES CON GPS REAL
+const L=[
+["mendoza","Ciudad de Mendoza",-32.8894,-68.8458],["maipu","Maipú",-32.9806,-68.7856],["lujan","Luján de Cuyo",-33.0395,-68.8819],["godoy cruz","Godoy Cruz",-32.9285,-68.8434],["guaymallen","Guaymallén",-32.9021,-68.8275],["las heras","Las Heras",-32.8511,-68.8428],["lavalle","Lavalle",-32.7261,-68.5947],["san martin","San Martín",-33.0814,-68.4686],["junin","Junín",-33.1471,-68.7211],["rivadavia","Rivadavia",-33.1917,-68.4661],["san rafael","San Rafael",-34.6177,-68.3361],["malargue","Malargüe",-35.4747,-69.5849],["tunuyan","Tunuyán",-33.5772,-69.0146],["tupungato","Tupungato",-33.3721,-69.1478],["san carlos","San Carlos",-33.7769,-69.0456],["general alvear","General Alvear",-34.9741,-67.6874],["la paz","La Paz",-33.4611,-67.5478],["santa rosa","Santa Rosa",-33.2536,-68.1661],
+// DIQUES
+["potrerillos","Dique Potrerillos",-32.9508,-69.2161],["cacheuta","Cacheuta",-33.0158,-69.1161],["uspallata","Uspallata",-32.5911,-69.3461],["valle grande","Dique Valle Grande",-34.7661,-68.4331],["el carrizal","Dique El Carrizal",-33.3111,-68.7361],["nihil","Dique El Nihuil",-35.0331,-68.6831],["agua del toro","Dique Agua del Toro",-34.5831,-69.0331],["los reyunos","Dique Los Reyunos",-34.6161,-68.5161],["penitentes","Penitentes",-32.8411,-69.8431],["las lenas","Las Leñas",-35.1431,-70.0811]
 ];
 
-function mostrar(t,q){
-var d = document.createElement('div');
-d.className = 'msg ' + q;
-d.innerHTML = t;
-chat.appendChild(d);
-window.scrollTo(0,document.body.scrollHeight);
-}
+const VINOS={
+"malbec":["Malbec - Tinto","Frutal, ciruela, mora. El más famoso del mundo.","HOJA: Hoja mediana, 3-5 lóbulos.","TIEMPO: Cosecha feb-marzo. Se toma de 3 a 5 años.","ORIGEN: Mendoza. Mejor: Luján, Maipú."],
+"sauvignon":["Sauvignon Blanc - Blanco","Fresco, cítrico, pasto cortado.","HOJA: Hoja chica, 3 lóbulos.","TIEMPO: Cosecha ene-feb. Se toma joven.","ORIGEN: Tupungato, Valle de Uco."],
+"chardonnay":["Chardonnay - Blanco","Manzana, pera, manteca.","HOJA: Hoja mediana, 5 lóbulos.","TIEMPO: Cosecha feb. Se toma joven o con madera.","ORIGEN: Tupungato, Tunuyán."],
+"torrontes":["Torrontes - Blanco","Jazmín, rosas, durazno. Floral, único de Argentina.","HOJA: Hoja mediana, 5 lóbulos.","TIEMPO: Cosecha feb-marzo. Se toma joven.","ORIGEN: Argentina. Mejor: Cafayate, Salta."],
+"cabernet":["Cabernet Sauvignon - Tinto","Intenso, pimiento, cassis.","HOJA: Hoja mediana, 5 lóbulos profundos.","TIEMPO: Cosecha mar-abr. 5 a 10 años.","ORIGEN: San Rafael, Valle de Uco."],
+"merlot":["Merlot - Tinto","Suave, ciruela, chocolate.","HOJA: Hoja mediana, 3 lóbulos.","TIEMPO: Cosecha feb-mar. 3 a 5 años.","ORIGEN: Maipú, Luján."],
+"pinot noir":["Pinot Noir - Tinto","Delicado, frutilla, cereza.","HOJA: Hoja chica, 3 lóbulos.","TIEMPO: Cosecha feb. Se toma joven.","ORIGEN: Valle de Uco, Patagonia."],
+"blend":["Blend - Tinto","Mezcla de Malbec + Cabernet. Complejo.","HOJA: Mezcla de hojas.","TIEMPO: Cosecha feb-abr. 5 años.","ORIGEN: Mendoza, Valle de Uco."]
+};
 
-function limpiar(t){
-var s = t.toLowerCase();
-s = s.split('á').join('a');
-s = s.split('é').join('e');
-s = s.split('í').join('i');
-s = s.split('ó').join('o');
-s = s.split('ú').join('u');
-s = s.split('ñ').join('n');
-return s;
-}
+function lug(m){return L.find(x=>norm(m).includes(x[0]))||L[0];}
+function cercanos(l){return L.filter(x=>distKm(l,x)<=50 && x[0]!==l[0]).sort((a,b)=>distKm(l,a)-distKm(l,b));}
+function voto(){return `<div class="voto"><b onclick="alert('¡Gracias!')">👍 Me sirvió</b> &nbsp; <b onclick="alert('Gracias, lo mejoramos')">👎 No me sirvió</b></div>`;}
+function circulos(){return `<div class="circulos">
+<div class="circulo" onclick="poner('Vinos')"><span>🍷</span>Vinos</div>
+<div class="circulo" onclick="poner('Hospedaje')"><span>🏠</span>Hospedaje</div>
+<div class="circulo" onclick="poner('Paisajes')"><span>🏔️</span>Paisajes</div>
+<div class="circulo" onclick="poner('Donde ir')"><span>📍</span>Donde ir</div>
+</div>`;}
+function hojas(){return `<div class="hojas">`+Object.keys(VINOS).map(k=>`<div class="hoja" onclick="poner('Que vino es el ${k}?')"><span>🍇</span>${k.charAt(0).toUpperCase()+k.slice(1)}</div>`).join("")+`</div><div style="text-align:center;margin-top:8px;font-size:13px">Tocá una hojita para ver su vino 🍃</div>`;}
+function mapa(l){let q=encodeURIComponent(l[1]+", Mendoza");return `<br><br>📍 <b>GPS / Mapa:</b> <a href="https://maps.google.com/?q=${q}" target="_blank">Ver ${l[1]} en Google Maps 🗺️</a> - Está a ${Math.round(distKm(l,L[0]))} km de Ciudad.`;}
+function cercaTxt(l){let c=cercanos(l);if(!c.length) return "";return `<br><br>📍 <b>Cerca de ${l[1]} (menos de 50 km):</b><br>`+c.map(x=>`• <b>${x[1]}</b> a ${Math.round(distKm(l,x))} km`).join("<br>");}
+function links(l){let q=encodeURIComponent(l[1]+", Mendoza");return `<br><br><a href="https://www.airbnb.com.ar/s/${encodeURIComponent(l[1])}/homes" target="_blank">🏠 Airbnb en ${l[1]}</a><br><a href="https://www.booking.com/searchresults.es.html?ss=${q}" target="_blank">🏨 Booking en ${l[1]}</a>`;}
 
-function km(a,b,c,d){
-var R = 6371;
-var x = (c-a)*3.14159/180;
-var y = (d-b)*3.14159/180;
-var s1 = Math.sin(x/2)*Math.sin(x/2);
-var s2 = Math.cos(a*3.14159/180);
-s2 = s2 * Math.cos(c*3.14159/180);
-s2 = s2 * Math.sin(y/2)*Math.sin(y/2);
-var e = s1 + s2;
-var r = R*2*Math.atan2(
-Math.sqrt(e),Math.sqrt(1-e));
-return Math.round(r);
-}
+function A(t,q){let c=document.getElementById("chat");let d=document.createElement("div");d.className="msg "+(q==="yo"?"yo":"ia");d.innerHTML=t+voto();if(q==="yo") d.innerHTML=t;c.appendChild(d);window.scrollTo(0,document.body.scrollHeight);}
+function poner(t){document.getElementById("texto").value=t;enviar();}
+function enviar(){let i=document.getElementById("texto");let t=i.value.trim();if(!t)return;A(t,"yo");i.value="";setTimeout(()=>responder(t),200);}
 
-function link(lat,lon,nombre){
-var u = 'https://www.google.com/maps/';
-u = u + 'search/?api=1&query=';
-u = u + lat + ',' + lon;
-var h = '<br><a href="' + u;
-h = h + '" target="_blank">';
-h = h + '📍 Ver ubicación de ';
-h = h + nombre + ' en Maps</a>';
-return h;
-}
+function responder(o){
+let m=norm(o);
 
-function dist(lat,lon,nombre){
-if(gps===false){
-var t = '<br>Activá el GPS';
-t = t + ' para saber a cuántos km';
-t = t + ' estás de ' + nombre + '.';
-return t;
+// RAFTING - AHORA SI ENTIENDE ORIGEN Y DESTINO
+if(m.includes("rafting")){
+  let destino = m.includes("potrerillos") ? lug("potrerillos") : m.includes("san rafael") ? lug("valle grande") : lug("potrerillos");
+  let origen = lug(m); // si dijo "soy de Luján" lo detecta
+  // Si dijo "soy de X" sacamos ese lugar
+  let matchOrigen = m.match(/soy de ([a-z ]+)/);
+  if(matchOrigen) origen = lug(matchOrigen[1]);
+  let km = Math.round(distKm(origen,destino));
+  A(`<b>🛶 Rafting en ${destino[1]}</b><br>Río Mendoza. Nivel 2-3, ideal familias.<br><br>📍 <b>Vos estás en ${origen[1]}:</b> te quedan ${km} km hasta ${destino[1]}. En auto aprox ${Math.max(1,Math.round(km/60))} hs.<br>🚌 Micro desde Terminal Ciudad a Potrerillos.<br>🚗 En auto: Ruta 82.<br>${mapa(destino)}${cercaTxt(destino)}`, "ia"); return;
 }
-var k = km(miLat,miLon,lat,lon);
-var t2 = '<br>Estás a <b>' + k;
-t2 = t2 + ' km</b> de ' + nombre + '.';
-return t2;
+// DIQUES
+if(m.includes("dique")||m.includes("potrerillos")||m.includes("valle grande")||m.includes("carrizal")||m.includes("nihil")||m.includes("reyunos")){
+  let l=lug(m); ultimoLugar=l[1];
+  A(`<b>🏞️ ${l[1]}</b><br>Ideal para pasar el día, mate, foto y kayak.<br>${mapa(l)}${cercaTxt(l)}${links(l)}`, "ia"); return;
 }
-
-function chips(){
-var h = '<br><div class="chips">';
-h = h + '<button class="chip"';
-h = h + ' data-t="Activar GPS">';
-h = h + 'Activar GPS</button>';
-h = h + '<button class="chip"';
-h = h + ' data-t="Diques">Diques</button>';
-h = h + '<button class="chip"';
-h = h + ' data-t="Lagos">Lagos</button>';
-h = h + '<button class="chip"';
-h = h + ' data-t="Bares">Bares</button>';
-h = h + '<button class="chip"';
-h = h + ' data-t="Boliches">';
-h = h + 'Boliches</button>';
-h = h + '<button class="chip"';
-h = h + ' data-t="Campings">';
-h = h + 'Campings</button>';
-h = h + '<button class="chip"';
-h = h + ' data-t="Hospedaje">';
-h = h + 'Hospedaje</button>';
-h = h + '</div>';
-mostrar(h,'ia');
-var b = document.querySelectorAll('.chip');
-for(var i=0;i<b.length;i++){
-b[i].addEventListener('click',function(){
-var t = this.getAttribute('data-t');
-if(t==='Activar GPS'){
-gpsOn();
-return;
+// VINOS
+if(m.includes("vino")||m.includes("malbec")||m.includes("torrontes")||m.includes("cabernet")||m.includes("sauvignon")||m.includes("chardonnay")||m.includes("merlot")||m.includes("pinot")||m.includes("blend")){
+  if(m.includes("que vino es")||m.includes("que es")){
+    let k=Object.keys(VINOS).find(k=>m.includes(k))||"torrontes"; let v=VINOS[k];
+    A(`<b>${v[0]}</b><br>${v[1]}<br><br><b>${v[2]}</b><br><b>${v[3]}</b><br><b>${v[4]}</b><br><br>¿Querés probar este vino en Mendoza? Escribí: 'Hospedaje en Luján de Cuyo'`, "ia"); return;
+  }
+  A(`<b>🍷 Vinos de Mendoza</b><br>Tocá una hojita de cada variedad para ver su sabor, su hoja y su tiempo 👇`+hojas(), "ia"); return;
 }
-textoEl.value = t;
-enviar();
-});
+if(m.includes("paisaje")||m.includes("paisajes")){A(`<b>🏔️ Paisajes</b><br>• Dique Potrerillos - Montaña y agua<br>• Valle Grande - Cañón en San Rafael<br>• Penitentes - Nieve<br>• Cacheuta - Termas<br>Escribí el nombre y te doy GPS y distancia. Ej: 'Dique Valle Grande'`, "ia"); return;}
+if(m.includes("donde ir")){A(`<b>📍 Donde ir?</b><br>🍷 Vino: Luján, Maipú<br>⛷️ Nieve: Penitentes, Las Leñas<br>🏞️ Río: San Rafael<br>🛶 Rafting: Potrerillos`+circulos(), "ia"); return;}
+// HOSPEDAJE PASOS
+if(paso===1){datos.lugar=o;ultimoLugar=o;paso=2;A(`Perfecto! <b>${o}</b><br><b>Paso 2 de 4:</b> ¿Para cuándo? ¿Cuántos días?`, "ia"); return;}
+if(paso===2){datos.fecha=o;paso=3;A(`Genial <b>${o}</b><br><b>Paso 3 de 4:</b> ¿Cuántas personas?`, "ia"); return;}
+if(paso===3){datos.personas=o;paso=4;A(`Perfecto <b>${o}</b><br><b>Paso 4 de 4:</b> ¿Qué presupuesto tenés? Decí 'poco presupuesto' o 'tengo plata'`, "ia"); return;}
+if(paso===4){datos.presupuesto=o;paso=0;let l=lug(datos.lugar);ultimoLugar=l[1];A(`Listo!<br>📍 <b>Lugar:</b> ${datos.lugar}<br>📅 <b>Fecha:</b> ${datos.fecha}<br>👥 <b>Personas:</b> ${datos.personas}<br>💰 <b>Presupuesto:</b> ${o}${links(l)}${mapa(l)}${cercaTxt(l)}<br><br>📍 <b>Seguís en ${l[1]}?</b> Tenés esto cerca tuyo.`, "ia"); return;}
+if(m.includes("hospedaje")||m.includes("alquiler")){
+  if(m.length<14){A(`<b>🏠 Hospedaje</b><br><b>Paso 1 de 4:</b> ¿Dónde querés alquilar?`, "ia");paso=1;return;}
+  let l=lug(m);A(`Buena elección! <b>${l[1]}</b><br><b>Paso 2 de 4:</b> ¿Para cuándo?`, "ia");paso=2;return;
 }
+if(m.includes("hola")||m.includes("buenas")){A(`Buenas y santas persona bella, bienvenido/a a Joya, la página que te brinda toda la info de Mendoza!!!<br><br>¿Qué querés conocer hoy? Tocá un circulito 👇`+circulos(), "ia"); return;}
+A(`No entendí bien, ¿podrías escribirme de nuevo? Gracias.<br>Ej: 'Hospedaje en Penitentes' o 'Vinos' o 'Donde ir'`+circulos(), "ia");
 }
-
-function gpsOn(){
-if(!navigator.geolocation){
-mostrar('No puedo usar GPS acá.','ia');
-return;
-}
-mostrar('Activando GPS...','ia');
-navigator.geolocation.getCurrentPosition(
-function(p){
-miLat = p.coords.latitude;
-miLon = p.coords.longitude;
-gps = true;
-mostrar('Listo, GPS activo.','ia');
-},
-function(){
-mostrar('Activa el GPS del celu.','ia');
-});
-}
-
-function tipoDe(m){
-if(m.indexOf('dique')!==-1) return 'dique';
-if(m.indexOf('dam')!==-1) return 'dique';
-if(m.indexOf('barragem')!==-1) return 'dique';
-if(m.indexOf('barrage')!==-1) return 'dique';
-if(m.indexOf('diga')!==-1) return 'dique';
-if(m.indexOf('lago')!==-1) return 'lago';
-if(m.indexOf('laguna')!==-1) return 'lago';
-if(m.indexOf('lake')!==-1) return 'lago';
-if(m.indexOf('lac')!==-1) return 'lago';
-if(m.indexOf('arroyo')!==-1) return 'arroyo';
-if(m.indexOf('river')!==-1) return 'arroyo';
-if(m.indexOf('camping')!==-1) return 'camping';
-if(m.indexOf('acampar')!==-1) return 'camping';
-if(m.indexOf('boliche')!==-1) return 'boliche';
-if(m.indexOf('bailar')!==-1) return 'boliche';
-if(m.indexOf('fiesta')!==-1) return 'boliche';
-if(m.indexOf('nightclub')!==-1) return 'boliche';
-if(m.indexOf('balada')!==-1) return 'boliche';
-if(m.indexOf('discoteca')!==-1) return 'boliche';
-if(m.indexOf('bodega')!==-1) return 'bodega';
-if(m.indexOf('vino')!==-1) return 'bodega';
-if(m.indexOf('bar')!==-1) return 'bar';
-return '';
-}
-
-function zonaDe(m){
-if(m.indexOf('ciudad')!==-1) return 'ciudad';
-if(m.indexOf('centro')!==-1) return 'ciudad';
-if(m.indexOf('lujan')!==-1) return 'lujan';
-if(m.indexOf('rivadavia')!==-1) return 'rivadavia';
-if(m.indexOf('san rafael')!==-1) return 'san rafael';
-if(m.indexOf('tunuyan')!==-1) return 'tunuyan';
-if(m.indexOf('junin')!==-1) return 'junin';
-if(m.indexOf('maipu')!==-1) return 'maipu';
-if(m.indexOf('san carlos')!==-1) return 'san carlos';
-if(m.indexOf('guaymallen')!==-1) return 'guaymallen';
-if(m.indexOf('godoy cruz')!==-1) return 'godoy cruz';
-if(m.indexOf('mendoza')!==-1) return 'ciudad';
-return '';
-}
-
-function idiomaDe(m){
-if(m.indexOf('dam')!==-1) return 'en';
-if(m.indexOf('where')!==-1) return 'en';
-if(m.indexOf('barragem')!==-1) return 'pt';
-if(m.indexOf('onde')!==-1) return 'pt';
-if(m.indexOf('barrage')!==-1) return 'fr';
-if(m.indexOf('diga')!==-1) return 'it';
-if(m.indexOf('dove')!==-1) return 'it';
-return 'es';
-}
-
-function sinLugar(tipo,idioma){
-var t = '';
-if(idioma==='en'){
-t = 'In these central areas there';
-t = t + ' are many ways to enjoy';
-t = t + ' the outdoors, but there';
-t = t + ' are no ' + tipo;
-t = t + ' here, it is urban.';
-t = t + ' Try another district.';
-return t;
-}
-if(idioma==='pt'){
-t = 'Nestas zonas centrais há';
-t = t + ' muitas formas de aproveitar';
-t = t + ' ao ar livre, mas não há ';
-t = t + tipo + ' aqui, é zona urbana.';
-t = t + ' Tente outro distrito.';
-return t;
-}
-if(idioma==='fr'){
-t = 'Dans ces zones centrales,';
-t = t + ' il y a beaucoup de façons';
-t = t + ' de profiter du plein air,';
-t = t + ' mais il n y a pas de ';
-t = t + tipo + ' ici, zone urbaine.';
-t = t + ' Essayons un autre lieu.';
-return t;
-}
-if(idioma==='it'){
-t = 'In queste zone centrali';
-t = t + ' ci sono molti modi per';
-t = t + ' godersi l aria aperta,';
-t = t + ' ma non ci sono ' + tipo;
-t = t + ' qui, è zona urbana.';
-t = t + ' Proviamo altro luogo.';
-return t;
-}
-t = 'En estas zonas céntricas';
-t = t + ' hay muchas formas de';
-t = t + ' disfrutar al aire libre,';
-t = t + ' pero lamentablemente';
-t = t + ' no hay ' + tipo;
-t = t + ' ya que es una zona urbana.';
-t = t + ' Probemos con otro';
-t = t + ' distrito o lugar.';
-return t;
-}
-
-function buscar(tipo,zona){
-var r = '';
-for(var i=0;i<L.length;i++){
-var x = L[i];
-if(tipo!=='' && x[1]!==tipo) continue;
-if(zona!=='' && x[2]!==zona) continue;
-r = r + '<b>' + x[0] + '</b><br>';
-r = r + x[5];
-r = r + dist(x[3],x[4],x[0]);
-r = r + link(x[3],x[4],x[0]);
-r = r + '<br><br>';
-}
-return r;
-}
-
-function ubicacion(m){
-var t2 = tipoDe(m);
-if(t2!=='') ultimoTipo = t2;
-var z2 = zonaDe(m);
-if(z2!=='') ultimaZona = z2;
-var r2 = buscar(ultimoTipo,ultimaZona);
-if(r2!==''){
-mostrar('Acá va, con link:','ia');
-mostrar(r2,'ia');
-return;
-}
-mostrar('Decime de qué querés','ia');
-mostrar('la ubicación.','ia');
-}
-
-function responder(m){
-if(m.indexOf('gps')!==-1){
-gpsOn();
-return;
-}
-if(m.indexOf('topa')!==-1){
-mostrar('Si topa, es la T.','ia');
-mostrar('Doblá a la izquierda','ia');
-mostrar('o a la derecha.','ia');
-return;
-}
-if(m.indexOf('ubicacion')!==-1){
-ubicacion(m);
-return;
-}
-if(m.indexOf('link')!==-1){
-ubicacion(m);
-return;
-}
-if(m.indexOf('mapa')!==-1){
-ubicacion(m);
-return;
-}
-if(m.indexOf('donde queda')!==-1){
-ubicacion(m);
-return;
-}
-var t = tipoDe(m);
-var z = zonaDe(m);
-if(t!=='') ultimoTipo = t;
-if(z!=='') ultimaZona = z;
-if(t!=='' || z!==''){
-var r = buscar(ultimoTipo,ultimaZona);
-if(r!==''){
-mostrar(r,'ia');
-return;
-}
-var id = idiomaDe(m);
-var s = sinLugar(ultimoTipo,id);
-mostrar(s,'ia');
-return;
-}
-if(m.indexOf('cerca')!==-1){
-if(gps===false){
-mostrar('Activá el GPS.','ia');
-return;
-}
-mostrar('Con GPS activo, preguntame.','ia');
-return;
-}
-if(m.indexOf('sorprendeme')!==-1){
-mostrar('Te sorprendo: Vino en Luján.','ia');
-mostrar('Montaña en Potrerillos.','ia');
-return;
-}
-if(m.indexOf('hospedaje')!==-1){
-paso = 1;
-mostrar('Paso 1 de 4.','ia');
-mostrar('¿Dónde querés alquilar?','ia');
-return;
-}
-if(paso===1){
-datos[0] = m;
-paso = 2;
-mostrar('Paso 2 de 4.','ia');
-mostrar('¿Para cuándo?','ia');
-return;
-}
-if(paso===2){
-datos[1] = m;
-paso = 3;
-mostrar('Paso 3 de 4.','ia');
-mostrar('¿Cuántas personas?','ia');
-return;
-}
-if(paso===3){
-datos[2] = m;
-paso = 4;
-mostrar('Paso 4 de 4.','ia');
-mostrar('¿Presupuesto?','ia');
-return;
-}
-if(paso===4){
-paso = 0;
-mostrar('Listo.','ia');
-mostrar('Lugar: ' + datos[0],'ia');
-return;
-}
-if(m.indexOf('hola')!==-1){
-mostrar('Hablame y te recomiendo.','ia');
-chips();
-return;
-}
-if(m.indexOf('buenas')!==-1){
-mostrar('Hablame y te recomiendo.','ia');
-chips();
-return;
-}
-mostrar('Podés preguntarme: Dique,','ia');
-mostrar('Lago, Arroyo, Camping,','ia');
-mostrar('Bar, Boliche, Bodega.','ia');
-chips();
-}
-
-function enviar(){
-var t = textoEl.value.trim();
-if(t==='') return;
-mostrar(t,'yo');
-textoEl.value = '';
-responder(limpiar(t));
-}
-
-document.getElementById('btn').addEventListener(
-'click',enviar);
-textoEl.addEventListener('keydown',
-function(e){
-if(e.key==='Enter') enviar();
-});
-
-var saludo = 'Buenas y santas';
-saludo = saludo + ' persona bella. ';
-saludo = saludo + 'Hablame y te recomiendo';
-saludo = saludo + ' la inmensidad de Mendoza. ';
-saludo = saludo + 'No hace falta que sepas';
-saludo = saludo + ' donde ir, yo te descubro';
-saludo = saludo + ' el lugar. Que te gusta?';
-mostrar(saludo,'ia');
-chips();
+A(`Buenas y santas persona bella, bienvenido/a a Joya, la página que te brinda toda la info de Mendoza!!!<br><br>¿Qué querés conocer hoy? Tocá un circulito 👇`+circulos(), "ia");
+document.getElementById("texto").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();enviar();}});

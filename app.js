@@ -127,11 +127,14 @@ function infoLugar(nombre) {
 function responder(textoOriginal) {
   const t = limpiarTexto(textoOriginal);
   const lugarDetectado = detectarLugar(t);
-  const esNegacion = t.includes("no quiero") || t.includes("no me gusta") || t.includes("no me interesa") || t.startsWith("no ");
+  // CORRECCIÓN: "No conozco" NO es negación. Solo "no quiero / no me gusta / no me interesa" es negación
+  const esNegacion = t.includes("no quiero") || t.includes("no me gusta") || t.includes("no me interesa") || t.includes("no, no quiero") || (t.startsWith("no quiero ir"));
   const esQueja = t.includes("porque respondes") || t.includes("cosas ilogicas") || t.includes("que mal") || t.includes("no entendes") || t.includes("no entiendes");
   const preguntaPorQue = t.includes("para que me preguntas") || t.includes("por que me preguntas") || t.includes("porque me preguntas");
+  const preguntaPagina = t.includes("que pagina") || t.includes("que es joya") || t.includes("que es esta pagina") || t.includes("de que trata");
+  const noConoce = t.includes("no conozco") || t.includes("no se nada") || t.includes("me instrui") || t.includes("me explicas") || t.includes("soy nuevo") || t.includes("no entiendo nada");
+  const pideIndicaciones = t.includes("indicaciones") || t.includes("en teoria") || t.includes("como hago") || t.includes("por donde empiezo") || t.includes("que hago primero");
 
-  // 0. QUEJA / ILÓGICO - primero, antes que todo
   if (esQueja) {
     agregar("Tenés razón, perdón 🙏 Si te respondí algo ilógico, fue porque no entendí bien. Decime de nuevo, con tus palabras, ¿qué querés hacer? Por ejemplo: quiero ir a vinos, quiero hospedaje, o quiero saber dónde ir desde donde estás.", "ia");
     esperandoUbicacion = false;
@@ -139,7 +142,6 @@ function responder(textoOriginal) {
     return;
   }
 
-  // 0b. POR QUÉ TE PREGUNTO DÓNDE ESTÁS
   if (preguntaPorQue) {
     agregar("Te pregunto dónde estás para no darte una respuesta cuadrada. Si estás en Mendoza, te digo a dónde ir desde acá. Si estás en Tailandia, en Perú o en Pekín, primero te digo cómo llegar a Mendoza, en avión o micro, y después a dónde ir. Por eso te lo pregunto, para ayudarte bien. ¿Dónde estás?", "ia");
     esperandoUbicacion = true;
@@ -147,7 +149,28 @@ function responder(textoOriginal) {
     return;
   }
 
-  // 1. NEGACIÓN - "Pero no quiero ir a penitentes" -> NO hablar de Penitentes
+  // QUÉ PÁGINA ES
+  if (preguntaPagina) {
+    agregar("Esta página es <b>Joya</b> ✨ Es una guía de Mendoza, para que no andes perdido.<br><br>Acá te digo: a dónde ir, qué bodegas visitar para vinos, dónde hospedarte, y cómo llegar manejando a Potrerillos, Cacheuta, Penitentes y Puente del Inca.<br><br>Decime dónde estás y qué querés hacer, y te armo el plan. ¿Querés que te instruya desde cero?", "ia");
+    mostrarVoto();
+    return;
+  }
+
+  // NO CONOZCO / INSTRUIME - explicar desde cero
+  if (noConoce) {
+    agregar("¡Dale, te instruyo desde cero, sin apuro! 🙏<br><br><b>1. Primero:</b> decime dónde estás. Por ejemplo: Estoy en Santa Cruz, o Estoy en Pekín.<br><b>2. Segundo:</b> decime qué querés: vinos, montaña, Ciudad o hospedaje.<br><b>3. Tercero:</b> yo te digo cómo llegar, cuánto tardás y dónde dormir.<br><br>¿Dónde estás vos ahora?", "ia");
+    esperandoUbicacion = true;
+    mostrarVoto();
+    return;
+  }
+
+  // INDICACIONES EN TEORÍA
+  if (pideIndicaciones) {
+    agregar("¡Dale, te doy las indicaciones en teoría, paso a paso! 👇<br><br><b>En teoría:</b> 1) Llegás a Ciudad de Mendoza. 2) De ahí agarrás Ruta 7 para la montaña. 3) Pasás Potrerillos (1 h), Uspallata (1 h 30), Puente del Inca (2 hs) y Penitentes (2 hs 10). 4) Dormís en Uspallata o Potrerillos.<br><br>¿A dónde querés ir vos? Decime el lugar y te lo dejo en concreto, no en teoría.", "ia");
+    mostrarVoto();
+    return;
+  }
+
   if (esNegacion && lugarDetectado) {
     ultimoLugar = "";
     agregar("¡Dale, entendido! No te hablo más de <b>" + lugarDetectado + "</b>, perdón.<br><br>¿A dónde sí querés ir? ¿Vinos, hospedaje, Potrerillos, Cacheuta, Ciudad? Decime y te ayudo con eso.", "ia");
@@ -162,10 +185,8 @@ function responder(textoOriginal) {
 
   if (lugarDetectado) ultimoLugar = lugarDetectado;
 
-  // 2. RESPUESTA CORTA A "¿DÓNDE ESTÁS?" - Tailandia, Perú, Quito, etc.
   if (esperandoUbicacion && textoOriginal.trim().split(" ").length <= 3 && !t.includes("en ciudad") && !t.includes("en montana") && !t.includes("estoy en")) {
     const lugar = sacarLugar(textoOriginal);
-    // Si es una sola palabra como Tailandia, es su ubicación
     if (textoOriginal.trim().length >= 3) {
       esperandoUbicacion = false;
       agregar("¡Buenísimo, gracias! Si estás en <b>" + lugar + "</b>, podés abrir la página desde ahí sin problema.<br><br>Primero tenés que llegar a Ciudad de Mendoza, en avión o micro. Si venís de afuera, avión a Buenos Aires y después avión a Mendoza.<br><br>De ahí, ¿a dónde querés ir en Mendoza? ¿Vinos, montaña, Ciudad? Decime y te armo el plan.", "ia");

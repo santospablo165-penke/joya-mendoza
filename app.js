@@ -364,3 +364,21 @@ e.preventDefault();
 enviar();
 }
 });
+// ARRANQUE SEGURO
+window.enviar=enviar;
+window.poner=poner;
+document.addEventListener("DOMContentLoaded",()=>{
+let inp=document.getElementById("texto");
+if(inp){
+inp.addEventListener("keydown",e=>{
+if(e.key==="Enter"){
+e.preventDefault();
+enviar();
+}
+});
+}
+A("Buenas y santas persona bella ✨"
++"<br><br>Hablame y te recomiendo la inmensidad de Mendoza."
++"<br>No hace falta que sepas donde ir, yo te descubro el lugar."
++menu(),"ia");
+});

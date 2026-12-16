@@ -377,7 +377,7 @@ enviar();
 }
 });
 }
-A("Buenas y santas persona bella ✨"
+("Buenas y santas persona bella ✨"
 +"<br><br>Hablame y te recomiendo la inmensidad de Mendoza."
 +"<br>No hace falta que sepas donde ir, yo te descubro el lugar."
 +menu(),"ia");

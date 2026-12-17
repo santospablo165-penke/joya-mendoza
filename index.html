@@ -27,6 +27,7 @@ body{font-family:Arial,sans-serif;background:#fdeef0;margin:0;padding:0;padding-
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #eee;font-size:12px;color:#666;text-align:center}
 .bottom div{cursor:pointer}
 .bottom .active{color:#6d0f2a;font-weight:bold}
+.hotel{border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -67,24 +68,65 @@ body{font-family:Arial,sans-serif;background:#fdeef0;margin:0;padding:0;padding-
 <script>
 let ultimaZona = null;
 let ultimoTema = null;
+let mostroTop5 = false;
+
 function normalizar(t){
   return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 }
-// TEXTO NUEVO QUE PEDISTE - REEMPLAZA AL "TE ENTIENDO..."
-const TOP5 = `En Mendoza disponemos con una variabilidad, inmensa de lugares hermosos.<br><br>Te recomiendo 5 lugares más visitados.<br><br><b>1. Potrerillos</b> - El más visitado, dique turquesa, rafting, kayak y asado con vista a la montaña.<br><br><b>2. Uspallata</b> - Pueblo de montaña, Las Bóvedas, Cerro 7 Colores y puerta a la Alta Montaña.<br><br><b>3. Cacheuta - Termas de Cacheuta</b> - Termas naturales al lado del río, ideal para familia y relax.<br><br><b>4. Ciudad de Mendoza - Parque General San Martín y Cerro de la Gloria</b> - El pulmón de la ciudad, lago, rosedal y la mejor vista de la ciudad.<br><br><b>5. San Rafael - Cañón del Atuel y Valle Grande</b> - Cañón rojo, rafting, Los Reyunos y bodegas del Sur.<br><br>¿Cuál de estos 5 querés que te arme? Escribime el nombre y te armo el circuito con GPS, kilómetros, clima y paradas de bar, restaurant y kiosco.`;
+const TOP5 = `En Mendoza disponemos con una variabilidad, inmensa de lugares hermosos.<br><br>Te recomiendo 5 lugares más visitados.<br><br><b>1. Potrerillos</b> - Dique turquesa, rafting y asado con vista.<br><br><b>2. Uspallata</b> - Pueblo de montaña, Las Bóvedas y Alta Montaña.<br><br><b>3. Cacheuta - Termas de Cacheuta</b> - Termas naturales, ideal familia.<br><br><b>4. Ciudad de Mendoza - Parque General San Martín y Cerro de la Gloria</b> - Pulmón de la ciudad, lago y mejor vista.<br><br><b>5. San Rafael - Cañón del Atuel y Valle Grande</b> - Cañón rojo, rafting y bodegas del Sur.<br><br>👉 <b>Escribí el número (1, 2, 3, 4 o 5)</b> y te abro hoteles y hospedaje de ese lugar, resumido.`;
+const HOTELES = {
+  "Potrerillos": [
+    {n:"Gran Hotel Potrerillos", t:"Hotel 4★ - Vista al dique", p:"Desde $95.000 / noche", d:"Disponible - Consultar fecha"},
+    {n:"Cabañas del Dique", t:"Cabaña 4 personas - Parrilla", p:"Desde $70.000 / noche", d:"Disponible - Consultar fecha"},
+    {n:"Hostel Potrerillos", t:"Hostel - Económico", p:"Desde $28.000 / noche", d:"Disponible - Consultar fecha"}
+  ],
+  "Uspallata": [
+    {n:"Hotel Uspallata", t:"Hotel - Centro", p:"Desde $65.000 / noche", d:"Disponible - Consultar fecha"},
+    {n:"Cabañas Las Bóvedas", t:"Cabaña 6 personas", p:"Desde $78.000 / noche", d:"Disponible - Consultar fecha"},
+    {n:"Hostería La Estación", t:"Hostería - Ruta 7", p:"Desde $45.000 / noche", d:"Disponible - Consultar fecha"}
+  ],
+  "Cacheuta": [
+    {n:"Hotel Termas Cacheuta", t:"Hotel + Termas incluidas", p:"Desde $110.000 / noche", d:"Disponible - Consultar fecha"},
+    {n:"Cabañas Cacheuta", t:"Cabaña 4 personas - Río", p:"Desde $68.000 / noche", d:"Disponible - Consultar fecha"},
+    {n:"Departamentos Cacheuta", t:"Depto 2 personas", p:"Desde $52.000 / noche", d:"Disponible - Consultar fecha"}
+  ],
+  "Ciudad de Mendoza": [
+    {n:"Hotel Park Hyatt Mendoza", t:"Hotel 5★ - Centro", p:"Desde $180.000 / noche", d:"Disponible - Consultar fecha"},
+    {n:"Hotel Fuente Mayor", t:"Hotel 3★ - Centro", p:"Desde $75.000 / noche", d:"Disponible - Consultar fecha"},
+    {n:"Depto en Arístides", t:"Depto 2 personas - Arístides", p:"Desde $58.000 / noche", d:"Disponible - Consultar fecha"}
+  ],
+  "San Rafael, Sur": [
+    {n:"Hotel Tower Inn", t:"Hotel 4★ - Centro San Rafael", p:"Desde $85.000 / noche", d:"Disponible - Consultar fecha"},
+    {n:"Cabañas Valle Grande", t:"Cabaña 6 personas - Río Atuel", p:"Desde $82.000 / noche", d:"Disponible - Consultar fecha"},
+    {n:"Hostel San Rafael", t:"Hostel - Económico", p:"Desde $25.000 / noche", d:"Disponible - Consultar fecha"}
+  ]
+};
+const MAPA_NUMERO = {"1":"Potrerillos","2":"Uspallata","3":"Cacheuta","4":"Ciudad de Mendoza","5":"San Rafael, Sur"};
+function mostrarHoteles(zona){
+  let lista = HOTELES[zona] || HOTELES["Potrerillos"];
+  let nombre = zona==="Ciudad de Mendoza" ? "Ciudad de Mendoza" : zona;
+  let html = `<b>🏨 Hospedaje en ${nombre} - Resumido</b><br><br>`;
+  lista.forEach((h,i)=>{
+    let q = encodeURIComponent(h.n + " " + nombre + " Mendoza");
+    html += `<div class="hotel"><b>${i+1}. ${h.n}</b><br>${h.t}<br>${h.p}<br>✅ ${h.d}<br><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank">Ver ubicación y disponibilidad 👉</a></div>`;
+  });
+  html += `<br>¿Querés que te arme el circuito con GPS para ${nombre}? Escribime "armame el circuito en ${nombre}".<br>O escribí otro número del 1 al 5 para ver otro lugar.`;
+  return html;
+}
 const DATOS = {
-  "Villavicencio": {lat:-32.525, lon:-69.015, km:"~52 km", gpsNombre:"Reserva Natural Villavicencio", info:"Villavicencio es una reserva natural en Las Heras, con el Hotel histórico y camino de caracoles.", trekking:"En Villavicencio tenés trekking en la reserva, senderos cortos con miradores.", paradas:"Bar: Parador Villavicencio - Restaurant: Hotel Villavicencio - Kiosco: Kiosco Ruta 32"},
-  "Uspallata": {lat:-32.6, lon:-69.345, km:"~105 km", gpsNombre:"Uspallata, Las Heras", info:"Uspallata es un pueblo de montaña en Las Heras, con Las Bóvedas y paisajes de alta montaña.", trekking:"En Uspallata tenés trekking a Las Bóvedas y Cerro 7 Colores.", paradas:"Bar: Bar Uspallata - Restaurant: La Estación Uspallata - Kiosco: Kiosco Uspallata"},
-  "Tupungato, Valle de Uco": {lat:-33.37, lon:-69.15, km:"~48 km", gpsNombre:"Tupungato, Mendoza", info:"Tupungato es uno de los departamentos del Valle de Uco, al pie de la Cordillera.", trekking:"En Tupungato tenés trekking de altura: Quebrada del Cóndor y Valle de las Carreras.", paradas:"Bar: Lo de Rulo - Restaurant: Posada del Jamón - Kiosco: Kiosco La Plaza"},
-  "Tunuyán, Valle de Uco": {lat:-33.58, lon:-69.02, km:"~42 km", gpsNombre:"Tunuyán, Mendoza", info:"Tunuyán es una región del Oasis Valle de Uco.", trekking:"En Tunuyán tenés trekking en Manzano Histórico y Quebrada de la Vieja.", paradas:"Bar: Bar Tunuyán - Restaurant: Parrilla Don Antonio - Kiosco: Kiosco Central"},
-  "Potrerillos": {lat:-32.95, lon:-69.20, km:"~35 km", gpsNombre:"Dique Potrerillos, Mendoza", info:"Potrerillos es un dique y pueblo de montaña en Luján de Cuyo.", trekking:"En Potrerillos tenés trekking al Cerro Cocodrilo y senderos al dique.", paradas:"Bar: Gran Hotel Potrerillos Bar - Restaurant: El Puesto - Kiosco: Kiosco Potrerillos"},
-  "Cacheuta": {lat:-32.95, lon:-69.12, km:"~28 km", gpsNombre:"Termas de Cacheuta, Mendoza", info:"Cacheuta es famosa por sus termas al lado del río Mendoza.", trekking:"En Cacheuta tenés senderos cortos al río y miradores.", paradas:"Bar: Termas Cacheuta Bar - Restaurant: Termas Cacheuta - Kiosco: Kiosco Cacheuta"},
-  "Luján de Cuyo": {lat:-33.04, lon:-68.88, km:"~32 km", gpsNombre:"Luján de Cuyo, Mendoza", info:"Luján de Cuyo es la tierra del Malbec.", trekking:"En Luján tenés senderos entre viñedos y caminatas en Chacras de Coria.", paradas:"Bar: Casa Vigil Bar - Restaurant: Casa Vigil - Kiosco: Kiosco Luján"},
-  "Maipú": {lat:-32.98, lon:-68.78, km:"~25 km", gpsNombre:"Maipú, Mendoza", info:"Maipú es la cuna del vino y del olivo.", trekking:"En Maipú tenés paseos en bici entre viñedos.", paradas:"Bar: Bar Trapiche - Restaurant: Bodega Trapiche - Kiosco: Kiosco Maipú"},
-  "Rivadavia, Este": {lat:-33.19, lon:-68.46, km:"~38 km", gpsNombre:"Rivadavia, Mendoza", info:"Rivadavia es parte del Este mendocino.", trekking:"En Rivadavia tenés senderos tranquilos y paseos rurales.", paradas:"Bar: Bar Rivadavia - Restaurant: Parrilla El Centro - Kiosco: Kiosco Rivadavia"},
-  "San Rafael, Sur": {lat:-34.62, lon:-68.33, km:"~65 km", gpsNombre:"San Rafael, Mendoza", info:"San Rafael es el Sur mendocino, con Cañón del Atuel y Los Reyunos.", trekking:"En San Rafael tenés trekking en Cañón del Atuel y Valle Grande.", paradas:"Bar: Bar San Rafael - Restaurant: La Vera Pizza - Kiosco: Kiosco San Rafael"},
-  "Los Penitentes": {lat:-32.84, lon:-69.84, km:"~170 km", gpsNombre:"Los Penitentes, Mendoza", info:"Los Penitentes es centro de esquí y montaña.", trekking:"En Penitentes tenés trekking de alta montaña y nieve.", paradas:"Bar: Parador Penitentes - Restaurant: Refugio Penitentes - Kiosco: Kiosco Penitentes"},
-  "Los Reyunos": {lat:-34.58, lon:-68.63, km:"~70 km", gpsNombre:"Dique Los Reyunos, San Rafael", info:"Los Reyunos es un dique en San Rafael con lago y catamarán.", trekking:"En Los Reyunos tenés senderos al lago y miradores.", paradas:"Bar: Parador Los Reyunos - Restaurant: Club Los Reyunos - Kiosco: Kiosco Los Reyunos"}
+  "Villavicencio": {lat:-32.525, lon:-69.015, km:"~52 km", gpsNombre:"Reserva Natural Villavicencio", info:"Villavicencio es una reserva natural en Las Heras.", trekking:"En Villavicencio tenés trekking en la reserva.", paradas:"Bar: Parador Villavicencio - Restaurant: Hotel Villavicencio - Kiosco: Kiosco Ruta 32"},
+  "Uspallata": {lat:-32.6, lon:-69.345, km:"~105 km", gpsNombre:"Uspallata, Las Heras", info:"Uspallata es un pueblo de montaña.", trekking:"En Uspallata tenés trekking a Las Bóvedas.", paradas:"Bar: Bar Uspallata - Restaurant: La Estación Uspallata - Kiosco: Kiosco Uspallata"},
+  "Tupungato, Valle de Uco": {lat:-33.37, lon:-69.15, km:"~48 km", gpsNombre:"Tupungato, Mendoza", info:"Tupungato es del Valle de Uco.", trekking:"En Tupungato tenés trekking de altura.", paradas:"Bar: Lo de Rulo - Restaurant: Posada del Jamón - Kiosco: Kiosco La Plaza"},
+  "Tunuyán, Valle de Uco": {lat:-33.58, lon:-69.02, km:"~42 km", gpsNombre:"Tunuyán, Mendoza", info:"Tunuyán es del Oasis Valle de Uco.", trekking:"En Tunuyán tenés trekking en Manzano Histórico.", paradas:"Bar: Bar Tunuyán - Restaurant: Parrilla Don Antonio - Kiosco: Kiosco Central"},
+  "Potrerillos": {lat:-32.95, lon:-69.20, km:"~35 km", gpsNombre:"Dique Potrerillos, Mendoza", info:"Potrerillos es dique y montaña.", trekking:"En Potrerillos tenés trekking al Cerro Cocodrilo.", paradas:"Bar: Gran Hotel Potrerillos Bar - Restaurant: El Puesto - Kiosco: Kiosco Potrerillos"},
+  "Cacheuta": {lat:-32.95, lon:-69.12, km:"~28 km", gpsNombre:"Termas de Cacheuta, Mendoza", info:"Cacheuta es termas al lado del río.", trekking:"En Cacheuta tenés senderos al río.", paradas:"Bar: Termas Cacheuta Bar - Restaurant: Termas Cacheuta - Kiosco: Kiosco Cacheuta"},
+  "Luján de Cuyo": {lat:-33.04, lon:-68.88, km:"~32 km", gpsNombre:"Luján de Cuyo, Mendoza", info:"Luján de Cuyo es la tierra del Malbec.", trekking:"En Luján tenés senderos entre viñedos.", paradas:"Bar: Casa Vigil Bar - Restaurant: Casa Vigil - Kiosco: Kiosco Luján"},
+  "Maipú": {lat:-32.98, lon:-68.78, km:"~25 km", gpsNombre:"Maipú, Mendoza", info:"Maipú es cuna del vino.", trekking:"En Maipú tenés paseos en bici entre viñedos.", paradas:"Bar: Bar Trapiche - Restaurant: Bodega Trapiche - Kiosco: Kiosco Maipú"},
+  "Rivadavia, Este": {lat:-33.19, lon:-68.46, km:"~38 km", gpsNombre:"Rivadavia, Mendoza", info:"Rivadavia es del Este.", trekking:"En Rivadavia tenés senderos rurales.", paradas:"Bar: Bar Rivadavia - Restaurant: Parrilla El Centro - Kiosco: Kiosco Rivadavia"},
+  "San Rafael, Sur": {lat:-34.62, lon:-68.33, km:"~65 km", gpsNombre:"San Rafael, Mendoza", info:"San Rafael es el Sur, Cañón del Atuel.", trekking:"En San Rafael tenés trekking en Cañón del Atuel.", paradas:"Bar: Bar San Rafael - Restaurant: La Vera Pizza - Kiosco: Kiosco San Rafael"},
+  "Ciudad de Mendoza": {lat:-32.89, lon:-68.84, km:"~0 km - Estás en la Ciudad", gpsNombre:"Ciudad de Mendoza, Parque San Martín", info:"Ciudad de Mendoza, Parque San Martín y Cerro de la Gloria.", trekking:"En Ciudad tenés caminatas en Parque San Martín y Cerro de la Gloria.", paradas:"Bar: Arístides Villanueva - Restaurant: Mercado Central - Kiosco: Kiosco Centro"},
+  "Los Penitentes": {lat:-32.84, lon:-69.84, km:"~170 km", gpsNombre:"Los Penitentes, Mendoza", info:"Los Penitentes es esquí y montaña.", trekking:"En Penitentes tenés trekking de alta montaña.", paradas:"Bar: Parador Penitentes - Restaurant: Refugio Penitentes - Kiosco: Kiosco Penitentes"},
+  "Los Reyunos": {lat:-34.58, lon:-68.63, km:"~70 km", gpsNombre:"Dique Los Reyunos, San Rafael", info:"Los Reyunos es dique con lago.", trekking:"En Los Reyunos tenés senderos al lago.", paradas:"Bar: Parador Los Reyunos - Restaurant: Club Los Reyunos - Kiosco: Kiosco Los Reyunos"}
 };
 const ZONAS = {
   "lujan de cuyo":"Luján de Cuyo","lujan":"Luján de Cuyo","maipu":"Maipú","vistalba":"Vistalba, Luján de Cuyo",
@@ -94,7 +136,7 @@ const ZONAS = {
   "godoy cruz":"Godoy Cruz","guaymallen":"Guaymallén","las heras":"Las Heras","lavalle":"Lavalle",
   "penitentes":"Los Penitentes","los penitentes":"Los Penitentes","potrerillos":"Potrerillos",
   "cacheuta":"Cacheuta","villavicencio":"Villavicencio","reyunos":"Los Reyunos","los reyunos":"Los Reyunos",
-  "uspallata":"Uspallata"
+  "uspallata":"Uspallata","ciudad de mendoza":"Ciudad de Mendoza","ciudad":"Ciudad de Mendoza","mendoza ciudad":"Ciudad de Mendoza"
 };
 function detectarZona(t){
   let mejor=null, mejorPos=9999;
@@ -110,21 +152,37 @@ async function climaDe(zona){
   }catch(e){ return "consultá el clima actual en tu app del tiempo"; }
 }
 async function circuitoCompleto(zona){
-  let d = DATOS[zona] || {lat:-32.89, lon:-68.84, km:"~35 km", gpsNombre:zona+" Mendoza", paradas:"Bar, Restaurant y Kiosco en la zona principal"};
+  let d = DATOS[zona] || {lat:-32.89, lon:-68.84, km:"~35 km", gpsNombre:zona+" Mendoza", paradas:"Bar, Restaurant y Kiosco en la zona"};
   let clima = await climaDe(zona);
   let maps = `https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lon}&travelmode=driving`;
   let maps2 = `https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lon}`;
-  return `<b>Circuito en ${zona} - LISTO PARA SALIR</b><br><br>🗺️ <b>GPS - ${d.gpsNombre}:</b><br><a href="${maps}" target="_blank">👉 TOCÁ ACÁ PARA ACTIVAR EL GPS - TE LLEVA DIRECTO AL LUGAR</a><br><a href="${maps2}" target="_blank">Ver ubicación en el mapa</a><br><br>📏 <b>Recorrido:</b> ${d.km} desde Mendoza capital aprox.<br>🌤️ <b>Clima ahora:</b> ${clima}<br><br>🛑 <b>Paradas:</b><br>${d.paradas}<br><br><b>Recorrido:</b><br>1. Mirador para fotos<br>2. Kiosco para agua / snacks<br>3. Visita / trekking cortito<br>4. Almuerzo en restaurant<br>5. Café / bar al atardecer<br><br>¿Querés que te lo arme día por día o te busco hospedaje en ${zona}?`;
+  return `<b>Circuito en ${zona} - LISTO PARA SALIR</b><br><br>🗺️ <b>GPS - ${d.gpsNombre}:</b><br><a href="${maps}" target="_blank">👉 TOCÁ ACÁ PARA ACTIVAR EL GPS</a><br><a href="${maps2}" target="_blank">Ver ubicación en el mapa</a><br><br>📏 <b>Recorrido:</b> ${d.km}<br>🌤️ <b>Clima ahora:</b> ${clima}<br><br>🛑 <b>Paradas:</b><br>${d.paradas}<br><br><b>Recorrido:</b><br>1. Mirador para fotos<br>2. Kiosco para agua / snacks<br>3. Visita / trekking cortito<br>4. Almuerzo en restaurant<br>5. Café / bar al atardecer<br><br>¿Querés ver hoteles en ${zona}? Escribí "hoteles en ${zona}".`;
 }
 async function responder(original){
   let t = normalizar(original);
+  // CORRECCIÓN NÚMERO: 1 al 5 abre hoteles, no repite TOP5
+  if(/^[1-5]$/.test(t)){
+    let zonaNum = MAPA_NUMERO[t];
+    ultimaZona = zonaNum;
+    mostroTop5 = true;
+    mostrarBot(mostrarHoteles(zonaNum));
+    return;
+  }
+  // También "hotel 4", "hospedaje 4", "opcion 4", "el 4"
+  let mNum = t.match(/(?:hotel|hospedaje|opcion|numero|nro|el)\s*([1-5])$/);
+  if(mNum){
+    let zonaNum = MAPA_NUMERO[mNum[1]];
+    ultimaZona = zonaNum;
+    mostrarBot(mostrarHoteles(zonaNum));
+    return;
+  }
   let zonaDetectada = detectarZona(t);
   if(zonaDetectada) ultimaZona = zonaDetectada;
   let zona = zonaDetectada || ultimaZona;
   let esSi = (t==="si" || t==="sii" || t==="sisi" || t.startsWith("si ") || t.startsWith("dale") || t==="dale" || t.includes("si armame") || t.includes("armame"));
   let esCircuito = t.includes("circuito") || (t.includes("gps") && t.includes("recorrido")) || t.includes("kilometros") || t.includes("km") || t.includes("clima") || t.includes("temperatura");
   let esVino = t.includes("vino") || t.includes("bodega") || t.includes("degustacion") || t.includes("malbec");
-  let esHosp = t.includes("hospedaje") || t.includes("hotel") || t.includes("cabana") || t.includes("dormir") || t.includes("alojamiento") || t.includes("alquiler");
+  let esHosp = t.includes("hospedaje") || t.includes("hotel") || t.includes("cabana") || t.includes("dormir") || t.includes("alojamiento") || t.includes("alquiler") || t.includes("hoteles");
   let esTrekking = t.includes("trek") || t.includes("treking") || t.includes("trekin") || t.includes("senderismo") || t.includes("caminata") || t.includes("caminar");
   let esPais = t.includes("paisaje") || t.includes("montana") || t.includes("nieve") || esTrekking;
   let esDonde = t.includes("donde ir") || t.includes("donde") || t.includes("que hacer") || t.includes("lugares");
@@ -136,22 +194,20 @@ async function responder(original){
     if(ultimoTema==="vino"){ mostrarBot(`¡Dale! En <b>${ultimaZona}</b> te armo así:<br>1. Visita guiada a bodega<br>2. Degustación de Malbec<br>3. Almuerzo en la bodega<br><br>¿Querés que te arme el circuito con GPS y clima para ${ultimaZona}?`); return; }
     mostrarBot(`¡Dale! Seguimos con <b>${ultimaZona}</b>. ¿Querés que te arme el circuito con GPS, kilómetros y clima para ${ultimaZona}? Escribime "armame el circuito".`); return;
   }
+  if(esHosp && zona){ ultimoTema="hospedaje"; mostrarBot(mostrarHoteles(zona)); return; }
   if(esTrekking && zona){ ultimoTema="paisaje"; let infoTrek = (DATOS[zona] && DATOS[zona].trekking) ? DATOS[zona].trekking : `En ${zona} tenés senderos muy lindos para trekking.`; mostrarBot(`¡Buenísimo! ${infoTrek}<br><br>¿Querés que te arme el circuito de trekking con GPS, kilómetros y clima para ${zona}? Escribime "armame el circuito".`); return; }
-  if(esTrekking && !zona){ ultimoTema="paisaje"; mostrarBot("Para trekking te recomiendo Tupungato, Tunuyán, Potrerillos, Uspallata y San Rafael. Decime cuál zona querés y te cuento el sendero."); return; }
+  if(esTrekking && !zona){ ultimoTema="paisaje"; mostrarBot("Para trekking te recomiendo Tupungato, Tunuyán, Potrerillos, Uspallata y San Rafael. Decime cuál zona querés."); return; }
   if(esVino && zona){ ultimoTema="vino"; mostrarBot(`¡Buenísimo! Para vinos en <b>${zona}</b> te recomiendo bodegas con visita guiada y degustación. ¿Querés que te recomiende una bodega en particular de ${zona} o te armo el circuito con GPS?`); return; }
   if(t.includes("una en") && zona){ ultimoTema="vino"; mostrarBot(`En <b>${zona}</b> tengo una muy buena para vos. Ideal para hoy, con buena vista y degustación. ¿Querés que te pase el dato de vinos o te armo el circuito con GPS en ${zona}?`); return; }
-  if(esHosp && zona){ ultimoTema="hospedaje"; mostrarBot(`En <b>${zona}</b> hay hospedaje muy lindo, cabañas y hoteles boutique. ¿Querés algo económico o algo más premium en ${zona}?`); return; }
   if(esPais && zona){ ultimoTema="paisaje"; mostrarBot(`En <b>${zona}</b> tenés paisajes espectaculares para fotos y trekking. ¿Querés que te arme un circuito de paisajes en ${zona}?`); return; }
-  // ARREGLO: ¿Dónde ir? sin zona -> ahora muestra TOP 5, no "Te entiendo"
   if(esDonde && zona){ ultimoTema="donde"; mostrarBot(`En <b>${zona}</b> te recomiendo arrancar por bodegas, después un buen lugar para comer y cerrar con un atardecer. ¿Querés que te arme el plan completo con GPS para ${zona}?`); return; }
-  if(esDonde && !zona){ mostrarBot(TOP5); return; }
+  if(esDonde && !zona){ mostroTop5=true; mostrarBot(TOP5); return; }
   if(esCharlaZona && zona){ let info = (DATOS[zona] && DATOS[zona].info) ? DATOS[zona].info : `${zona} es una zona muy linda de Mendoza.`; mostrarBot(`¡Exacto! Tenés razón. ${info}<br><br>¿Querés que te cuente qué hacer en ${zona}? Te puedo contar vinos, hospedaje, paisajes o armarte el circuito con GPS.`); return; }
   if(zona && !esVino && !esHosp && !esPais && !esDonde){ let info = (DATOS[zona] && DATOS[zona].info) ? DATOS[zona].info : `${zona} es una zona muy linda de Mendoza.`; mostrarBot(`Sí, <b>${zona}</b> también lo tenemos. ${info}<br><br>¿Qué querés hacer en ${zona}? Escribime: vinos, hospedaje, paisajes, trekking o "armame el circuito" y te lo armo con GPS.`); return; }
   if(esVino){ ultimoTema="vino"; mostrarBot("Para vinos te recomiendo Maipú y Luján de Cuyo. Decime de qué zona querés: Rivadavia, Tunuyán, Tupungato, San Rafael, etc."); return; }
   if(esHosp){ ultimoTema="hospedaje"; mostrarBot("Tengo hospedaje y alquileres en Luján, Maipú, Valle de Uco y San Rafael. Decime la zona y te recomiendo."); return; }
-  if(esPais){ ultimoTema="paisaje"; mostrarBot(TOP5); return; }
-  // NUEVO FINAL: nunca más "Te entiendo", siempre TOP 5
-  mostrarBot(TOP5);
+  if(esPais){ ultimoTema="paisaje"; mostroTop5=true; mostrarBot(TOP5); return; }
+  mostroTop5=true; mostrarBot(TOP5);
 }
 function mostrarUsuario(texto){
   document.getElementById("chat").innerHTML += `<div class="user-bubble">${texto}</div>`;

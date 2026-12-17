@@ -76,13 +76,34 @@ const BODEGAS=[
 ["Bodega Casa El Enemigo","Luján de Cuyo","Casa Vigil Chacras de Coria","Visita guiada + almuerzo. Casa Vigil, en Chacras de Coria."]
 ];
 function buscarBodega(t){for(let b of BODEGAS){if(t.includes(normalizar(b[0]).replace("bodega ",""))||t.includes(normalizar(b[0]))) return b;} return null;}
+function linkBodegasGoogle(zona){return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("bodegas "+(zona||"Mendoza"))}`;}
 function mostrarBodegas(zona){
   let lista = zona ? BODEGAS.filter(b=>b[1]===zona) : BODEGAS.slice(0,5);
   if(lista.length===0) lista = BODEGAS.filter(b=>b[1].includes(zona)||zona.includes(b[1])).slice(0,5);
   if(lista.length===0) lista = BODEGAS.slice(0,5);
   esperandoBodegas=lista; esperandoTop5=false; esperandoHotel=null; ultimaZona=zona||ultimaZona;
-  let titulo = zona ? `🍷 Bodegas en ${zona} - De mayor a menor conocidas` : `🍷 Bodegas más conocidas de Mendoza - De mayor a menor`;
-  let html=titulo+`\n\n`; lista.forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; }); html+=`\nEscribí 1, 2 o 3 para abrir la visita guiada y el GPS de esa bodega.`;
+  let titulo = zona ? `Hermosa elección.\nTe muestro el top 5 de las bodegas más visitadas últimamente en ${zona}.` : `Hermosa elección.\nTe muestro el top 5 de las bodegas más visitadas últimamente.`;
+  let html=titulo+`\n\n`; lista.forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; }); html+=`\nEscribí 1, 2, 3, 4 o 5 para abrir la visita guiada y el GPS de esa bodega.\n\n¿Buscás otra bodega? Decime cuál o decime "cerca de donde voy a alquilar" y te doy 3 cerca.\n<a href="${linkBodegasGoogle(zona)}" target="_blank">👉 Ver todas las bodegas en Google Maps</a>`;
+  return html;
+}
+function mostrarBodegasCerca(zona){
+  let z = zona || ultimaZona || zonaHospedaje || "Mendoza";
+  let lista = BODEGAS.filter(b=>b[1]===z).slice(0,3);
+  if(lista.length===0) lista = BODEGAS.slice(0,3);
+  esperandoBodegas=lista; esperandoTop5=false; esperandoHotel=null;
+  let html=`Hermosa elección.\nTe muestro 3 bodegas cerca de ${z}:\n\n`;
+  lista.forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; });
+  html+=`\nEscribí 1, 2 o 3 para abrir la visita guiada y el GPS.\n\nSi querés ver más:\n<a href="${linkBodegasGoogle(z)}" target="_blank">👉 Ver bodegas cerca de ${z} en Google Maps</a>`;
+  return html;
+}
+function mostrarBodegaNoEncontrada(original){
+  let z = ultimaZona || zonaHospedaje || null;
+  let lista = z ? BODEGAS.filter(b=>b[1]===z).slice(0,3) : BODEGAS.slice(0,3);
+  if(lista.length===0) lista = BODEGAS.slice(0,3);
+  esperandoBodegas=lista;
+  let html=`Esa bodega no la tengo en mi top, pero te ayudo igual.\n\nTe muestro 3 cerca de ${z||"donde vas a alquilar"}:\n\n`;
+  lista.forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; });
+  html+=`\nEscribí 1, 2 o 3 para abrir la visita guiada y el GPS.\n\nO fijate acá la que buscás:\n<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(original+" Mendoza")}" target="_blank">👉 Buscar "${original}" en Google Maps</a>`;
   return html;
 }
 function mostrarDetalleBodega(b){
@@ -91,7 +112,6 @@ function mostrarDetalleBodega(b){
   let search=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b[2])}`;
   return `🍷 <b>${b[0]} - ${b[1]}</b>\n\n${b[3]}\n\n📍 <b>Ubicación exacta Google Maps:</b>\n${b[2]}\n\n<a href="${gps}" target="_blank">👉 TOCÁ ACÁ - GPS A ${b[0]}</a>\n<a href="${search}" target="_blank">Ver en el mapa</a>\n\n¿Querés que te arme el circuito de bodegas en ${b[1]} con GPS? Escribí "armame el circuito en ${b[1]}".`;
 }
-// HOSPEDAJE POR TIPO - 3 opciones con links
 function opcionesPorTipo(tipo, zona){
   let z = zona || "Mendoza";
   if(tipo==="hotel"){
@@ -106,7 +126,6 @@ function opcionesPorTipo(tipo, zona){
     if(z==="Tunuyán"||z==="Tupungato"||z==="San Carlos") return [{n:"Cabañas Valle de Uco",d:"Cabaña 6 personas - Viñedos",p:"Desde $75.000 / noche"},{n:"Cabañas Manzano Histórico",d:"Cabaña 4 personas - Montaña",p:"Desde $65.000 / noche"},{n:"Cabañas Gualtallary",d:"Cabaña 4 personas",p:"Desde $60.000 / noche"}];
     return [{n:"Cabañas Chacras de Coria",d:"Cabaña 6 personas - Parrilla y pileta",p:"Desde $78.000 / noche"},{n:"Cabañas Maipú",d:"Cabaña 4 personas - Viñedos",p:"Desde $65.000 / noche"},{n:"Cabañas Luján de Cuyo",d:"Cabaña 4 personas - Jardín",p:"Desde $62.000 / noche"}];
   }
-  // departamento
   if(z==="San Rafael") return [{n:"Departamento San Rafael Centro",d:"Depto 2-4 personas - Centro",p:"Desde $45.000 / noche"},{n:"Departamento Valle Grande",d:"Depto 4 personas - Río",p:"Desde $48.000 / noche"},{n:"Departamento San Rafael Apart",d:"Depto 2 personas",p:"Desde $38.000 / noche"}];
   if(z==="Maipú"||z==="Luján de Cuyo") return [{n:"Departamento Maipú Centro",d:"Depto 4 personas - Centro",p:"Desde $42.000 / noche"},{n:"Departamento Luján de Cuyo",d:"Depto 4 personas - Cerca bodegas",p:"Desde $45.000 / noche"},{n:"Departamento Chacras de Coria",d:"Depto 2 personas",p:"Desde $40.000 / noche"}];
   return [{n:"Departamento Ciudad de Mendoza Centro",d:"Depto 4 personas - Peatonal",p:"Desde $48.000 / noche"},{n:"Departamento Ciudad Arístides",d:"Depto 2 personas - Arístides",p:"Desde $42.000 / noche"},{n:"Departamento Ciudad Parque San Martín",d:"Depto 4 personas - Parque",p:"Desde $45.000 / noche"}];
@@ -209,13 +228,11 @@ Object.assign(ZONAS,{"lujan":"Luján de Cuyo","maipu":"Maipú","ciudad":"Ciudad 
 const MAPA_NUMERO={"1":"Potrerillos","2":"Uspallata","3":"Cacheuta","4":"Ciudad de Mendoza","5":"San Rafael"};
 function listaHoteles(zona){return [{n:"Hotel principal en "+zona,t:"Hotel - Centro",p:"Desde $75.000 / noche"},{n:"Cabañas en "+zona,t:"Cabaña 4-6 personas - Parrilla",p:"Desde $68.000 / noche"},{n:"Hospedaje económico en "+zona,t:"Hostel / Depto 2 personas",p:"Desde $28.000 / noche"}];}
 function mostrarHoteles(zona){esperandoTop5=false;esperandoHotel=zona;esperandoBodegas=null;let html=`<b>🏨 Hospedaje en ${zona} - Resumido</b>\n\n`;listaHoteles(zona).forEach((h,i)=>{html+=`${i+1}. ${h.n}\n${h.t}\n${h.p}\n✅ Disponible - Consultar fecha\n`;});html+=`\nEscribí 1, 2 o 3 para elegir uno de estos 3.`;return html;}
-function mostrarDetalleHotel(zona,idx){let h=listaHoteles(zona)[idx];esperandoHotel=null;esperandoTop5=false;ultimaZona=zona;let q=encodeURIComponent(h.n+" "+zona+" Mendoza");return `<b>${h.n} - ${zona}</b>\n${h.t}\n${h.p}\n✅ Disponible - Consultar fecha\n\n<a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank">Ver ubicación y disponibilidad 👉</a>\n\nEscribí "armame el circuito en ${zona}" para el GPS a pie y en auto.`;}
 function detectarZona(t){let mejor=null,mp=9999;for(let k in ZONAS){let p=t.indexOf(k);if(p!==-1&&p<mp){mp=p;mejor=ZONAS[k];}}return mejor;}
 async function climaDe(zona){let d=D[zona]||[-32.89,-68.84];try{let r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${d[0]}&longitude=${d[1]}&current=temperature_2m,wind_speed_10m&timezone=auto`);let j=await r.json();return `${j.current.temperature_2m}°C, viento ${j.current.wind_speed_10m} km/h`;}catch(e){return "consultá el clima en tu app";}}
 async function circuitoCompleto(zona){let d=D[zona]||[-32.89,-68.84,"urbano",zona+" Mendoza",zona,zona,"2 km a pie","Caminata con paisaje."];let clima=await climaDe(zona);let auto=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(d[3])}&travelmode=driving`;let pie=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(d[4])}&destination=${encodeURIComponent(d[5])}&travelmode=walking`;return `<b>Circuito en ${zona} - LISTO PARA SALIR</b>\n\n🚗 <b>En auto:</b>\n<a href="${auto}" target="_blank">👉 TOCÁ ACÁ - GPS EN AUTO A ${d[3]}</a>\n\n🚶 <b>A pie:</b>\n${d[7]}\n📏 ${d[6]}\n<a href="${pie}" target="_blank">👉 TOCÁ ACÁ - RUTA A PIE DE ${d[4]} A ${d[5]}</a>\n\n🌤️ <b>Clima ahora:</b> ${clima}\n\n🛑 <b>Paradas:</b> Bar, Restaurant y Kiosco en ${zona}`;}
 async function responder(original){
   let t=normalizar(original);
-  // Números según contexto: hospedaje por tipo > bodegas > Top5
   if(/^[1-5]$/.test(t)){
     if(listaHospedajeActual && ["1","2","3"].includes(t)){ mostrarBot(mostrarDetalleHospedaje(parseInt(t)-1)); return; }
     if(esperandoBodegas && ["1","2","3","4","5"].includes(t) && esperandoBodegas[parseInt(t)-1]){ mostrarBot(mostrarDetalleBodega(esperandoBodegas[parseInt(t)-1])); return; }
@@ -229,7 +246,6 @@ async function responder(original){
   if(esVisita && ultimaBodega && !bodegaMencionada){ mostrarBot(mostrarDetalleBodega(ultimaBodega)); return; }
   if(bodegaMencionada){ mostrarBot(mostrarDetalleBodega(bodegaMencionada)); return; }
   let zd=detectarZona(t); if(zd) ultimaZona=zd; let zona=zd||ultimaZona;
-  // Si estaba esperando tipo de hospedaje y dice hotel / cabaña / departamento
   let tipoDetectado = null;
   if(t.includes("cabana")||t.includes("cabaña")) tipoDetectado="cabana";
   else if(t.includes("departamento")||t.includes("depto")||t.includes("departamentos")) tipoDetectado="departamento";
@@ -239,14 +255,28 @@ async function responder(original){
     mostrarBot(mostrarHospedajePorTipo(tipoDetectado, z)); return;
   }
   if(esperandoTipoHospedaje && !tipoDetectado){
-    // Si dice una zona mientras esperaba tipo, guarda la zona y sigue esperando tipo
     if(zd){ zonaHospedaje=zd; mostrarBot(`Perfecto, en ${zd}. ¿Qué te gustaría para hospedarte en ${zd}?\nUn hotel, cabaña, departamento.`); return; }
   }
   let esSi=(t==="si"||t==="sii"||t.startsWith("si ")||t.startsWith("dale")||t==="dale"||t.includes("armame"));
   let esCircuito=t.includes("circuito")||t.includes("gps")||t.includes("kilometros")||t.includes("km")||t.includes("clima")||t.includes("temperatura");
   let esVino=t.includes("vino")||t.includes("bodega")||t.includes("degustacion")||t.includes("malbec")||t.includes("caminos del vino")||t.includes("caminos");
   let esHosp=t.includes("hospedaje")||t.includes("hospedarme")||t.includes("dormir")||t.includes("alojamiento")||t.includes("alquiler")||t.includes("donde dormir")||t.includes("donde quedarme");
-  // Hospedaje: primero pregunta tipo, después muestra 3 opciones con links
+  let esCercaAlquiler = t.includes("cerca de donde")||t.includes("cerca de mi alquiler")||t.includes("cerca de donde voy a alquilar")||t.includes("cerca de donde alquilo")||t.includes("cerca de donde me hospedo")||t.includes("cerca de mi hospedaje");
+  if(esCercaAlquiler && esVino){ mostrarBot(mostrarBodegasCerca(zonaHospedaje || ultimaZona)); return; }
+  if(esCercaAlquiler){ mostrarBot(mostrarBodegasCerca(zonaHospedaje || ultimaZona)); return; }
+  // Si pide una bodega con nombre y no está en la lista, da 3 cerca + link Google
+  if(t.includes("bodega") && !bodegaMencionada && t.length>8){
+    // Solo si parece que pregunta por una bodega puntual, no un "bodegas en..."
+    if(!t.includes("bodegas en") && !t.includes("bodegas") && !t.includes("que bodegas")){
+      mostrarBot(mostrarBodegaNoEncontrada(original)); return;
+    }
+    if(t.includes("bodega") && t.split(" ").length>=3 && !t.includes("bodegas en")){
+      // Ej: "bodega X" -> no encontrada
+      if(!t.includes("que bodegas") && !t.includes("bodegas para")){
+        mostrarBot(mostrarBodegaNoEncontrada(original)); return;
+      }
+    }
+  }
   if(esHosp && !tipoDetectado){
     esperandoTipoHospedaje=true; esperandoBodegas=null; esperandoHotel=null; listaHospedajeActual=null; zonaHospedaje = zd || zonaHospedaje || ultimaZona || null; ultimoTema="hospedaje";
     let zTxt = zonaHospedaje ? ` en ${zonaHospedaje}` : ` en Mendoza`;
@@ -266,9 +296,9 @@ async function responder(original){
   if(esVino){
     if(t.includes("manana")||t.includes("mañana")||t.includes("a la manana")){
       esperandoBodegas=BODEGAS.slice(0,5); esperandoTop5=false; esperandoHotel=null;
-      let html=`🍷 <b>Bodegas para visitar mañana a la mañana - Las más conocidas</b>\n\n`;
+      let html=`Hermosa elección.\nTe muestro el top 5 de las bodegas más visitadas últimamente.\n\n`;
       BODEGAS.slice(0,5).forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; });
-      html+=`\nEscribí 1, 2, 3, 4 o 5 para abrir la visita guiada y el GPS de esa bodega.`;
+      html+=`\nEscribí 1, 2, 3, 4 o 5 para abrir la visita guiada y el GPS de esa bodega.\n\n¿Buscás otra? Decime "cerca de donde voy a alquilar" y te doy 3 cerca.\n<a href="${linkBodegasGoogle(null)}" target="_blank">👉 Ver todas las bodegas en Google Maps</a>`;
       mostrarBot(html); return;
     }
     if(zona){ ultimoTema="vino"; mostrarBot(mostrarBodegas(zona)); return; }

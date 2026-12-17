@@ -83,7 +83,7 @@ function mostrarBodegas(zona){
   if(lista.length===0) lista = BODEGAS.slice(0,5);
   esperandoBodegas=lista; esperandoTop5=false; esperandoHotel=null; ultimaZona=zona||ultimaZona;
   let titulo = zona ? `Hermosa elección.\nTe muestro el top 5 de las bodegas más visitadas últimamente en ${zona}.` : `Hermosa elección.\nTe muestro el top 5 de las bodegas más visitadas últimamente.`;
-  let html=titulo+`\n\n`; lista.forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; }); html+=`\nEscribí 1, 2, 3, 4 o 5 para abrir la visita guiada y el GPS de esa bodega.\n\n¿Buscás otra bodega? Decime cuál o decime "cerca de donde voy a alquilar" y te doy 3 cerca.\n<a href="${linkBodegasGoogle(zona)}" target="_blank">👉 Ver todas las bodegas en Google Maps</a>`;
+  let html=titulo+`\n\n`; lista.forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; }); html+=`\nEscribí 1, 2, 3, 4 o 5 para abrir la visita guiada y el GPS de esa bodega.`;
   return html;
 }
 function mostrarBodegasCerca(zona){
@@ -93,7 +93,7 @@ function mostrarBodegasCerca(zona){
   esperandoBodegas=lista; esperandoTop5=false; esperandoHotel=null;
   let html=`Hermosa elección.\nTe muestro 3 bodegas cerca de ${z}:\n\n`;
   lista.forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; });
-  html+=`\nEscribí 1, 2 o 3 para abrir la visita guiada y el GPS.\n\nSi querés ver más:\n<a href="${linkBodegasGoogle(z)}" target="_blank">👉 Ver bodegas cerca de ${z} en Google Maps</a>`;
+  html+=`\nEscribí 1, 2 o 3 para abrir la visita guiada y el GPS.`;
   return html;
 }
 function mostrarBodegaNoEncontrada(original){
@@ -101,16 +101,16 @@ function mostrarBodegaNoEncontrada(original){
   let lista = z ? BODEGAS.filter(b=>b[1]===z).slice(0,3) : BODEGAS.slice(0,3);
   if(lista.length===0) lista = BODEGAS.slice(0,3);
   esperandoBodegas=lista;
-  let html=`Esa bodega no la tengo en mi top, pero te ayudo igual.\n\nTe muestro 3 cerca de ${z||"donde vas a alquilar"}:\n\n`;
+  let html=`Te muestro 3 cerca de ${z||"donde vas a alquilar"}:\n\n`;
   lista.forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; });
-  html+=`\nEscribí 1, 2 o 3 para abrir la visita guiada y el GPS.\n\nO fijate acá la que buscás:\n<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(original+" Mendoza")}" target="_blank">👉 Buscar "${original}" en Google Maps</a>`;
+  html+=`\nEscribí 1, 2 o 3 para abrir la visita guiada y el GPS.\n<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(original+" Mendoza")}" target="_blank">👉 Buscar "${original}" en Google Maps</a>`;
   return html;
 }
 function mostrarDetalleBodega(b){
-  ultimaBodega=b; esperandoBodegas=null; esperandoTop5=false; ultimaZona=b[1];
+  ultimaBodega=b; esperandoTop5=false; ultimaZona=b[1];
+  // NO se borra esperandoBodegas: así el 1, 2, 3, 4 o 5 sigue funcionando para las otras bodegas de la lista
   let gps=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b[2])}&travelmode=driving`;
-  let search=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b[2])}`;
-  return `🍷 <b>${b[0]} - ${b[1]}</b>\n\n${b[3]}\n\n📍 <b>Ubicación exacta Google Maps:</b>\n${b[2]}\n\n<a href="${gps}" target="_blank">👉 TOCÁ ACÁ - GPS A ${b[0]}</a>\n<a href="${search}" target="_blank">Ver en el mapa</a>\n\n¿Querés que te arme el circuito de bodegas en ${b[1]} con GPS? Escribí "armame el circuito en ${b[1]}".`;
+  return `🍷 <b>${b[0]} - ${b[1]}</b>\n\n${b[3]}\n\nUbicación de la bodega mediante GPS verídica.\n<a href="${gps}" target="_blank">👉 TOCÁ ACÁ - GPS A ${b[0]}</a>`;
 }
 function opcionesPorTipo(tipo, zona){
   let z = zona || "Mendoza";
@@ -264,14 +264,11 @@ async function responder(original){
   let esCercaAlquiler = t.includes("cerca de donde")||t.includes("cerca de mi alquiler")||t.includes("cerca de donde voy a alquilar")||t.includes("cerca de donde alquilo")||t.includes("cerca de donde me hospedo")||t.includes("cerca de mi hospedaje");
   if(esCercaAlquiler && esVino){ mostrarBot(mostrarBodegasCerca(zonaHospedaje || ultimaZona)); return; }
   if(esCercaAlquiler){ mostrarBot(mostrarBodegasCerca(zonaHospedaje || ultimaZona)); return; }
-  // Si pide una bodega con nombre y no está en la lista, da 3 cerca + link Google
   if(t.includes("bodega") && !bodegaMencionada && t.length>8){
-    // Solo si parece que pregunta por una bodega puntual, no un "bodegas en..."
     if(!t.includes("bodegas en") && !t.includes("bodegas") && !t.includes("que bodegas")){
       mostrarBot(mostrarBodegaNoEncontrada(original)); return;
     }
     if(t.includes("bodega") && t.split(" ").length>=3 && !t.includes("bodegas en")){
-      // Ej: "bodega X" -> no encontrada
       if(!t.includes("que bodegas") && !t.includes("bodegas para")){
         mostrarBot(mostrarBodegaNoEncontrada(original)); return;
       }
@@ -298,7 +295,7 @@ async function responder(original){
       esperandoBodegas=BODEGAS.slice(0,5); esperandoTop5=false; esperandoHotel=null;
       let html=`Hermosa elección.\nTe muestro el top 5 de las bodegas más visitadas últimamente.\n\n`;
       BODEGAS.slice(0,5).forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; });
-      html+=`\nEscribí 1, 2, 3, 4 o 5 para abrir la visita guiada y el GPS de esa bodega.\n\n¿Buscás otra? Decime "cerca de donde voy a alquilar" y te doy 3 cerca.\n<a href="${linkBodegasGoogle(null)}" target="_blank">👉 Ver todas las bodegas en Google Maps</a>`;
+      html+=`\nEscribí 1, 2, 3, 4 o 5 para abrir la visita guiada y el GPS de esa bodega.`;
       mostrarBot(html); return;
     }
     if(zona){ ultimoTema="vino"; mostrarBot(mostrarBodegas(zona)); return; }

@@ -31,7 +31,7 @@ body{font-family:Arial,sans-serif;background:#fdeef0;margin:0;padding:0;padding-
 </head>
 <body>
 <div class="header"><h1>IA <span>JOYA</span> Mendoza</h1><p>Alquileres - Lugares - Vinos</p></div>
-<div class="chat" id="chat"><div class="bot-bubble">Buenas y santas persona bella, bienvenido/a a Joya Mendoza.\n\nPreguntame por los mejores lugares, vinos, donde ir, bodegas y te cuento todo.\n\nRecordá: En tu chat tenés el poder de encontrar Joya Mendoza. Yo te ayudo a elegir.<div class="circles"><div class="circle" onclick="rapido('Vinos')"><span class="icon">🍷</span><span>Vinos</span></div><div class="circle" onclick="rapido('Hospedaje')"><span class="icon">🛏️</span><span>Hospedaje</span></div><div class="circle" onclick="rapido('Paisajes')"><span class="icon">🏔️</span><span>Paisajes</span></div><div class="circle" onclick="rapido('¿Dónde ir?')"><span class="icon">📍</span><span>Donde ir</span></div></div><div class="feedback">👍 Me sirvió &nbsp; 👎 No me sirvió</div></div></div>
+<div class="chat" id="chat"><div class="bot-bubble">Buenas y santas persona bella, bienvenido/a a Joya Mendoza.<br><br>Preguntame por los mejores lugares, vinos, donde ir, bodegas y te cuento todo.<br><br>Recordá: En tu chat tenés el poder de encontrar Joya Mendoza. Yo te ayudo a elegir.<div class="circles"><div class="circle" onclick="rapido('Vinos')"><span class="icon">🍷</span><span>Vinos</span></div><div class="circle" onclick="rapido('Hospedaje')"><span class="icon">🛏️</span><span>Hospedaje</span></div><div class="circle" onclick="rapido('Paisajes')"><span class="icon">🏔️</span><span>Paisajes</span></div><div class="circle" onclick="rapido('¿Dónde ir?')"><span class="icon">📍</span><span>Donde ir</span></div></div><div class="feedback">👍 Me sirvió &nbsp; 👎 No me sirvió</div></div></div>
 <div class="input-bar"><textarea id="input" rows="1" placeholder="Escribí tu mensaje..." enterkeyhint="enter"></textarea><button onclick="enviar()">ENVIAR</button></div>
 <div class="bottom"><div>🏠<br>Inicio</div><div>❤️<br>Favoritos</div><div>🍷<br>Vinos</div><div class="active">💬<br>Chat</div><div>☰<br>Menu</div></div>
 <script>
@@ -175,7 +175,6 @@ async function climaDe(zona){let d=D[zona]||[-32.89,-68.84];try{let r=await fetc
 async function circuitoCompleto(zona){let d=D[zona]||[-32.89,-68.84,"urbano",zona+" Mendoza",zona,zona,"2 km a pie","Caminata con paisaje."];let clima=await climaDe(zona);let auto=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(d[3])}&travelmode=driving`;let pie=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(d[4])}&destination=${encodeURIComponent(d[5])}&travelmode=walking`;return `<b>Circuito en ${zona} - LISTO PARA SALIR</b>\n\n🚗 <b>En auto:</b>\n<a href="${auto}" target="_blank">👉 TOCÁ ACÁ - GPS EN AUTO A ${d[3]}</a>\n\n🚶 <b>A pie:</b>\n${d[7]}\n📏 ${d[6]}\n<a href="${pie}" target="_blank">👉 TOCÁ ACÁ - RUTA A PIE DE ${d[4]} A ${d[5]}</a>\n\n🌤️ <b>Clima ahora:</b> ${clima}\n\n🛑 <b>Paradas:</b> Bar, Restaurant y Kiosco en ${zona}`;}
 async function responder(original){
   let t=normalizar(original);
-  // Números según contexto: bodegas > hoteles > Top5
   if(/^[1-5]$/.test(t)){
     if(esperandoBodegas && ["1","2","3","4","5"].includes(t) && esperandoBodegas[parseInt(t)-1]){ mostrarBot(mostrarDetalleBodega(esperandoBodegas[parseInt(t)-1])); return; }
     if(esperandoHotel && ["1","2","3"].includes(t)){ mostrarBot(mostrarDetalleHotel(esperandoHotel, parseInt(t)-1)); return; }
@@ -186,7 +185,6 @@ async function responder(original){
   esperandoTop5=false;
   let bodegaMencionada = buscarBodega(t);
   let esVisita = t.includes("visita guiada") || t.includes("visita") || t.includes("a ver la visita") || t.includes("tour");
-  // Si pide visita guiada y ya había una bodega, muestra esa
   if(esVisita && ultimaBodega && !bodegaMencionada){ mostrarBot(mostrarDetalleBodega(ultimaBodega)); return; }
   if(bodegaMencionada){ mostrarBot(mostrarDetalleBodega(bodegaMencionada)); return; }
   let zd=detectarZona(t); if(zd) ultimaZona=zd; let zona=zd||ultimaZona;
@@ -201,7 +199,6 @@ async function responder(original){
   if(esOtroLugarVino){ esperandoBodegas=null; mostrarBot(`No, no es solo Maipú y Luján. En Mendoza TODOS los departamentos hacen vinos.\n\n🍷 Los Caminos del Vino son 4:\n1. Luján de Cuyo - Catena Zapata, Norton, El Enemigo\n2. Maipú - Trapiche, La Rural, López\n3. Valle de Uco - Salentein, Zuccardi, Domaine Bousquet\n4. Sur y Este - Bianchi en San Rafael, Familia Zuccardi en Santa Rosa, Jorge Rubio en General Alvear\n\nDecime qué zona querés y te muestro sus bodegas con GPS. Por ejemplo: "bodegas en San Rafael" o "bodegas en Tunuyán".`); return; }
   if(esCircuito&&zona){esperandoHotel=null;esperandoBodegas=null;ultimoTema="circuito";mostrarBot("Armando tu circuito... dame 2 segundos ⏳");mostrarBot(await circuitoCompleto(zona));return;}
   if(esSi&&ultimaZona){if(ultimoTema==="paisaje"||ultimoTema==="circuito"){mostrarBot(await circuitoCompleto(ultimaZona));return;}mostrarBot(`¡Dale! Seguimos con <b>${ultimaZona}</b>. ¿Querés que te arme el circuito con GPS para ${ultimaZona}?`);return;}
-  // BODEGAS: si pide bodegas con zona, lista de esa zona. Si pide sin zona, top 5 general. Si pide mañana, top que abren a la mañana
   if(esVino){
     if(t.includes("manana")||t.includes("mañana")||t.includes("a la manana")){
       esperandoBodegas=BODEGAS.slice(0,5); esperandoTop5=false; esperandoHotel=null;

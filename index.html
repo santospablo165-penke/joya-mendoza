@@ -37,7 +37,6 @@ body{font-family:Arial,sans-serif;background:#fdeef0;margin:0;padding:0;padding-
 <script>
 let ultimaZona=null, ultimoTema=null, esperandoTop5=false, esperandoHotel=null, esperandoBodegas=null, ultimaBodega=null, esperandoTipoHospedaje=false, zonaHospedaje=null, tipoHospedaje=null, listaHospedajeActual=null;
 function normalizar(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 \n]/g," ").replace(/ +/g," ").trim();}
-// DESCRIPCIONES 18 DEPARTAMENTOS - según imágenes de referencia
 const DESC_DEPTOS={
 "Ciudad de Mendoza":"<b>Ciudad de Mendoza:</b> «Capital internacional del vino, cultura y parques» (ideal si busca moverse a pie, gastronomía y vida nocturna).",
 "Luján de Cuyo":"<b>Luján de Cuyo:</b> «Tierra del Malbec y paisajes de precordillera» (el elegido para enoturismo de alta gama, Cacheuta y Potrerillos).",
@@ -68,6 +67,14 @@ function mostrarDepto(zona){
   let bookingCabanas=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent("Cabañas en "+zona+" Mendoza")}`;
   let bookingDeptos=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent("Departamentos alquiler temporario en "+zona+" Mendoza")}`;
   return `${desc}\n\n<a href="${hoteles}" target="_blank">👉 Hoteles disponibles en ${zona}</a>\n<a href="${bookingHoteles}" target="_blank">Ver hoteles y disponibilidad</a>\n\n<a href="${cabanas}" target="_blank">👉 Cabañas en ${zona}</a>\n<a href="${bookingCabanas}" target="_blank">Ver cabañas y disponibilidad</a>\n\n<a href="${deptos}" target="_blank">👉 Departamentos con alquiler temporario en ${zona}</a>\n<a href="${bookingDeptos}" target="_blank">Ver departamentos y disponibilidad</a>`;
+}
+function mostrarDondeIr(){
+  esperandoTop5=false; esperandoBodegas=null; esperandoHotel=null; listaHospedajeActual=null;
+  let google=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("mejores lugares para visitar en Mendoza")}`;
+  let html=`Obvio que si! Fíjate al principio de la página dice dónde ir. Pero acá te ahorro el trabajo.\n\n<a href="${google}" target="_blank">📍 TOCÁ ACÁ - 5 recomendaciones que te da Google</a>`;
+  mostrarBot(html);
+  // Cuando vuelve a la app, la espera con este mensaje
+  setTimeout(function(){ mostrarBot(`Página actualizada. ¿Te sirvió?`); }, 2500);
 }
 const TOP5=`En Mendoza disponemos con una variabilidad, inmensa de lugares hermosos.\n\nTe recomiendo 5 lugares más visitados.\n\n1. Potrerillos - Dique turquesa, rafting y asado con vista.\n\n2. Uspallata - Pueblo de montaña, Las Bóvedas y Alta Montaña.\n\n3. Cacheuta - Termas de Cacheuta - Termas naturales, ideal familia.\n\n4. Ciudad de Mendoza - Parque General San Martín y Cerro de la Gloria - Pulmón de la ciudad.\n\n5. San Rafael - Cañón del Atuel y Valle Grande - Cañón rojo, rafting y bodegas.\n\nEscribí el número (1, 2, 3, 4 o 5) y te abro hoteles y hospedaje de ese lugar, resumido.`;
 const BODEGAS=[
@@ -271,6 +278,9 @@ async function responder(original){
   }
   if(/^\d+$/.test(t)){ mostrarBot(`Escribí la localidad que querés, por ejemplo: Lavalle, Tupungato o Laguna del Diamante.`); return; }
   esperandoTop5=false;
+  // ¿DÓNDE IR? - PRIORIDAD MÁXIMA, sin usar última zona
+  let esDondeIr = t.includes("donde ir") || t.includes("a donde ir") || t.includes("donde puedo ir") || t.includes("no se a donde ir") || t.includes("no se donde ir") || t.includes("otro lugar") && (t.includes("recomienda")||t.includes("recomendas")||t.includes("recomiendas")) || t.includes("algun otro lugar") || t.includes("algun lugar");
+  if(esDondeIr){ mostrarDondeIr(); return; }
   let bodegaMencionada = buscarBodega(t);
   let esVisita = t.includes("visita guiada") || t.includes("visita") || t.includes("a ver la visita") || t.includes("tour");
   if(esVisita && ultimaBodega && !bodegaMencionada){ mostrarBot(mostrarDetalleBodega(ultimaBodega)); return; }
@@ -315,8 +325,9 @@ async function responder(original){
   }
   let esTrekking=t.includes("trek")||t.includes("senderismo")||t.includes("caminata")||t.includes("caminar");
   let esPais=t.includes("paisaje")||t.includes("montana")||t.includes("nieve")||esTrekking;
-  let esDonde=t.includes("donde ir")||t.includes("donde")||t.includes("que hacer")||t.includes("lugares")||t.includes("contame de bodegas");
-  let esOtroLugarVino=t.includes("otro lugar")||t.includes("otro lugar de mendoza")||t.includes("no hace vinos")||t.includes("solo ahi");
+  let esDonde=t.includes("que hacer")||t.includes("contame de bodegas");
+  // CORREGIDO: solo sale lo de Maipú/Luján si realmente habla de vinos y de "solo ahí"
+  let esOtroLugarVino=(t.includes("solo ahi")||t.includes("solo ahi hacen")||t.includes("no hace vinos")||t.includes("solo maipu")||t.includes("solo lujan")) && (t.includes("vino")||t.includes("otro lugar")||t.includes("solo"));
   if(esOtroLugarVino){ esperandoBodegas=null; mostrarBot(`No, no es solo Maipú y Luján. En Mendoza TODOS los departamentos hacen vinos.\n\n🍷 Los Caminos del Vino son 4:\n1. Luján de Cuyo - Catena Zapata, Norton, El Enemigo\n2. Maipú - Trapiche, La Rural, López\n3. Valle de Uco - Salentein, Zuccardi, Domaine Bousquet\n4. Sur y Este - Bianchi en San Rafael, Familia Zuccardi en Santa Rosa, Jorge Rubio en General Alvear\n\nDecime qué zona querés y te muestro sus bodegas con GPS. Por ejemplo: "bodegas en San Rafael" o "bodegas en Tunuyán".`); return; }
   if(esCircuito&&zona){esperandoHotel=null;esperandoBodegas=null;esperandoTipoHospedaje=false;ultimoTema="circuito";mostrarBot("Armando tu circuito... dame 2 segundos ⏳");mostrarBot(await circuitoCompleto(zona));return;}
   if(esSi&&ultimaZona){if(ultimoTema==="paisaje"||ultimoTema==="circuito"){mostrarBot(await circuitoCompleto(ultimaZona));return;}mostrarBot(`¡Dale! Seguimos con <b>${ultimaZona}</b>. ¿Querés que te arme el circuito con GPS para ${ultimaZona}?`);return;}
@@ -335,7 +346,6 @@ async function responder(original){
   if(esPais&&zona){esperandoHotel=null;esperandoBodegas=null;ultimoTema="paisaje";mostrarBot(`En <b>${zona}</b> tenés paisajes espectaculares. ¿Querés que te arme el circuito a pie para ${zona}?`);return;}
   if(esDonde&&zona){esperandoHotel=null;esperandoBodegas=null;ultimoTema="donde";mostrarBot(`En <b>${zona}</b> arrancá por bodegas, después comer y cerrar con atardecer. ¿Querés el plan con GPS para ${zona}?`);return;}
   if(esDonde&&!zona){esperandoTop5=true;esperandoHotel=null;esperandoBodegas=null;mostrarBot(TOP5);return;}
-  // SOLO DEPARTAMENTO: descripción de la imagen + 3 links. Sin el "¿Qué querés hacer...?"
   if(zona){
     if(DESC_DEPTOS[zona]){ mostrarBot(mostrarDepto(zona)); return; }
     esperandoHotel=null; esperandoBodegas=null; mostrarBot(`<b>${zona}</b>. ${D[zona]?D[zona][7]:""}`); return;

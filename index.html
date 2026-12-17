@@ -37,6 +37,7 @@ body{font-family:Arial,sans-serif;background:#fdeef0;margin:0;padding:0;padding-
 <script>
 let ultimaZona=null, ultimoTema=null, esperandoTop5=false, esperandoHotel=null, esperandoBodegas=null, ultimaBodega=null, esperandoTipoHospedaje=false, zonaHospedaje=null, tipoHospedaje=null, listaHospedajeActual=null;
 function normalizar(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 \n]/g," ").replace(/ +/g," ").trim();}
+function capitalizar(s){return s.split(" ").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ");}
 const DESC_DEPTOS={
 "Ciudad de Mendoza":"<b>Ciudad de Mendoza:</b> «Capital internacional del vino, cultura y parques» (ideal si busca moverse a pie, gastronomía y vida nocturna).",
 "Luján de Cuyo":"<b>Luján de Cuyo:</b> «Tierra del Malbec y paisajes de precordillera» (el elegido para enoturismo de alta gama, Cacheuta y Potrerillos).",
@@ -57,6 +58,17 @@ const DESC_DEPTOS={
 "Santa Rosa":"<b>Santa Rosa:</b> «Naturaleza abierta y descanso en el secano» (porta de entrada a la Reserva Ñacuñán).",
 "La Paz":"<b>La Paz:</b> «El portal del Este mendocino» (parada histórica y tradicional en el ingreso a la provincia)."
 };
+// NUEVO: búsqueda en Google para bodega/lugar que NO está en el top - no repite el top
+function mostrarBusquedaGoogle(nombreOriginal){
+  let nombre = capitalizar(normalizar(nombreOriginal).replace(/^(quiero ir a|ir a|como llego a|como llegar a|donde queda|bodega|visitar|conocer)\s+/,""));
+  if(!nombre) nombre = capitalizar(normalizar(nombreOriginal));
+  let query = nombre + " Mendoza";
+  let maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  let gps=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}&travelmode=driving`;
+  let google=`https://www.google.com/search?q=${encodeURIComponent(query)}`;
+  esperandoBodegas=null; esperandoTop5=false; esperandoHotel=null;
+  return `Perfecto, <b>${nombre}</b> te lo busco 👌\n\nNo está en mi top guardado, pero acá tenés la ubicación verídica de Google:\n\n<a href="${gps}" target="_blank">👉 TOCÁ ACÁ - GPS A ${nombre}</a>\n<a href="${maps}" target="_blank">👉 Ver ${nombre} en Google Maps</a>\n<a href="${google}" target="_blank">👉 Ver info, horarios y reseñas de ${nombre}</a>\n\n¿Querés que te busque hospedaje cerca de ${nombre}? Escribí "hospedaje cerca de ${nombre}".`;
+}
 function mostrarDepto(zona){
   ultimaZona=zona; zonaHospedaje=zona; esperandoBodegas=null; esperandoHotel=null; listaHospedajeActual=null;
   let desc = DESC_DEPTOS[zona] || "";
@@ -73,7 +85,6 @@ function mostrarDondeIr(){
   let google=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("mejores lugares para visitar en Mendoza")}`;
   let html=`Obvio que si! Fíjate al principio de la página dice dónde ir. Pero acá te ahorro el trabajo.\n\n<a href="${google}" target="_blank">📍 TOCÁ ACÁ - 5 recomendaciones que te da Google</a>`;
   mostrarBot(html);
-  // Cuando vuelve a la app, la espera con este mensaje
   setTimeout(function(){ mostrarBot(`Página actualizada. ¿Te sirvió?`); }, 2500);
 }
 const TOP5=`En Mendoza disponemos con una variabilidad, inmensa de lugares hermosos.\n\nTe recomiendo 5 lugares más visitados.\n\n1. Potrerillos - Dique turquesa, rafting y asado con vista.\n\n2. Uspallata - Pueblo de montaña, Las Bóvedas y Alta Montaña.\n\n3. Cacheuta - Termas de Cacheuta - Termas naturales, ideal familia.\n\n4. Ciudad de Mendoza - Parque General San Martín y Cerro de la Gloria - Pulmón de la ciudad.\n\n5. San Rafael - Cañón del Atuel y Valle Grande - Cañón rojo, rafting y bodegas.\n\nEscribí el número (1, 2, 3, 4 o 5) y te abro hoteles y hospedaje de ese lugar, resumido.`;
@@ -112,7 +123,8 @@ const BODEGAS=[
 ["Bodega Jorge Rubio","General Alvear","Bodega Jorge Rubio General Alvear","Visita guiada + degustación. En General Alvear, Sur."],
 ["Bodega Faraón","General Alvear","Bodega Faraon General Alvear","Visita guiada + degustación. En General Alvear, Sur."],
 ["Bodega Las Cañas","Rivadavia","Bodega Las Canas Rivadavia Mendoza","Visita guiada + degustación. En Rivadavia, Este."],
-["Bodega Casa El Enemigo","Luján de Cuyo","Casa Vigil Chacras de Coria","Visita guiada + almuerzo. Casa Vigil, en Chacras de Coria."]
+["Bodega Casa El Enemigo","Luján de Cuyo","Casa Vigil Chacras de Coria","Visita guiada + almuerzo. Casa Vigil, en Chacras de Coria."],
+["Bodega Trivento","Maipú","Bodega Trivento Maipu Mendoza","Visita guiada + degustación. En Maipú, una de las más grandes de Mendoza."]
 ];
 function buscarBodega(t){for(let b of BODEGAS){if(t.includes(normalizar(b[0]).replace("bodega ",""))||t.includes(normalizar(b[0]))) return b;} return null;}
 function mostrarBodegas(zona){
@@ -132,16 +144,6 @@ function mostrarBodegasCerca(zona){
   let html=`Hermosa elección.\nTe muestro 3 bodegas cerca de ${z}:\n\n`;
   lista.forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; });
   html+=`\nEscribí 1, 2 o 3 para abrir la visita guiada y el GPS.`;
-  return html;
-}
-function mostrarBodegaNoEncontrada(original){
-  let z = ultimaZona || zonaHospedaje || null;
-  let lista = z ? BODEGAS.filter(b=>b[1]===z).slice(0,3) : BODEGAS.slice(0,3);
-  if(lista.length===0) lista = BODEGAS.slice(0,3);
-  esperandoBodegas=lista;
-  let html=`Te muestro 3 cerca de ${z||"donde vas a alquilar"}:\n\n`;
-  lista.forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; });
-  html+=`\nEscribí 1, 2 o 3 para abrir la visita guiada y el GPS.\n<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(original+" Mendoza")}" target="_blank">👉 Buscar "${original}" en Google Maps</a>`;
   return html;
 }
 function mostrarDetalleBodega(b){
@@ -278,9 +280,25 @@ async function responder(original){
   }
   if(/^\d+$/.test(t)){ mostrarBot(`Escribí la localidad que querés, por ejemplo: Lavalle, Tupungato o Laguna del Diamante.`); return; }
   esperandoTop5=false;
-  // ¿DÓNDE IR? - PRIORIDAD MÁXIMA, sin usar última zona
   let esDondeIr = t.includes("donde ir") || t.includes("a donde ir") || t.includes("donde puedo ir") || t.includes("no se a donde ir") || t.includes("no se donde ir") || t.includes("otro lugar") && (t.includes("recomienda")||t.includes("recomendas")||t.includes("recomiendas")) || t.includes("algun otro lugar") || t.includes("algun lugar");
   if(esDondeIr){ mostrarDondeIr(); return; }
+  // CORREGIDO: "Quiero ir a X" / "Bodega X" que NO está en el top -> búsqueda Google, no repetir top
+  let matchIr = t.match(/(?:quiero ir a|ir a|como llego a|como llegar a|donde queda|visitar|conocer)\s+(.+)/);
+  let matchBodega = t.match(/(?:bodega)\s+(.+)/);
+  let nombreBuscado = null;
+  if(matchIr && matchIr[1]) nombreBuscado = matchIr[1];
+  else if(matchBodega && matchBodega[1]) nombreBuscado = matchBodega[1];
+  if(nombreBuscado){
+    let limpio = nombreBuscado.replace(/\b(en|de|del|la|el|a|para|por|con)\b/g," ").replace(/ +/g," ").trim();
+    if(limpio && limpio.length>=3){
+      let bodegaEncontrada = buscarBodega(t);
+      let zonaEncontrada = detectarZona(t);
+      if(bodegaEncontrada){ mostrarBot(mostrarDetalleBodega(bodegaEncontrada)); return; }
+      if(zonaEncontrada && t===normalizar(zonaEncontrada)){ mostrarBot(mostrarDepto(zonaEncontrada)); return; }
+      // No está en top ni en zonas -> Google, sin repetir top
+      mostrarBot(mostrarBusquedaGoogle(nombreBuscado)); return;
+    }
+  }
   let bodegaMencionada = buscarBodega(t);
   let esVisita = t.includes("visita guiada") || t.includes("visita") || t.includes("a ver la visita") || t.includes("tour");
   if(esVisita && ultimaBodega && !bodegaMencionada){ mostrarBot(mostrarDetalleBodega(ultimaBodega)); return; }
@@ -304,15 +322,9 @@ async function responder(original){
   let esCercaAlquiler = t.includes("cerca de donde")||t.includes("cerca de mi alquiler")||t.includes("cerca de donde voy a alquilar")||t.includes("cerca de donde alquilo")||t.includes("cerca de donde me hospedo")||t.includes("cerca de mi hospedaje");
   if(esCercaAlquiler && esVino){ mostrarBot(mostrarBodegasCerca(zonaHospedaje || ultimaZona)); return; }
   if(esCercaAlquiler){ mostrarBot(mostrarBodegasCerca(zonaHospedaje || ultimaZona)); return; }
-  if(t.includes("bodega") && !bodegaMencionada && t.length>8){
-    if(!t.includes("bodegas en") && !t.includes("bodegas") && !t.includes("que bodegas")){
-      mostrarBot(mostrarBodegaNoEncontrada(original)); return;
-    }
-    if(t.includes("bodega") && t.split(" ").length>=3 && !t.includes("bodegas en")){
-      if(!t.includes("que bodegas") && !t.includes("bodegas para")){
-        mostrarBot(mostrarBodegaNoEncontrada(original)); return;
-      }
-    }
+  // CORREGIDO: si dice "bodega X" que no está en la lista, Google, no top repetido
+  if(t.includes("bodega") && !bodegaMencionada){
+    mostrarBot(mostrarBusquedaGoogle(original)); return;
   }
   if(esHosp && !tipoDetectado){
     esperandoTipoHospedaje=true; esperandoBodegas=null; esperandoHotel=null; listaHospedajeActual=null; zonaHospedaje = zd || zonaHospedaje || ultimaZona || null; ultimoTema="hospedaje";
@@ -326,7 +338,6 @@ async function responder(original){
   let esTrekking=t.includes("trek")||t.includes("senderismo")||t.includes("caminata")||t.includes("caminar");
   let esPais=t.includes("paisaje")||t.includes("montana")||t.includes("nieve")||esTrekking;
   let esDonde=t.includes("que hacer")||t.includes("contame de bodegas");
-  // CORREGIDO: solo sale lo de Maipú/Luján si realmente habla de vinos y de "solo ahí"
   let esOtroLugarVino=(t.includes("solo ahi")||t.includes("solo ahi hacen")||t.includes("no hace vinos")||t.includes("solo maipu")||t.includes("solo lujan")) && (t.includes("vino")||t.includes("otro lugar")||t.includes("solo"));
   if(esOtroLugarVino){ esperandoBodegas=null; mostrarBot(`No, no es solo Maipú y Luján. En Mendoza TODOS los departamentos hacen vinos.\n\n🍷 Los Caminos del Vino son 4:\n1. Luján de Cuyo - Catena Zapata, Norton, El Enemigo\n2. Maipú - Trapiche, La Rural, López\n3. Valle de Uco - Salentein, Zuccardi, Domaine Bousquet\n4. Sur y Este - Bianchi en San Rafael, Familia Zuccardi en Santa Rosa, Jorge Rubio en General Alvear\n\nDecime qué zona querés y te muestro sus bodegas con GPS. Por ejemplo: "bodegas en San Rafael" o "bodegas en Tunuyán".`); return; }
   if(esCircuito&&zona){esperandoHotel=null;esperandoBodegas=null;esperandoTipoHospedaje=false;ultimoTema="circuito";mostrarBot("Armando tu circuito... dame 2 segundos ⏳");mostrarBot(await circuitoCompleto(zona));return;}
@@ -351,6 +362,10 @@ async function responder(original){
     esperandoHotel=null; esperandoBodegas=null; mostrarBot(`<b>${zona}</b>. ${D[zona]?D[zona][7]:""}`); return;
   }
   if(esPais){esperandoTop5=true;mostrarBot(TOP5);return;}
+  // CORREGIDO: fallback ya NO repite el top. Si escribe un nombre/lugar desconocido, lo busca en Google
+  if(t.length>=3 && !t.includes("hola") && !t.includes("buenas") && !t.includes("gracias")){
+    mostrarBot(mostrarBusquedaGoogle(original)); return;
+  }
   esperandoTop5=true;mostrarBot(TOP5);
 }
 function mostrarUsuario(x){document.getElementById("chat").innerHTML+=`<div class="user-bubble">${x}</div>`;}

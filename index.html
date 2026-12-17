@@ -5,100 +5,133 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Joya Mendoza</title>
 <style>
-body{font-family:Arial;background:#fdf2f2;margin:0;padding:10px}
-.chat{max-width:500px;margin:auto;background:#fff;border-radius:20px;padding:15px}
-.msg-user{background:#6d0f2a;color:#fff;padding:10px 15px;border-radius:20px;text-align:right;margin:10px 0}
-.msg-bot{background:#f5f5f5;padding:12px;border-radius:15px;margin:10px 0}
-button{border:1px solid #6d0f2a;background:#fff;color:#6d0f2a;padding:7px 12px;border-radius:20px;margin:3px}
-#input{width:70%;padding:10px;border-radius:20px;border:1px solid #ccc}
-#btn{background:#6d0f2a;color:#fff;border:none;padding:10px 15px;border-radius:20px}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#fdecec;margin:0;padding:0}
+.top{padding:20px 16px 10px}
+.top h1{color:#3d0a2e;font-size:24px;margin:0;line-height:1.2}
+.top p{color:#5a243e;margin:8px 0 14px;font-size:14px;line-height:1.4}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:#fff;border:1px solid #e8b4b8;color:#5a243e;padding:8px 12px;border-radius:20px;font-size:13px}
+.chat{max-width:600px;margin:0 auto;padding:0 12px 100px}
+.bot-bubble{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,0.06);color:#333;font-size:15px;line-height:1.5}
+.user-bubble{background:#e8b4b8;color:#3d0a2e;padding:10px 14px;border-radius:18px;text-align:right;margin:12px 0;margin-left:60px;font-size:15px}
+.bot-bubble b{color:#3d0a2e}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.opt button{background:#fff;border:1px solid #e8b4b8;color:#5a243e;padding:8px 12px;border-radius:20px;font-size:13px}
+.feedback{font-size:13px;color:#888;margin-top:8px}
+.feedback span{cursor:pointer}
+.input-bar{position:fixed;bottom:0;left:0;right:0;background:#fdecec;padding:10px;display:flex;gap:8px;align-items:center}
+.input-bar input{flex:1;padding:12px 16px;border-radius:25px;border:1px solid #ddd;outline:none;font-size:15px}
+.input-bar button{background:#6d0f2a;color:#fff;border:none;width:44px;height:44px;border-radius:50%;font-size:18px}
 </style>
 </head>
 <body>
-<div class="chat" id="chat">
-<div class="msg-bot">Hola! Soy Joya Mendoza. Escribime qué querés: vinos, hospedaje, paisajes o dónde ir. Por ejemplo: "Vinos de Rivadavia" o "Una en Vistalba".</div>
+
+<div class="top">
+  <h1>¡Conocé Mendoza<br>desde la ruta!</h1>
+  <p>Descubrí bodegas, paisajes, historia y lugares de Mendoza. Preguntá por circuitos, vinos, hospedaje o dónde ir.</p>
+  <div class="chips">
+    <button onclick="rapido('Bodega López')">Bodega López</button>
+    <button onclick="rapido('Trapiche')">Trapiche</button>
+    <button onclick="rapido('Trivento')">Trivento</button>
+    <button onclick="rapido('Los Penitentes')">Los Penitentes</button>
+  </div>
 </div>
-<div style="max-width:500px;margin:auto;display:flex;gap:5px">
-<input id="input" placeholder="Escribí acá...">
-<button id="btn" onclick="enviar()">ENVIAR</button>
+
+<div class="chat" id="chat">
+  <div class="bot-bubble">
+    Hola! Soy Joya Mendoza. Escribime qué querés: vinos, hospedaje, paisajes o dónde ir. Por ejemplo: "Vinos de Rivadavia" o "Una en Vistalba".
+    <div class="opt">
+      <button onclick="rapido('Vinos')">🍷 Vinos</button>
+      <button onclick="rapido('Hospedaje')">🏨 Hospedaje</button>
+      <button onclick="rapido('Paisajes')">🏔️ Paisajes</button>
+      <button onclick="rapido('Los Penitentes')">❄️ Los Penitentes</button>
+      <button onclick="rapido('Los Reyunos')">🌊 Los Reyunos</button>
+      <button onclick="rapido('¿Dónde ir?')">📍 ¿Dónde ir?</button>
+    </div>
+    <div class="feedback">👍 Me sirvió &nbsp; 👎 No me sirvió</div>
+  </div>
+</div>
+
+<div class="input-bar">
+  <input id="input" placeholder="Escribí tu mensaje..." />
+  <button onclick="enviar()">➤</button>
 </div>
 
 <script>
 function normalizar(t){
   return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 }
-
 const ZONAS = {
-  "lujan de cuyo": "Luján de Cuyo",
-  "lujan": "Luján de Cuyo",
-  "maipu": "Maipú",
-  "vistalba": "Vistalba, Luján de Cuyo",
-  "tunuyan": "Tunuyán, Valle de Uco",
-  "tupungato": "Tupungato, Valle de Uco",
-  "san carlos": "San Carlos, Valle de Uco",
-  "rivadavia": "Rivadavia, Este",
-  "san martin": "San Martín, Este",
-  "junin": "Junín, Este",
-  "san rafael": "San Rafael, Sur",
-  "malargue": "Malargüe, Sur",
-  "general alvear": "General Alvear, Sur",
-  "godoy cruz": "Godoy Cruz",
-  "guaymallen": "Guaymallén",
-  "las heras": "Las Heras",
-  "lavalle": "Lavalle",
-  "penitentes": "Los Penitentes",
-  "los penitentes": "Los Penitentes",
-  "potrerillos": "Potrerillos",
-  "cacheuta": "Cacheuta",
-  "villavicencio": "Villavicencio"
+  "lujan de cuyo":"Luján de Cuyo",
+  "lujan":"Luján de Cuyo",
+  "maipu":"Maipú",
+  "vistalba":"Vistalba, Luján de Cuyo",
+  "tunuyan":"Tunuyán, Valle de Uco",
+  "tupungato":"Tupungato, Valle de Uco",
+  "san carlos":"San Carlos, Valle de Uco",
+  "rivadavia":"Rivadavia, Este",
+  "san martin":"San Martín, Este",
+  "junin":"Junín, Este",
+  "san rafael":"San Rafael, Sur",
+  "malargue":"Malargüe, Sur",
+  "general alvear":"General Alvear, Sur",
+  "godoy cruz":"Godoy Cruz",
+  "guaymallen":"Guaymallén",
+  "las heras":"Las Heras",
+  "lavalle":"Lavalle",
+  "penitentes":"Los Penitentes",
+  "los penitentes":"Los Penitentes",
+  "potrerillos":"Potrerillos",
+  "cacheuta":"Cacheuta",
+  "villavicencio":"Villavicencio",
+  "reyunos":"Los Reyunos",
+  "los reyunos":"Los Reyunos"
 };
-
-function detectarZona(textoNorm){
-  for(let clave in ZONAS){
-    if(textoNorm.includes(clave)) return ZONAS[clave];
-  }
+function detectarZona(t){
+  for(let k in ZONAS){ if(t.includes(k)) return ZONAS[k]; }
   return null;
 }
-
-function responder(textoOriginal){
-  let t = normalizar(textoOriginal);
+function responder(original){
+  let t = normalizar(original);
   let zona = detectarZona(t);
-  let esVino = t.includes("vino") || t.includes("bodega") || t.includes("degustacion") || t.includes("degustar");
-  let esHospedaje = t.includes("hospedaje") || t.includes("hotel") || t.includes("cabaña") || t.includes("cabana") || t.includes("dormir") || t.includes("alojamiento");
-  let esPaisaje = t.includes("paisaje") || t.includes("montaña") || t.includes("montana") || t.includes("nieve") || t.includes("trekking");
+  let esVino = t.includes("vino") || t.includes("bodega") || t.includes("degustacion") || t.includes("degustar") || t.includes("malbec");
+  let esHosp = t.includes("hospedaje") || t.includes("hotel") || t.includes("cabana") || t.includes("cabaña") || t.includes("dormir") || t.includes("alojamiento");
+  let esPais = t.includes("paisaje") || t.includes("montana") || t.includes("montaña") || t.includes("nieve") || t.includes("trekking");
 
-  // CASO 1: Vinos de cualquier zona - ESTE ES EL QUE FALLABA
-  if(esVino && zona){
-    return `¡Buenísimo! Para vinos en <b>${zona}</b> te recomiendo visitar bodegas con visita guiada y degustación. En ${zona} hay Malbec increíble. ¿Querés que te recomiende una bodega en particular de ${zona} o te cuento hospedaje por ahí cerca?`;
-  }
-  // CASO 2: Solo dijo la zona, ej: "Tunuyán no?" o "Rivadavia"
-  if(zona && t.length < 30){
-    return `Sí, ${zona} también lo tenemos. ¿Qué querés hacer en ${zona}? Escribime: vinos, hospedaje o paisajes de ${zona} y te cuento todo.`;
-  }
-  // CASO 3: Una en Vistalba / una en cualquier zona
-  if(t.includes("una en") && zona){
-    return `En ${zona} tengo una muy buena para vos. Es ideal para visitar hoy, con buena vista y degustación. ¿Querés que te pase el dato de vinos o de hospedaje en ${zona}?`;
-  }
+  if(esVino && zona) return `¡Buenísimo! Para vinos en <b>${zona}</b> te recomiendo visitar bodegas con visita guiada y degustación. En ${zona} hay Malbec increíble. ¿Querés que te recomiende una bodega en particular de ${zona} o te cuento hospedaje por ahí cerca?`;
+  if(t.includes("una en") && zona) return `En <b>${zona}</b> tengo una muy buena para vos. Ideal para visitar hoy, con buena vista y degustación. ¿Querés que te pase el dato de vinos o de hospedaje en ${zona}?`;
+  if(zona && t.length < 30 && !esHosp && !esPais) return `Sí, <b>${zona}</b> también lo tenemos. ¿Qué querés hacer en ${zona}? Escribime: vinos, hospedaje o paisajes de ${zona} y te cuento todo.`;
   if(esVino) return "Para vinos te recomiendo Maipú y Luján de Cuyo. Hay visitas guiadas y degustaciones. Decime de qué zona querés: Rivadavia, Tunuyán, Tupungato, San Rafael, etc.";
-  if(esHospedaje && zona) return `En ${zona} hay hospedaje muy lindo, cabañas y hoteles boutique. ¿Querés algo económico o algo más premium en ${zona}?`;
-  if(esHospedaje) return "Tengo hospedaje en Luján, Maipú, Valle de Uco y San Rafael. Decime la zona y te recomiendo.";
-  if(esPaisaje && zona) return `En ${zona} tenés paisajes espectaculares para fotos y trekking. ¿Querés que te arme un circuito de paisajes en ${zona}?`;
-  if(esPaisaje) return "Tenemos paisajes en Potrerillos, Cacheuta, Villavicencio y Valle de Uco. Decime cuál te gusta.";
+  if(esHosp && zona) return `En <b>${zona}</b> hay hospedaje muy lindo, cabañas y hoteles boutique. ¿Querés algo económico o algo más premium en ${zona}?`;
+  if(esHosp) return "Tengo hospedaje en Luján, Maipú, Valle de Uco y San Rafael. Decime la zona y te recomiendo.";
+  if(esPais && zona) return `En <b>${zona}</b> tenés paisajes espectaculares para fotos y trekking. ¿Querés que te arme un circuito de paisajes en ${zona}?`;
+  if(esPais) return "Tenemos paisajes en Potrerillos, Cacheuta, Villavicencio y Valle de Uco. Decime cuál te gusta.";
   if(t.includes("penitentes")) return "Los Penitentes es ideal para nieve y montaña. Te cuento todo sobre cómo llegar, qué llevar y dónde parar.";
-
+  if(t.includes("reyunos")) return "Los Reyunos es ideal para pasar el día, hay lago, catamarán y asado. ¿Querés que te arme el plan para Los Reyunos?";
+  if(t.includes("lopez")) return "Bodega López es una clásica de Maipú, con historia y muy buena degustación. ¿Querés que te cuente horarios y cómo llegar?";
+  if(t.includes("trapiche")) return "Trapiche es una de las bodegas más grandes de Maipú, con visitas guiadas y restaurante. ¿Querés que te cuente más de Trapiche?";
+  if(t.includes("trivento")) return "Trivento está en Maipú, muy linda para visitar y con buen Malbec. ¿Querés que te cuente más de Trivento?";
   return "Te entiendo. Escribime qué querés: vinos, hospedaje, paisajes o dónde ir. Y si es por zona, escribilo así: 'Vinos de Rivadavia', 'Vinos de Tunuyán', 'Una en Vistalba', etc.";
 }
-
-function enviar(){
-  let input = document.getElementById("input");
-  let texto = input.value.trim();
-  if(!texto) return;
-  let chat = document.getElementById("chat");
-  chat.innerHTML += `<div class="msg-user">${texto}</div>`;
-  chat.innerHTML += `<div>👍 Me sirvió 👎 No me sirvió</div>`;
-  chat.innerHTML += `<div class="msg-bot">${responder(texto)}</div>`;
-  input.value = "";
+function mostrarUsuario(texto){
+  document.getElementById("chat").innerHTML += `<div class="user-bubble">${texto}</div>`;
+}
+function mostrarBot(html){
+  document.getElementById("chat").innerHTML += `<div class="bot-bubble">${html}<div class="feedback">👍 Me sirvió &nbsp; 👎 No me sirvió</div></div>`;
   window.scrollTo(0, document.body.scrollHeight);
+}
+function enviar(){
+  let inp = document.getElementById("input");
+  let txt = inp.value.trim();
+  if(!txt) return;
+  mostrarUsuario(txt);
+  mostrarBot(responder(txt));
+  inp.value = "";
+}
+function rapido(txt){
+  mostrarUsuario(txt);
+  mostrarBot(responder(txt));
 }
 document.getElementById("input").addEventListener("keypress", function(e){ if(e.key==="Enter") enviar(); });
 </script>

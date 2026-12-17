@@ -3,21 +3,104 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IA Joya Mendoza</title>
-<link rel="stylesheet" href="style.css">
+<title>Joya Mendoza</title>
+<style>
+body{font-family:Arial;background:#fdf2f2;margin:0;padding:10px}
+.chat{max-width:500px;margin:auto;background:#fff;border-radius:20px;padding:15px}
+.msg-user{background:#6d0f2a;color:#fff;padding:10px 15px;border-radius:20px;text-align:right;margin:10px 0}
+.msg-bot{background:#f5f5f5;padding:12px;border-radius:15px;margin:10px 0}
+button{border:1px solid #6d0f2a;background:#fff;color:#6d0f2a;padding:7px 12px;border-radius:20px;margin:3px}
+#input{width:70%;padding:10px;border-radius:20px;border:1px solid #ccc}
+#btn{background:#6d0f2a;color:#fff;border:none;padding:10px 15px;border-radius:20px}
+</style>
 </head>
 <body>
-<header>
-<h1 class="titulo">IA JOYA Mendoza</h1>
-<p class="sub">Alquileres - Lugares - Vinos</p>
-</header>
-<main>
-<div id="chat"></div>
-<div class="input-box">
-<input type="text" id="entrada" placeholder="Escribí acá...">
-<button id="enviar">ENVIAR</button>
+<div class="chat" id="chat">
+<div class="msg-bot">Hola! Soy Joya Mendoza. Escribime qué querés: vinos, hospedaje, paisajes o dónde ir. Por ejemplo: "Vinos de Rivadavia" o "Una en Vistalba".</div>
 </div>
-</main>
-<script src="app.js?v=6"></script>
+<div style="max-width:500px;margin:auto;display:flex;gap:5px">
+<input id="input" placeholder="Escribí acá...">
+<button id="btn" onclick="enviar()">ENVIAR</button>
+</div>
+
+<script>
+function normalizar(t){
+  return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+}
+
+const ZONAS = {
+  "lujan de cuyo": "Luján de Cuyo",
+  "lujan": "Luján de Cuyo",
+  "maipu": "Maipú",
+  "vistalba": "Vistalba, Luján de Cuyo",
+  "tunuyan": "Tunuyán, Valle de Uco",
+  "tupungato": "Tupungato, Valle de Uco",
+  "san carlos": "San Carlos, Valle de Uco",
+  "rivadavia": "Rivadavia, Este",
+  "san martin": "San Martín, Este",
+  "junin": "Junín, Este",
+  "san rafael": "San Rafael, Sur",
+  "malargue": "Malargüe, Sur",
+  "general alvear": "General Alvear, Sur",
+  "godoy cruz": "Godoy Cruz",
+  "guaymallen": "Guaymallén",
+  "las heras": "Las Heras",
+  "lavalle": "Lavalle",
+  "penitentes": "Los Penitentes",
+  "los penitentes": "Los Penitentes",
+  "potrerillos": "Potrerillos",
+  "cacheuta": "Cacheuta",
+  "villavicencio": "Villavicencio"
+};
+
+function detectarZona(textoNorm){
+  for(let clave in ZONAS){
+    if(textoNorm.includes(clave)) return ZONAS[clave];
+  }
+  return null;
+}
+
+function responder(textoOriginal){
+  let t = normalizar(textoOriginal);
+  let zona = detectarZona(t);
+  let esVino = t.includes("vino") || t.includes("bodega") || t.includes("degustacion") || t.includes("degustar");
+  let esHospedaje = t.includes("hospedaje") || t.includes("hotel") || t.includes("cabaña") || t.includes("cabana") || t.includes("dormir") || t.includes("alojamiento");
+  let esPaisaje = t.includes("paisaje") || t.includes("montaña") || t.includes("montana") || t.includes("nieve") || t.includes("trekking");
+
+  // CASO 1: Vinos de cualquier zona - ESTE ES EL QUE FALLABA
+  if(esVino && zona){
+    return `¡Buenísimo! Para vinos en <b>${zona}</b> te recomiendo visitar bodegas con visita guiada y degustación. En ${zona} hay Malbec increíble. ¿Querés que te recomiende una bodega en particular de ${zona} o te cuento hospedaje por ahí cerca?`;
+  }
+  // CASO 2: Solo dijo la zona, ej: "Tunuyán no?" o "Rivadavia"
+  if(zona && t.length < 30){
+    return `Sí, ${zona} también lo tenemos. ¿Qué querés hacer en ${zona}? Escribime: vinos, hospedaje o paisajes de ${zona} y te cuento todo.`;
+  }
+  // CASO 3: Una en Vistalba / una en cualquier zona
+  if(t.includes("una en") && zona){
+    return `En ${zona} tengo una muy buena para vos. Es ideal para visitar hoy, con buena vista y degustación. ¿Querés que te pase el dato de vinos o de hospedaje en ${zona}?`;
+  }
+  if(esVino) return "Para vinos te recomiendo Maipú y Luján de Cuyo. Hay visitas guiadas y degustaciones. Decime de qué zona querés: Rivadavia, Tunuyán, Tupungato, San Rafael, etc.";
+  if(esHospedaje && zona) return `En ${zona} hay hospedaje muy lindo, cabañas y hoteles boutique. ¿Querés algo económico o algo más premium en ${zona}?`;
+  if(esHospedaje) return "Tengo hospedaje en Luján, Maipú, Valle de Uco y San Rafael. Decime la zona y te recomiendo.";
+  if(esPaisaje && zona) return `En ${zona} tenés paisajes espectaculares para fotos y trekking. ¿Querés que te arme un circuito de paisajes en ${zona}?`;
+  if(esPaisaje) return "Tenemos paisajes en Potrerillos, Cacheuta, Villavicencio y Valle de Uco. Decime cuál te gusta.";
+  if(t.includes("penitentes")) return "Los Penitentes es ideal para nieve y montaña. Te cuento todo sobre cómo llegar, qué llevar y dónde parar.";
+
+  return "Te entiendo. Escribime qué querés: vinos, hospedaje, paisajes o dónde ir. Y si es por zona, escribilo así: 'Vinos de Rivadavia', 'Vinos de Tunuyán', 'Una en Vistalba', etc.";
+}
+
+function enviar(){
+  let input = document.getElementById("input");
+  let texto = input.value.trim();
+  if(!texto) return;
+  let chat = document.getElementById("chat");
+  chat.innerHTML += `<div class="msg-user">${texto}</div>`;
+  chat.innerHTML += `<div>👍 Me sirvió 👎 No me sirvió</div>`;
+  chat.innerHTML += `<div class="msg-bot">${responder(texto)}</div>`;
+  input.value = "";
+  window.scrollTo(0, document.body.scrollHeight);
+}
+document.getElementById("input").addEventListener("keypress", function(e){ if(e.key==="Enter") enviar(); });
+</script>
 </body>
 </html>

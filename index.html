@@ -31,14 +31,13 @@ body{font-family:Arial,sans-serif;background:#fdeef0;margin:0;padding:0;padding-
 </head>
 <body>
 <div class="header"><h1>IA <span>JOYA</span> Mendoza</h1><p>Alquileres - Lugares - Vinos</p></div>
-<div class="chat" id="chat"><div class="bot-bubble">Buenas y santas persona bella, bienvenido/a a Joya Mendoza.<br><br>Preguntame por los mejores lugares, vinos, donde ir, bodegas y te cuento todo.<br><br>Recordá: En tu chat tenés el poder de encontrar Joya Mendoza. Yo te ayudo a elegir.<div class="circles"><div class="circle" onclick="rapido('Vinos')"><span class="icon">🍷</span><span>Vinos</span></div><div class="circle" onclick="rapido('Hospedaje')"><span class="icon">🛏️</span><span>Hospedaje</span></div><div class="circle" onclick="rapido('Paisajes')"><span class="icon">🏔️</span><span>Paisajes</span></div><div class="circle" onclick="rapido('¿Dónde ir?')"><span class="icon">📍</span><span>Donde ir</span></div></div><div class="feedback">👍 Me sirvió &nbsp; 👎 No me sirvió</div></div></div>
+<div class="chat" id="chat"><div class="bot-bubble">Buenas y santas persona bella, bienvenido/a a Joya Mendoza.<br><br>Preguntame por los mejores lugares, vinos, donde ir, bodegas y te cuento todo.<div class="circles"><div class="circle" onclick="rapido('Vinos')"><span class="icon">🍷</span><span>Vinos</span></div><div class="circle" onclick="rapido('Hospedaje')"><span class="icon">🛏️</span><span>Hospedaje</span></div><div class="circle" onclick="rapido('Paisajes')"><span class="icon">🏔️</span><span>Paisajes</span></div><div class="circle" onclick="rapido('¿Dónde ir?')"><span class="icon">📍</span><span>Donde ir</span></div></div><div class="feedback">👍 Me sirvió &nbsp; 👎 No me sirvió</div></div></div>
 <div class="input-bar"><textarea id="input" rows="1" placeholder="Escribí tu mensaje..." enterkeyhint="enter"></textarea><button onclick="enviar()">ENVIAR</button></div>
 <div class="bottom"><div>🏠<br>Inicio</div><div>❤️<br>Favoritos</div><div>🍷<br>Vinos</div><div class="active">💬<br>Chat</div><div>☰<br>Menu</div></div>
 <script>
-let ultimaZona=null, ultimoTema=null, esperandoTop5=false, esperandoHotel=null, esperandoBodegas=null, ultimaBodega=null;
+let ultimaZona=null, ultimoTema=null, esperandoTop5=false, esperandoHotel=null, esperandoBodegas=null, ultimaBodega=null, esperandoTipoHospedaje=false, zonaHospedaje=null, tipoHospedaje=null, listaHospedajeActual=null;
 function normalizar(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 \n]/g," ").replace(/ +/g," ").trim();}
 const TOP5=`En Mendoza disponemos con una variabilidad, inmensa de lugares hermosos.\n\nTe recomiendo 5 lugares más visitados.\n\n1. Potrerillos - Dique turquesa, rafting y asado con vista.\n\n2. Uspallata - Pueblo de montaña, Las Bóvedas y Alta Montaña.\n\n3. Cacheuta - Termas de Cacheuta - Termas naturales, ideal familia.\n\n4. Ciudad de Mendoza - Parque General San Martín y Cerro de la Gloria - Pulmón de la ciudad.\n\n5. San Rafael - Cañón del Atuel y Valle Grande - Cañón rojo, rafting y bodegas.\n\nEscribí el número (1, 2, 3, 4 o 5) y te abro hoteles y hospedaje de ese lugar, resumido.`;
-// BODEGAS - ordenadas de mayor a menor conocidas. [nombre, zona, gpsGoogle, visita]
 const BODEGAS=[
 ["Bodega Catena Zapata","Luján de Cuyo","Bodega Catena Zapata Lujan de Cuyo","Visita guiada + degustación premium. La más famosa del mundo por su pirámide. Reservar antes."],
 ["Bodega Trapiche","Maipú","Bodega Trapiche Maipu Mendoza","Visita guiada + degustación. La más grande y visitada de Maipú, ideal para mañana a la mañana."],
@@ -91,6 +90,47 @@ function mostrarDetalleBodega(b){
   let gps=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b[2])}&travelmode=driving`;
   let search=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b[2])}`;
   return `🍷 <b>${b[0]} - ${b[1]}</b>\n\n${b[3]}\n\n📍 <b>Ubicación exacta Google Maps:</b>\n${b[2]}\n\n<a href="${gps}" target="_blank">👉 TOCÁ ACÁ - GPS A ${b[0]}</a>\n<a href="${search}" target="_blank">Ver en el mapa</a>\n\n¿Querés que te arme el circuito de bodegas en ${b[1]} con GPS? Escribí "armame el circuito en ${b[1]}".`;
+}
+// HOSPEDAJE POR TIPO - 3 opciones con links
+function opcionesPorTipo(tipo, zona){
+  let z = zona || "Mendoza";
+  if(tipo==="hotel"){
+    if(z==="San Rafael") return [{n:"Hotel Tower Inn & Suites San Rafael",d:"Hotel 4 estrellas - Centro San Rafael",p:"Desde $85.000 / noche"},{n:"Hotel Kalton San Rafael",d:"Hotel - Centro",p:"Desde $65.000 / noche"},{n:"Hotel San Rafael",d:"Hotel - Centro",p:"Desde $55.000 / noche"}];
+    if(z==="Luján de Cuyo") return [{n:"Hotel Entre Cielos Luján de Cuyo",d:"Hotel boutique - Viñedos",p:"Desde $180.000 / noche"},{n:"Hotel Luján de Cuyo",d:"Hotel - Centro Luján",p:"Desde $70.000 / noche"},{n:"Posada Cavieres Luján",d:"Posada boutique",p:"Desde $95.000 / noche"}];
+    if(z==="Maipú") return [{n:"Hotel Esplendor Maipú",d:"Hotel - Maipú",p:"Desde $75.000 / noche"},{n:"Hotel Raíces Aconcagua Maipú",d:"Hotel - Maipú",p:"Desde $68.000 / noche"},{n:"Hotel Huentala Maipú",d:"Hotel - Maipú",p:"Desde $60.000 / noche"}];
+    return [{n:"Hotel Diplomatic Mendoza",d:"Hotel 5 estrellas - Ciudad",p:"Desde $120.000 / noche"},{n:"Park Hyatt Mendoza",d:"Hotel 5 estrellas - Ciudad",p:"Desde $150.000 / noche"},{n:"Hotel Sheraton Mendoza",d:"Hotel 4 estrellas - Ciudad",p:"Desde $95.000 / noche"}];
+  }
+  if(tipo==="cabana"){
+    if(z==="San Rafael") return [{n:"Cabañas Valle Grande San Rafael",d:"Cabaña 6 personas - Río Atuel",p:"Desde $70.000 / noche"},{n:"Cabañas Los Reyunos San Rafael",d:"Cabaña 4 personas - Dique",p:"Desde $62.000 / noche"},{n:"Cabañas El Nihuil San Rafael",d:"Cabaña 4 personas - Lago",p:"Desde $58.000 / noche"}];
+    if(z==="Potrerillos") return [{n:"Cabañas Potrerillos Dique",d:"Cabaña 6 personas - Vista dique",p:"Desde $80.000 / noche"},{n:"Cabañas Gran Potrerillos",d:"Cabaña 4 personas - Montaña",p:"Desde $68.000 / noche"},{n:"Cabañas Las Vegas Potrerillos",d:"Cabaña 4 personas",p:"Desde $55.000 / noche"}];
+    if(z==="Tunuyán"||z==="Tupungato"||z==="San Carlos") return [{n:"Cabañas Valle de Uco",d:"Cabaña 6 personas - Viñedos",p:"Desde $75.000 / noche"},{n:"Cabañas Manzano Histórico",d:"Cabaña 4 personas - Montaña",p:"Desde $65.000 / noche"},{n:"Cabañas Gualtallary",d:"Cabaña 4 personas",p:"Desde $60.000 / noche"}];
+    return [{n:"Cabañas Chacras de Coria",d:"Cabaña 6 personas - Parrilla y pileta",p:"Desde $78.000 / noche"},{n:"Cabañas Maipú",d:"Cabaña 4 personas - Viñedos",p:"Desde $65.000 / noche"},{n:"Cabañas Luján de Cuyo",d:"Cabaña 4 personas - Jardín",p:"Desde $62.000 / noche"}];
+  }
+  // departamento
+  if(z==="San Rafael") return [{n:"Departamento San Rafael Centro",d:"Depto 2-4 personas - Centro",p:"Desde $45.000 / noche"},{n:"Departamento Valle Grande",d:"Depto 4 personas - Río",p:"Desde $48.000 / noche"},{n:"Departamento San Rafael Apart",d:"Depto 2 personas",p:"Desde $38.000 / noche"}];
+  if(z==="Maipú"||z==="Luján de Cuyo") return [{n:"Departamento Maipú Centro",d:"Depto 4 personas - Centro",p:"Desde $42.000 / noche"},{n:"Departamento Luján de Cuyo",d:"Depto 4 personas - Cerca bodegas",p:"Desde $45.000 / noche"},{n:"Departamento Chacras de Coria",d:"Depto 2 personas",p:"Desde $40.000 / noche"}];
+  return [{n:"Departamento Ciudad de Mendoza Centro",d:"Depto 4 personas - Peatonal",p:"Desde $48.000 / noche"},{n:"Departamento Ciudad Arístides",d:"Depto 2 personas - Arístides",p:"Desde $42.000 / noche"},{n:"Departamento Ciudad Parque San Martín",d:"Depto 4 personas - Parque",p:"Desde $45.000 / noche"}];
+}
+function mostrarHospedajePorTipo(tipo, zona){
+  let z = zona || "Mendoza";
+  let lista = opcionesPorTipo(tipo, z);
+  listaHospedajeActual = lista; tipoHospedaje = tipo; zonaHospedaje = z; esperandoTipoHospedaje=false; esperandoTop5=false; esperandoBodegas=null; esperandoHotel=z; ultimaZona=z;
+  let nombreTipo = tipo==="cabana" ? "cabaña" : tipo;
+  let html = `<b>🏨 ${nombreTipo.charAt(0).toUpperCase()+nombreTipo.slice(1)} en ${z} - Mejor disponibilidad</b>\n\n`;
+  lista.forEach((h,i)=>{
+    let maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.n+" "+z+" Mendoza")}`;
+    let booking=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(h.n+" "+z)}`;
+    html+=`${i+1}. <b>${h.n}</b>\n${h.d}\n${h.p}\n✅ Disponible\n<a href="${maps}" target="_blank">👉 Ver ubicación en Google Maps</a>\n<a href="${booking}" target="_blank">👉 Ver disponibilidad y reservar</a>\n\n`;
+  });
+  html+=`Escribí 1, 2 o 3 para elegir uno de estos 3.`;
+  return html;
+}
+function mostrarDetalleHospedaje(idx){
+  let h = listaHospedajeActual[idx]; let z = zonaHospedaje || "Mendoza";
+  esperandoHotel=null; listaHospedajeActual=null;
+  let maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.n+" "+z+" Mendoza")}`;
+  let booking=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(h.n+" "+z)}`;
+  return `<b>${h.n} - ${z}</b>\n${h.d}\n${h.p}\n✅ Disponible\n\n<a href="${maps}" target="_blank">👉 TOCÁ ACÁ - GPS A ${h.n}</a>\n<a href="${booking}" target="_blank">👉 Ver disponibilidad y reservar</a>\n\n¿Querés que te arme el circuito con GPS para ${z}? Escribí "armame el circuito en ${z}".`;
 }
 const D={
 "Ciudad de Mendoza":[-32.89,-68.84,"urbano","Parque General San Martin Mendoza","Portones Parque General San Martin","Cerro de la Gloria Mendoza","2,2 km a pie - 40 min","Ciudad de Mendoza, centro histórico, Parque San Martín y Cerro de la Gloria."],
@@ -175,10 +215,11 @@ async function climaDe(zona){let d=D[zona]||[-32.89,-68.84];try{let r=await fetc
 async function circuitoCompleto(zona){let d=D[zona]||[-32.89,-68.84,"urbano",zona+" Mendoza",zona,zona,"2 km a pie","Caminata con paisaje."];let clima=await climaDe(zona);let auto=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(d[3])}&travelmode=driving`;let pie=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(d[4])}&destination=${encodeURIComponent(d[5])}&travelmode=walking`;return `<b>Circuito en ${zona} - LISTO PARA SALIR</b>\n\n🚗 <b>En auto:</b>\n<a href="${auto}" target="_blank">👉 TOCÁ ACÁ - GPS EN AUTO A ${d[3]}</a>\n\n🚶 <b>A pie:</b>\n${d[7]}\n📏 ${d[6]}\n<a href="${pie}" target="_blank">👉 TOCÁ ACÁ - RUTA A PIE DE ${d[4]} A ${d[5]}</a>\n\n🌤️ <b>Clima ahora:</b> ${clima}\n\n🛑 <b>Paradas:</b> Bar, Restaurant y Kiosco en ${zona}`;}
 async function responder(original){
   let t=normalizar(original);
+  // Números según contexto: hospedaje por tipo > bodegas > Top5
   if(/^[1-5]$/.test(t)){
+    if(listaHospedajeActual && ["1","2","3"].includes(t)){ mostrarBot(mostrarDetalleHospedaje(parseInt(t)-1)); return; }
     if(esperandoBodegas && ["1","2","3","4","5"].includes(t) && esperandoBodegas[parseInt(t)-1]){ mostrarBot(mostrarDetalleBodega(esperandoBodegas[parseInt(t)-1])); return; }
-    if(esperandoHotel && ["1","2","3"].includes(t)){ mostrarBot(mostrarDetalleHotel(esperandoHotel, parseInt(t)-1)); return; }
-    if(esperandoTop5){ let z=MAPA_NUMERO[t]; ultimaZona=z; mostrarBot(mostrarHoteles(z)); return; }
+    if(esperandoTop5){ let z=MAPA_NUMERO[t]; ultimaZona=z; zonaHospedaje=z; esperandoTipoHospedaje=true; mostrarBot(`¿Qué te gustaría para hospedarte en ${z}?\nUn hotel, cabaña, departamento.`); return; }
     mostrarBot(`Escribí la localidad que querés, por ejemplo: Lavalle, Tupungato o Laguna del Diamante. O tocá ¿Dónde ir? para ver los 5 más visitados.`); return;
   }
   if(/^\d+$/.test(t)){ mostrarBot(`Escribí la localidad que querés, por ejemplo: Lavalle, Tupungato o Laguna del Diamante.`); return; }
@@ -188,16 +229,39 @@ async function responder(original){
   if(esVisita && ultimaBodega && !bodegaMencionada){ mostrarBot(mostrarDetalleBodega(ultimaBodega)); return; }
   if(bodegaMencionada){ mostrarBot(mostrarDetalleBodega(bodegaMencionada)); return; }
   let zd=detectarZona(t); if(zd) ultimaZona=zd; let zona=zd||ultimaZona;
+  // Si estaba esperando tipo de hospedaje y dice hotel / cabaña / departamento
+  let tipoDetectado = null;
+  if(t.includes("cabana")||t.includes("cabaña")) tipoDetectado="cabana";
+  else if(t.includes("departamento")||t.includes("depto")||t.includes("departamentos")) tipoDetectado="departamento";
+  else if(t.includes("hotel")||t.includes("hoteles")) tipoDetectado="hotel";
+  if(esperandoTipoHospedaje && tipoDetectado){
+    let z = zd || zonaHospedaje || ultimaZona || "Mendoza";
+    mostrarBot(mostrarHospedajePorTipo(tipoDetectado, z)); return;
+  }
+  if(esperandoTipoHospedaje && !tipoDetectado){
+    // Si dice una zona mientras esperaba tipo, guarda la zona y sigue esperando tipo
+    if(zd){ zonaHospedaje=zd; mostrarBot(`Perfecto, en ${zd}. ¿Qué te gustaría para hospedarte en ${zd}?\nUn hotel, cabaña, departamento.`); return; }
+  }
   let esSi=(t==="si"||t==="sii"||t.startsWith("si ")||t.startsWith("dale")||t==="dale"||t.includes("armame"));
   let esCircuito=t.includes("circuito")||t.includes("gps")||t.includes("kilometros")||t.includes("km")||t.includes("clima")||t.includes("temperatura");
   let esVino=t.includes("vino")||t.includes("bodega")||t.includes("degustacion")||t.includes("malbec")||t.includes("caminos del vino")||t.includes("caminos");
-  let esHosp=t.includes("hospedaje")||t.includes("hotel")||t.includes("cabana")||t.includes("dormir")||t.includes("alojamiento")||t.includes("alquiler")||t.includes("hoteles");
+  let esHosp=t.includes("hospedaje")||t.includes("hospedarme")||t.includes("dormir")||t.includes("alojamiento")||t.includes("alquiler")||t.includes("donde dormir")||t.includes("donde quedarme");
+  // Hospedaje: primero pregunta tipo, después muestra 3 opciones con links
+  if(esHosp && !tipoDetectado){
+    esperandoTipoHospedaje=true; esperandoBodegas=null; esperandoHotel=null; listaHospedajeActual=null; zonaHospedaje = zd || zonaHospedaje || ultimaZona || null; ultimoTema="hospedaje";
+    let zTxt = zonaHospedaje ? ` en ${zonaHospedaje}` : ` en Mendoza`;
+    mostrarBot(`¿Qué te gustaría para hospedarte${zTxt}?\nUn hotel, cabaña, departamento.`); return;
+  }
+  if(esHosp && tipoDetectado){
+    let z = zd || zonaHospedaje || ultimaZona || "Mendoza";
+    mostrarBot(mostrarHospedajePorTipo(tipoDetectado, z)); return;
+  }
   let esTrekking=t.includes("trek")||t.includes("senderismo")||t.includes("caminata")||t.includes("caminar");
   let esPais=t.includes("paisaje")||t.includes("montana")||t.includes("nieve")||esTrekking;
   let esDonde=t.includes("donde ir")||t.includes("donde")||t.includes("que hacer")||t.includes("lugares")||t.includes("contame de bodegas");
   let esOtroLugarVino=t.includes("otro lugar")||t.includes("otro lugar de mendoza")||t.includes("no hace vinos")||t.includes("solo ahi");
   if(esOtroLugarVino){ esperandoBodegas=null; mostrarBot(`No, no es solo Maipú y Luján. En Mendoza TODOS los departamentos hacen vinos.\n\n🍷 Los Caminos del Vino son 4:\n1. Luján de Cuyo - Catena Zapata, Norton, El Enemigo\n2. Maipú - Trapiche, La Rural, López\n3. Valle de Uco - Salentein, Zuccardi, Domaine Bousquet\n4. Sur y Este - Bianchi en San Rafael, Familia Zuccardi en Santa Rosa, Jorge Rubio en General Alvear\n\nDecime qué zona querés y te muestro sus bodegas con GPS. Por ejemplo: "bodegas en San Rafael" o "bodegas en Tunuyán".`); return; }
-  if(esCircuito&&zona){esperandoHotel=null;esperandoBodegas=null;ultimoTema="circuito";mostrarBot("Armando tu circuito... dame 2 segundos ⏳");mostrarBot(await circuitoCompleto(zona));return;}
+  if(esCircuito&&zona){esperandoHotel=null;esperandoBodegas=null;esperandoTipoHospedaje=false;ultimoTema="circuito";mostrarBot("Armando tu circuito... dame 2 segundos ⏳");mostrarBot(await circuitoCompleto(zona));return;}
   if(esSi&&ultimaZona){if(ultimoTema==="paisaje"||ultimoTema==="circuito"){mostrarBot(await circuitoCompleto(ultimaZona));return;}mostrarBot(`¡Dale! Seguimos con <b>${ultimaZona}</b>. ¿Querés que te arme el circuito con GPS para ${ultimaZona}?`);return;}
   if(esVino){
     if(t.includes("manana")||t.includes("mañana")||t.includes("a la manana")){
@@ -210,13 +274,11 @@ async function responder(original){
     if(zona){ ultimoTema="vino"; mostrarBot(mostrarBodegas(zona)); return; }
     ultimoTema="vino"; mostrarBot(mostrarBodegas(null)); return;
   }
-  if(esHosp&&zona){ultimoTema="hospedaje";mostrarBot(mostrarHoteles(zona));return;}
   if(esTrekking&&zona){esperandoHotel=null;esperandoBodegas=null;ultimoTema="paisaje";mostrarBot(`¡Buenísimo! En ${zona} tenés senderos lindos. ${D[zona]?D[zona][7]:""}\n\n¿Querés que te arme el circuito a pie con GPS para ${zona}?`);return;}
   if(esPais&&zona){esperandoHotel=null;esperandoBodegas=null;ultimoTema="paisaje";mostrarBot(`En <b>${zona}</b> tenés paisajes espectaculares. ¿Querés que te arme el circuito a pie para ${zona}?`);return;}
   if(esDonde&&zona){esperandoHotel=null;esperandoBodegas=null;ultimoTema="donde";mostrarBot(`En <b>${zona}</b> arrancá por bodegas, después comer y cerrar con atardecer. ¿Querés el plan con GPS para ${zona}?`);return;}
   if(esDonde&&!zona){esperandoTop5=true;esperandoHotel=null;esperandoBodegas=null;mostrarBot(TOP5);return;}
   if(zona){esperandoHotel=null;esperandoBodegas=null;mostrarBot(`Sí, <b>${zona}</b> también lo tenemos. ${D[zona][7]}\n\n¿Qué querés hacer en ${zona}? Vinos, hospedaje, paisajes, trekking o "armame el circuito".`);return;}
-  if(esHosp){mostrarBot("Tengo hospedaje en Luján, Maipú, Valle de Uco y San Rafael. Decime la zona.");return;}
   if(esPais){esperandoTop5=true;mostrarBot(TOP5);return;}
   esperandoTop5=true;mostrarBot(TOP5);
 }

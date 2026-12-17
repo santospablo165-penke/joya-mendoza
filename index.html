@@ -37,6 +37,38 @@ body{font-family:Arial,sans-serif;background:#fdeef0;margin:0;padding:0;padding-
 <script>
 let ultimaZona=null, ultimoTema=null, esperandoTop5=false, esperandoHotel=null, esperandoBodegas=null, ultimaBodega=null, esperandoTipoHospedaje=false, zonaHospedaje=null, tipoHospedaje=null, listaHospedajeActual=null;
 function normalizar(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 \n]/g," ").replace(/ +/g," ").trim();}
+// DESCRIPCIONES 18 DEPARTAMENTOS - según imágenes de referencia
+const DESC_DEPTOS={
+"Ciudad de Mendoza":"<b>Ciudad de Mendoza:</b> «Capital internacional del vino, cultura y parques» (ideal si busca moverse a pie, gastronomía y vida nocturna).",
+"Luján de Cuyo":"<b>Luján de Cuyo:</b> «Tierra del Malbec y paisajes de precordillera» (el elegido para enoturismo de alta gama, Cacheuta y Potrerillos).",
+"Maipú":"<b>Maipú:</b> «Cuna del vino y el olivo» (perfecto para recorrer bodegas y olivícolas en bicicleta cerca de la ciudad).",
+"Las Heras":"<b>Las Heras:</b> «Somos la montaña» (marca turística oficial difundida en la FIT; puerta al Aconcagua, Uspallata y Villavicencio).",
+"Godoy Cruz":"<b>Godoy Cruz:</b> «Arte urbano, parques y gastronomía de cercanía» (base práctica y conectada entre Capital y los caminos del vino).",
+"Guaymallén":"<b>Guaymallén:</b> «Capital del espumante y polo cultural» (ideal para turismo cultural en el Espacio Le Parc y bodegas tradicionales).",
+"Lavalle":"<b>Lavalle:</b> «Cultura huarpe, desierto y turismo rural» (ideal si buscan turismo rural, Altos Limpios y Bosques Telteca).",
+"Tunuyán":"<b>Tunuyán:</b> «Qué bueno estar acá» (su marca turística oficial lanzada para la temporada 2026-2027, enfocada en el Manzano Histórico y naturaleza).",
+"Tupungato":"<b>Tupungato:</b> «Vinos de altura al pie del volcán» (elegido por sus vistas al Tupungato y rutas del vino panorámicas).",
+"San Carlos":"<b>San Carlos:</b> «Tradición, historia y naturaleza virgen» (ideal para visitar la Laguna del Diamante y pueblos tranquilos).",
+"San Rafael":"<b>San Rafael:</b> «Pasá nomás, Sanra te espera» (su eslogan turístico difundido; ideal para rafting en el Atuel, Valle Grande y bodegas).",
+"Malargüe":"<b>Malargüe:</b> «Aventura extrema, volcanes y nieve» (para viajes de exploración: Payunia, Caverna de las Brujas y Las Leñas).",
+"General Alvear":"<b>General Alvear:</b> «Naturaleza tranquila y turismo rural» (opción relajada de descanso, ríos y gastronomía criolla).",
+"San Martín":"<b>San Martín:</b> «Corazón vitivinícola del Este» (mayor productor de vino y legado sanmartiniano).",
+"Junín":"<b>Junín:</b> «El jardín de Mendoza» (paisajes rurales, tranquilidad y paseos en globo).",
+"Rivadavia":"<b>Rivadavia:</b> «Tierra de amigos, música y tradición» (ideal para festivales y turismo de cercanía).",
+"Santa Rosa":"<b>Santa Rosa:</b> «Naturaleza abierta y descanso en el secano» (porta de entrada a la Reserva Ñacuñán).",
+"La Paz":"<b>La Paz:</b> «El portal del Este mendocino» (parada histórica y tradicional en el ingreso a la provincia)."
+};
+function mostrarDepto(zona){
+  ultimaZona=zona; zonaHospedaje=zona; esperandoBodegas=null; esperandoHotel=null; listaHospedajeActual=null;
+  let desc = DESC_DEPTOS[zona] || "";
+  let hoteles=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("hoteles disponibles en "+zona+" Mendoza")}`;
+  let cabanas=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("cabañas en "+zona+" Mendoza")}`;
+  let deptos=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("departamentos alquiler temporario en "+zona+" Mendoza")}`;
+  let bookingHoteles=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent("Hoteles en "+zona+" Mendoza")}`;
+  let bookingCabanas=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent("Cabañas en "+zona+" Mendoza")}`;
+  let bookingDeptos=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent("Departamentos alquiler temporario en "+zona+" Mendoza")}`;
+  return `${desc}\n\n<a href="${hoteles}" target="_blank">👉 Hoteles disponibles en ${zona}</a>\n<a href="${bookingHoteles}" target="_blank">Ver hoteles y disponibilidad</a>\n\n<a href="${cabanas}" target="_blank">👉 Cabañas en ${zona}</a>\n<a href="${bookingCabanas}" target="_blank">Ver cabañas y disponibilidad</a>\n\n<a href="${deptos}" target="_blank">👉 Departamentos con alquiler temporario en ${zona}</a>\n<a href="${bookingDeptos}" target="_blank">Ver departamentos y disponibilidad</a>`;
+}
 const TOP5=`En Mendoza disponemos con una variabilidad, inmensa de lugares hermosos.\n\nTe recomiendo 5 lugares más visitados.\n\n1. Potrerillos - Dique turquesa, rafting y asado con vista.\n\n2. Uspallata - Pueblo de montaña, Las Bóvedas y Alta Montaña.\n\n3. Cacheuta - Termas de Cacheuta - Termas naturales, ideal familia.\n\n4. Ciudad de Mendoza - Parque General San Martín y Cerro de la Gloria - Pulmón de la ciudad.\n\n5. San Rafael - Cañón del Atuel y Valle Grande - Cañón rojo, rafting y bodegas.\n\nEscribí el número (1, 2, 3, 4 o 5) y te abro hoteles y hospedaje de ese lugar, resumido.`;
 const BODEGAS=[
 ["Bodega Catena Zapata","Luján de Cuyo","Bodega Catena Zapata Lujan de Cuyo","Visita guiada + degustación premium. La más famosa del mundo por su pirámide. Reservar antes."],
@@ -76,7 +108,6 @@ const BODEGAS=[
 ["Bodega Casa El Enemigo","Luján de Cuyo","Casa Vigil Chacras de Coria","Visita guiada + almuerzo. Casa Vigil, en Chacras de Coria."]
 ];
 function buscarBodega(t){for(let b of BODEGAS){if(t.includes(normalizar(b[0]).replace("bodega ",""))||t.includes(normalizar(b[0]))) return b;} return null;}
-function linkBodegasGoogle(zona){return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("bodegas "+(zona||"Mendoza"))}`;}
 function mostrarBodegas(zona){
   let lista = zona ? BODEGAS.filter(b=>b[1]===zona) : BODEGAS.slice(0,5);
   if(lista.length===0) lista = BODEGAS.filter(b=>b[1].includes(zona)||zona.includes(b[1])).slice(0,5);
@@ -108,7 +139,6 @@ function mostrarBodegaNoEncontrada(original){
 }
 function mostrarDetalleBodega(b){
   ultimaBodega=b; esperandoTop5=false; ultimaZona=b[1];
-  // NO se borra esperandoBodegas: así el 1, 2, 3, 4 o 5 sigue funcionando para las otras bodegas de la lista
   let gps=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b[2])}&travelmode=driving`;
   return `🍷 <b>${b[0]} - ${b[1]}</b>\n\n${b[3]}\n\nUbicación de la bodega mediante GPS verídica.\n<a href="${gps}" target="_blank">👉 TOCÁ ACÁ - GPS A ${b[0]}</a>`;
 }
@@ -305,7 +335,11 @@ async function responder(original){
   if(esPais&&zona){esperandoHotel=null;esperandoBodegas=null;ultimoTema="paisaje";mostrarBot(`En <b>${zona}</b> tenés paisajes espectaculares. ¿Querés que te arme el circuito a pie para ${zona}?`);return;}
   if(esDonde&&zona){esperandoHotel=null;esperandoBodegas=null;ultimoTema="donde";mostrarBot(`En <b>${zona}</b> arrancá por bodegas, después comer y cerrar con atardecer. ¿Querés el plan con GPS para ${zona}?`);return;}
   if(esDonde&&!zona){esperandoTop5=true;esperandoHotel=null;esperandoBodegas=null;mostrarBot(TOP5);return;}
-  if(zona){esperandoHotel=null;esperandoBodegas=null;mostrarBot(`Sí, <b>${zona}</b> también lo tenemos. ${D[zona][7]}\n\n¿Qué querés hacer en ${zona}? Vinos, hospedaje, paisajes, trekking o "armame el circuito".`);return;}
+  // SOLO DEPARTAMENTO: descripción de la imagen + 3 links. Sin el "¿Qué querés hacer...?"
+  if(zona){
+    if(DESC_DEPTOS[zona]){ mostrarBot(mostrarDepto(zona)); return; }
+    esperandoHotel=null; esperandoBodegas=null; mostrarBot(`<b>${zona}</b>. ${D[zona]?D[zona][7]:""}`); return;
+  }
   if(esPais){esperandoTop5=true;mostrarBot(TOP5);return;}
   esperandoTop5=true;mostrarBot(TOP5);
 }

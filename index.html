@@ -6,48 +6,45 @@
 <title>Joya Mendoza</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#fdecec;margin:0;padding:0}
-.top{padding:20px 16px 10px}
-.top h1{color:#3d0a2e;font-size:24px;margin:0;line-height:1.2}
-.top p{color:#5a243e;margin:8px 0 14px;font-size:14px;line-height:1.4}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chips button{background:#fff;border:1px solid #e8b4b8;color:#5a243e;padding:8px 12px;border-radius:20px;font-size:13px}
-.chat{max-width:600px;margin:0 auto;padding:0 12px 100px}
-.bot-bubble{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,0.06);color:#333;font-size:15px;line-height:1.5}
-.user-bubble{background:#e8b4b8;color:#3d0a2e;padding:10px 14px;border-radius:18px;text-align:right;margin:12px 0;margin-left:60px;font-size:15px}
+body{font-family:Arial,sans-serif;background:#fdeef0;margin:0;padding:0;padding-bottom:90px}
+.header{background:#6d0f2a;color:#fff;padding:16px;text-align:center;border-bottom-left-radius:18px;border-bottom-right-radius:18px}
+.header h1{margin:0;font-size:22px;letter-spacing:1px}
+.header h1 span{font-weight:300}
+.header p{margin:4px 0 0;font-size:13px;opacity:.9}
+.chat{padding:14px}
+.bot-bubble{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);color:#333;font-size:15px;line-height:1.5}
 .bot-bubble b{color:#3d0a2e}
-.opt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.opt button{background:#fff;border:1px solid #e8b4b8;color:#5a243e;padding:8px 12px;border-radius:20px;font-size:13px}
-.feedback{font-size:13px;color:#888;margin-top:8px}
-.feedback span{cursor:pointer}
-.input-bar{position:fixed;bottom:0;left:0;right:0;background:#fdecec;padding:10px;display:flex;gap:8px;align-items:center}
-.input-bar input{flex:1;padding:12px 16px;border-radius:25px;border:1px solid #ddd;outline:none;font-size:15px}
-.input-bar button{background:#6d0f2a;color:#fff;border:none;width:44px;height:44px;border-radius:50%;font-size:18px}
+.user-bubble{background:#e8b4b8;color:#3d0a2e;padding:10px 14px;border-radius:18px;text-align:right;margin:12px 0;margin-left:60px;font-size:15px}
+.circles{display:flex;justify-content:space-between;gap:8px;margin-top:14px;text-align:center}
+.circle{flex:1;background:#fff;border-radius:14px;padding:10px 2px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.circle .icon{font-size:24px;display:block}
+.circle span{font-size:12px;color:#5a243e}
+.feedback{font-size:13px;color:#888;margin-top:10px}
+.input-bar{position:fixed;bottom:55px;left:0;right:0;background:#fdeef0;padding:10px;display:flex;gap:8px;align-items:center}
+.input-bar input{flex:1;padding:12px 16px;border-radius:25px;border:1px solid #ddd;outline:none;font-size:15px;background:#fff}
+.input-bar button{background:#6d0f2a;color:#fff;border:none;padding:12px 16px;border-radius:25px;font-weight:bold}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #eee;font-size:12px;color:#666;text-align:center}
+.bottom div{cursor:pointer}
+.bottom .active{color:#6d0f2a;font-weight:bold}
 </style>
 </head>
 <body>
 
-<div class="top">
-  <h1>¡Conocé Mendoza<br>desde la ruta!</h1>
-  <p>Descubrí bodegas, paisajes, historia y lugares de Mendoza. Preguntá por circuitos, vinos, hospedaje o dónde ir.</p>
-  <div class="chips">
-    <button onclick="rapido('Bodega López')">Bodega López</button>
-    <button onclick="rapido('Trapiche')">Trapiche</button>
-    <button onclick="rapido('Trivento')">Trivento</button>
-    <button onclick="rapido('Los Penitentes')">Los Penitentes</button>
-  </div>
+<div class="header">
+  <h1>IA <span>JOYA</span> Mendoza</h1>
+  <p>Alquileres - Lugares - Vinos</p>
 </div>
 
 <div class="chat" id="chat">
   <div class="bot-bubble">
-    Hola! Soy Joya Mendoza. Escribime qué querés: vinos, hospedaje, paisajes o dónde ir. Por ejemplo: "Vinos de Rivadavia" o "Una en Vistalba".
-    <div class="opt">
-      <button onclick="rapido('Vinos')">🍷 Vinos</button>
-      <button onclick="rapido('Hospedaje')">🏨 Hospedaje</button>
-      <button onclick="rapido('Paisajes')">🏔️ Paisajes</button>
-      <button onclick="rapido('Los Penitentes')">❄️ Los Penitentes</button>
-      <button onclick="rapido('Los Reyunos')">🌊 Los Reyunos</button>
-      <button onclick="rapido('¿Dónde ir?')">📍 ¿Dónde ir?</button>
+    Buenas y santas persona bella, bienvenido/a a Joya Mendoza.<br><br>
+    Preguntame por los mejores lugares, vinos, donde ir, bodegas y te cuento todo.<br><br>
+    Recordá: En tu chat tenés el poder de encontrar Joya Mendoza. Yo te ayudo a elegir.
+    <div class="circles">
+      <div class="circle" onclick="rapido('Vinos')"><span class="icon">🍷</span><span>Vinos</span></div>
+      <div class="circle" onclick="rapido('Hospedaje')"><span class="icon">🛏️</span><span>Hospedaje</span></div>
+      <div class="circle" onclick="rapido('Paisajes')"><span class="icon">🏔️</span><span>Paisajes</span></div>
+      <div class="circle" onclick="rapido('¿Dónde ir?')"><span class="icon">📍</span><span>Donde ir</span></div>
     </div>
     <div class="feedback">👍 Me sirvió &nbsp; 👎 No me sirvió</div>
   </div>
@@ -55,7 +52,15 @@ body{font-family:Arial,sans-serif;background:#fdecec;margin:0;padding:0}
 
 <div class="input-bar">
   <input id="input" placeholder="Escribí tu mensaje..." />
-  <button onclick="enviar()">➤</button>
+  <button onclick="enviar()">ENVIAR</button>
+</div>
+
+<div class="bottom">
+  <div>🏠<br>Inicio</div>
+  <div>❤️<br>Favoritos</div>
+  <div>🍷<br>Vinos</div>
+  <div class="active">💬<br>Chat</div>
+  <div>☰<br>Menu</div>
 </div>
 
 <script>
@@ -96,17 +101,19 @@ function responder(original){
   let t = normalizar(original);
   let zona = detectarZona(t);
   let esVino = t.includes("vino") || t.includes("bodega") || t.includes("degustacion") || t.includes("degustar") || t.includes("malbec");
-  let esHosp = t.includes("hospedaje") || t.includes("hotel") || t.includes("cabana") || t.includes("cabaña") || t.includes("dormir") || t.includes("alojamiento");
-  let esPais = t.includes("paisaje") || t.includes("montana") || t.includes("montaña") || t.includes("nieve") || t.includes("trekking");
+  let esHosp = t.includes("hospedaje") || t.includes("hotel") || t.includes("cabana") || t.includes("dormir") || t.includes("alojamiento") || t.includes("alquiler");
+  let esPais = t.includes("paisaje") || t.includes("montana") || t.includes("nieve") || t.includes("trekking");
+  let esDonde = t.includes("donde ir") || t.includes("donde") || t.includes("que hacer") || t.includes("lugares");
 
   if(esVino && zona) return `¡Buenísimo! Para vinos en <b>${zona}</b> te recomiendo visitar bodegas con visita guiada y degustación. En ${zona} hay Malbec increíble. ¿Querés que te recomiende una bodega en particular de ${zona} o te cuento hospedaje por ahí cerca?`;
   if(t.includes("una en") && zona) return `En <b>${zona}</b> tengo una muy buena para vos. Ideal para visitar hoy, con buena vista y degustación. ¿Querés que te pase el dato de vinos o de hospedaje en ${zona}?`;
-  if(zona && t.length < 30 && !esHosp && !esPais) return `Sí, <b>${zona}</b> también lo tenemos. ¿Qué querés hacer en ${zona}? Escribime: vinos, hospedaje o paisajes de ${zona} y te cuento todo.`;
+  if(zona && t.length < 30 && !esHosp && !esPais && !esDonde) return `Sí, <b>${zona}</b> también lo tenemos. ¿Qué querés hacer en ${zona}? Escribime: vinos, hospedaje o paisajes de ${zona} y te cuento todo.`;
   if(esVino) return "Para vinos te recomiendo Maipú y Luján de Cuyo. Hay visitas guiadas y degustaciones. Decime de qué zona querés: Rivadavia, Tunuyán, Tupungato, San Rafael, etc.";
   if(esHosp && zona) return `En <b>${zona}</b> hay hospedaje muy lindo, cabañas y hoteles boutique. ¿Querés algo económico o algo más premium en ${zona}?`;
-  if(esHosp) return "Tengo hospedaje en Luján, Maipú, Valle de Uco y San Rafael. Decime la zona y te recomiendo.";
+  if(esHosp) return "Tengo hospedaje y alquileres en Luján, Maipú, Valle de Uco y San Rafael. Decime la zona y te recomiendo.";
   if(esPais && zona) return `En <b>${zona}</b> tenés paisajes espectaculares para fotos y trekking. ¿Querés que te arme un circuito de paisajes en ${zona}?`;
   if(esPais) return "Tenemos paisajes en Potrerillos, Cacheuta, Villavicencio y Valle de Uco. Decime cuál te gusta.";
+  if(esDonde && zona) return `En <b>${zona}</b> te recomiendo arrancar por bodegas, después un buen lugar para comer y cerrar con un atardecer. ¿Querés que te arme el plan completo para ${zona}?`;
   if(t.includes("penitentes")) return "Los Penitentes es ideal para nieve y montaña. Te cuento todo sobre cómo llegar, qué llevar y dónde parar.";
   if(t.includes("reyunos")) return "Los Reyunos es ideal para pasar el día, hay lago, catamarán y asado. ¿Querés que te arme el plan para Los Reyunos?";
   if(t.includes("lopez")) return "Bodega López es una clásica de Maipú, con historia y muy buena degustación. ¿Querés que te cuente horarios y cómo llegar?";

@@ -58,16 +58,113 @@ const DESC_DEPTOS={
 "Santa Rosa":"<b>Santa Rosa:</b> «Naturaleza abierta y descanso en el secano» (porta de entrada a la Reserva Ñacuñán).",
 "La Paz":"<b>La Paz:</b> «El portal del Este mendocino» (parada histórica y tradicional en el ingreso a la provincia)."
 };
-// NUEVO: búsqueda en Google para bodega/lugar que NO está en el top - no repite el top
+// Localidad de bodegas que NO están en el top, para buscar cercanas con tour
+const LOCALIDAD_BODEGA={
+"luigi bosca":"Luján de Cuyo",
+"trivento":"Maipú",
+"rutini":"Maipú",
+"lagarde":"Luján de Cuyo",
+"alta vista":"Luján de Cuyo",
+"belasco de baquedano":"Luján de Cuyo",
+"kaiken":"Luján de Cuyo",
+"ojo de agua":"Luján de Cuyo",
+"foster":"Luján de Cuyo",
+"escuchame":"Luján de Cuyo",
+"renacer":"Luján de Cuyo",
+"piedra negra":"Luján de Cuyo",
+"vins":"Luján de Cuyo",
+"linda":"Luján de Cuyo",
+"doña paula":"Luján de Cuyo",
+"santa julia":"Maipú",
+"familia schroeder":"Maipú",
+"tempus":"Maipú",
+"caro":"Maipú",
+"laur":"Maipú",
+"zuccardi":"Maipú",
+"viniterra":"Maipú",
+"finca la anita":"Maipú",
+"hinojosa":"Maipú",
+"altaluvia":"Tupungato",
+"salentein":"Tunuyán",
+"gimenez riili":"Tunuyán",
+"atamisque":"Tunuyán",
+"la celia":"San Carlos",
+"zuccardi piedra infinita":"San Carlos",
+"bianchi":"San Rafael",
+"la abeja":"San Rafael",
+"suter":"San Rafael",
+"goyenechea":"San Rafael",
+"faraon":"General Alvear",
+"jorge rubio":"General Alvear",
+"sinfin":"Junín",
+"las canas":"Rivadavia",
+"familia zuccardi":"Santa Rosa",
+"los toneles":"Guaymallén",
+"domaine bousquet":"Tupungato",
+"andina":"Tupungato",
+"sophenia":"Tupungato"
+};
+function localidadDeBodega(nombreNormalizado){
+  for(let k in LOCALIDAD_BODEGA){ if(nombreNormalizado.includes(k)) return LOCALIDAD_BODEGA[k]; }
+  return ultimaZona || zonaHospedaje || "Luján de Cuyo";
+}
+// 3 hospedajes más usados por turistas cerca de esa bodega / localidad
+function hospedajesCercaDe(nombre, localidad){
+  let base = [];
+  if(localidad==="Luján de Cuyo") base=[
+    {n:"Hotel Entre Cielos Luján de Cuyo",d:"Hotel boutique - Viñedos, el más buscado en Luján"},
+    {n:"Posada Cavieres Luján de Cuyo",d:"Posada boutique - Chacras de Coria"},
+    {n:"Hotel Luján de Cuyo",d:"Hotel - Centro Luján, cerca de bodegas"}];
+  else if(localidad==="Maipú") base=[
+    {n:"Hotel Esplendor Maipú",d:"Hotel - Maipú, cerca de bodegas"},
+    {n:"Hotel Raíces Aconcagua Maipú",d:"Hotel - Maipú"},
+    {n:"Cabañas Maipú",d:"Cabañas 4 personas - Viñedos"}];
+  else if(localidad==="San Rafael") base=[
+    {n:"Hotel Tower Inn & Suites San Rafael",d:"Hotel 4 estrellas - Centro"},
+    {n:"Cabañas Valle Grande San Rafael",d:"Cabañas 6 personas - Río Atuel"},
+    {n:"Hotel Kalton San Rafael",d:"Hotel - Centro"}];
+  else if(localidad==="Tunuyán"||localidad==="Tupungato"||localidad==="San Carlos") base=[
+    {n:"Cabañas Valle de Uco",d:"Cabañas 6 personas - Viñedos"},
+    {n:"Hotel Valle de Uco Tunuyán",d:"Hotel - Valle de Uco"},
+    {n:"Cabañas Manzano Histórico",d:"Cabañas 4 personas - Montaña"}];
+  else base=[
+    {n:"Hotel Diplomatic Mendoza",d:"Hotel 5 estrellas - Ciudad"},
+    {n:"Departamento Ciudad de Mendoza Centro",d:"Depto 4 personas - Peatonal"},
+    {n:"Cabañas Chacras de Coria",d:"Cabañas 6 personas - Parrilla y pileta"}];
+  let html=`\n\n<b>Cerca de ${nombre} dispones de estos hospedajes:</b>\n\n`;
+  base.forEach((h,i)=>{
+    let maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.n+" "+localidad+" Mendoza")}`;
+    let booking=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(h.n+" "+localidad)}`;
+    html+=`${i+1}. <b>${h.n}</b>\n${h.d}\n<a href="${maps}" target="_blank">👉 Ver en Google Maps</a>\n<a href="${booking}" target="_blank">👉 Ver disponibilidad y reservar</a>\n\n`;
+  });
+  return html;
+}
+// 3 bodegas cercanas CON TOUR en la misma localidad, con GPS y página
+function bodegasCercanasConTour(nombre, localidad){
+  let lista = BODEGAS.filter(b=>b[1]===localidad).slice(0,3);
+  if(lista.length===0) lista = BODEGAS.slice(0,3);
+  esperandoBodegas = lista;
+  let html=`\n<b>Si no hay tour en ${nombre}, en ${localidad} tenés estas 3 con tour disponible:</b>\n\n`;
+  lista.forEach((b,i)=>{
+    let gps=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b[2])}&travelmode=driving`;
+    let pagina=`https://www.google.com/search?q=${encodeURIComponent(b[0]+" "+b[1]+" Mendoza tour visita guiada")}`;
+    html+=`${i+1}. <b>${b[0]}</b> - ${b[1]}\n${b[3]}\n<a href="${gps}" target="_blank">👉 GPS a ${b[0]}</a>\n<a href="${pagina}" target="_blank">👉 Página de ${b[0]}</a>\n\n`;
+  });
+  html+=`Escribí 1, 2 o 3 para abrir el GPS de esa bodega.`;
+  return html;
+}
+// NUEVO: bodega fuera del top -> Google + 3 hospedajes + 3 bodegas cercanas con tour. Sin preguntar.
 function mostrarBusquedaGoogle(nombreOriginal){
   let nombre = capitalizar(normalizar(nombreOriginal).replace(/^(quiero ir a|ir a|como llego a|como llegar a|donde queda|bodega|visitar|conocer)\s+/,""));
   if(!nombre) nombre = capitalizar(normalizar(nombreOriginal));
+  let nombreNorm = normalizar(nombre);
+  let localidad = localidadDeBodega(nombreNorm);
   let query = nombre + " Mendoza";
   let maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   let gps=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}&travelmode=driving`;
   let google=`https://www.google.com/search?q=${encodeURIComponent(query)}`;
-  esperandoBodegas=null; esperandoTop5=false; esperandoHotel=null;
-  return `Perfecto, <b>${nombre}</b> te lo busco 👌\n\nNo está en mi top guardado, pero acá tenés la ubicación verídica de Google:\n\n<a href="${gps}" target="_blank">👉 TOCÁ ACÁ - GPS A ${nombre}</a>\n<a href="${maps}" target="_blank">👉 Ver ${nombre} en Google Maps</a>\n<a href="${google}" target="_blank">👉 Ver info, horarios y reseñas de ${nombre}</a>\n\n¿Querés que te busque hospedaje cerca de ${nombre}? Escribí "hospedaje cerca de ${nombre}".`;
+  esperandoTop5=false; esperandoHotel=null; ultimaZona=localidad;
+  return `Perfecto, <b>${nombre}</b> te lo busco 👌\n\nNo está en mi top guardado, pero acá tenés la ubicación verídica de Google:\n\n<a href="${gps}" target="_blank">👉 TOCÁ ACÁ - GPS A ${nombre}</a>\n<a href="${maps}" target="_blank">👉 Ver ${nombre} en Google Maps</a>\n<a href="${google}" target="_blank">👉 Ver info, horarios y reseñas de ${nombre}</a>${hospedajesCercaDe(nombre, localidad)}${bodegasCercanasConTour(nombre, localidad)}`;
 }
 function mostrarDepto(zona){
   ultimaZona=zona; zonaHospedaje=zona; esperandoBodegas=null; esperandoHotel=null; listaHospedajeActual=null;
@@ -282,7 +379,6 @@ async function responder(original){
   esperandoTop5=false;
   let esDondeIr = t.includes("donde ir") || t.includes("a donde ir") || t.includes("donde puedo ir") || t.includes("no se a donde ir") || t.includes("no se donde ir") || t.includes("otro lugar") && (t.includes("recomienda")||t.includes("recomendas")||t.includes("recomiendas")) || t.includes("algun otro lugar") || t.includes("algun lugar");
   if(esDondeIr){ mostrarDondeIr(); return; }
-  // CORREGIDO: "Quiero ir a X" / "Bodega X" que NO está en el top -> búsqueda Google, no repetir top
   let matchIr = t.match(/(?:quiero ir a|ir a|como llego a|como llegar a|donde queda|visitar|conocer)\s+(.+)/);
   let matchBodega = t.match(/(?:bodega)\s+(.+)/);
   let nombreBuscado = null;
@@ -295,7 +391,6 @@ async function responder(original){
       let zonaEncontrada = detectarZona(t);
       if(bodegaEncontrada){ mostrarBot(mostrarDetalleBodega(bodegaEncontrada)); return; }
       if(zonaEncontrada && t===normalizar(zonaEncontrada)){ mostrarBot(mostrarDepto(zonaEncontrada)); return; }
-      // No está en top ni en zonas -> Google, sin repetir top
       mostrarBot(mostrarBusquedaGoogle(nombreBuscado)); return;
     }
   }
@@ -303,6 +398,17 @@ async function responder(original){
   let esVisita = t.includes("visita guiada") || t.includes("visita") || t.includes("a ver la visita") || t.includes("tour");
   if(esVisita && ultimaBodega && !bodegaMencionada){ mostrarBot(mostrarDetalleBodega(ultimaBodega)); return; }
   if(bodegaMencionada){ mostrarBot(mostrarDetalleBodega(bodegaMencionada)); return; }
+  // Si escribe solo el nombre de una bodega fuera del top, ej: "Luigi bosca" -> Google + hospedajes + cercanas con tour
+  if(t.length>=3 && !t.includes("hola") && !t.includes("gracias") && !t.includes("vino") && !t.includes("bodega")){
+    let zonaSola = detectarZona(t);
+    if(!zonaSola){
+      // Es un nombre propio / lugar desconocido -> tratarlo como bodega/lugar fuera del top
+      let esFraseComun = ["donde ir","que hacer","donde dormir","donde quedarme","como llego","quiero ir"].some(f=>t.includes(f));
+      if(!esFraseComun && t.split(" ").length<=4){
+        mostrarBot(mostrarBusquedaGoogle(original)); return;
+      }
+    }
+  }
   let zd=detectarZona(t); if(zd) ultimaZona=zd; let zona=zd||ultimaZona;
   let tipoDetectado = null;
   if(t.includes("cabana")||t.includes("cabaña")) tipoDetectado="cabana";
@@ -322,7 +428,6 @@ async function responder(original){
   let esCercaAlquiler = t.includes("cerca de donde")||t.includes("cerca de mi alquiler")||t.includes("cerca de donde voy a alquilar")||t.includes("cerca de donde alquilo")||t.includes("cerca de donde me hospedo")||t.includes("cerca de mi hospedaje");
   if(esCercaAlquiler && esVino){ mostrarBot(mostrarBodegasCerca(zonaHospedaje || ultimaZona)); return; }
   if(esCercaAlquiler){ mostrarBot(mostrarBodegasCerca(zonaHospedaje || ultimaZona)); return; }
-  // CORREGIDO: si dice "bodega X" que no está en la lista, Google, no top repetido
   if(t.includes("bodega") && !bodegaMencionada){
     mostrarBot(mostrarBusquedaGoogle(original)); return;
   }
@@ -362,7 +467,6 @@ async function responder(original){
     esperandoHotel=null; esperandoBodegas=null; mostrarBot(`<b>${zona}</b>. ${D[zona]?D[zona][7]:""}`); return;
   }
   if(esPais){esperandoTop5=true;mostrarBot(TOP5);return;}
-  // CORREGIDO: fallback ya NO repite el top. Si escribe un nombre/lugar desconocido, lo busca en Google
   if(t.length>=3 && !t.includes("hola") && !t.includes("buenas") && !t.includes("gracias")){
     mostrarBot(mostrarBusquedaGoogle(original)); return;
   }

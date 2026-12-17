@@ -27,33 +27,86 @@ body{font-family:Arial,sans-serif;background:#fdeef0;margin:0;padding:0;padding-
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #eee;font-size:12px;color:#666;text-align:center}
 .bottom div{cursor:pointer}
 .bottom .active{color:#6d0f2a;font-weight:bold}
-.hotel{border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0}
 </style>
 </head>
 <body>
 <div class="header"><h1>IA <span>JOYA</span> Mendoza</h1><p>Alquileres - Lugares - Vinos</p></div>
-<div class="chat" id="chat"><div class="bot-bubble">Buenas y santas persona bella, bienvenido/a a Joya Mendoza.<br><br>Preguntame por los mejores lugares, vinos, donde ir, bodegas y te cuento todo.<br><br>Recordá: En tu chat tenés el poder de encontrar Joya Mendoza. Yo te ayudo a elegir.<div class="circles"><div class="circle" onclick="rapido('Vinos')"><span class="icon">🍷</span><span>Vinos</span></div><div class="circle" onclick="rapido('Hospedaje')"><span class="icon">🛏️</span><span>Hospedaje</span></div><div class="circle" onclick="rapido('Paisajes')"><span class="icon">🏔️</span><span>Paisajes</span></div><div class="circle" onclick="rapido('¿Dónde ir?')"><span class="icon">📍</span><span>Donde ir</span></div></div><div class="feedback">👍 Me sirvió &nbsp; 👎 No me sirvió</div></div></div>
+<div class="chat" id="chat"><div class="bot-bubble">Buenas y santas persona bella, bienvenido/a a Joya Mendoza.\n\nPreguntame por los mejores lugares, vinos, donde ir, bodegas y te cuento todo.\n\nRecordá: En tu chat tenés el poder de encontrar Joya Mendoza. Yo te ayudo a elegir.<div class="circles"><div class="circle" onclick="rapido('Vinos')"><span class="icon">🍷</span><span>Vinos</span></div><div class="circle" onclick="rapido('Hospedaje')"><span class="icon">🛏️</span><span>Hospedaje</span></div><div class="circle" onclick="rapido('Paisajes')"><span class="icon">🏔️</span><span>Paisajes</span></div><div class="circle" onclick="rapido('¿Dónde ir?')"><span class="icon">📍</span><span>Donde ir</span></div></div><div class="feedback">👍 Me sirvió &nbsp; 👎 No me sirvió</div></div></div>
 <div class="input-bar"><textarea id="input" rows="1" placeholder="Escribí tu mensaje..." enterkeyhint="enter"></textarea><button onclick="enviar()">ENVIAR</button></div>
 <div class="bottom"><div>🏠<br>Inicio</div><div>❤️<br>Favoritos</div><div>🍷<br>Vinos</div><div class="active">💬<br>Chat</div><div>☰<br>Menu</div></div>
 <script>
-let ultimaZona=null, ultimoTema=null, esperandoTop5=false, esperandoHotel=null, hotelActual=null;
+let ultimaZona=null, ultimoTema=null, esperandoTop5=false, esperandoHotel=null, esperandoBodegas=null, ultimaBodega=null;
 function normalizar(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 \n]/g," ").replace(/ +/g," ").trim();}
 const TOP5=`En Mendoza disponemos con una variabilidad, inmensa de lugares hermosos.\n\nTe recomiendo 5 lugares más visitados.\n\n1. Potrerillos - Dique turquesa, rafting y asado con vista.\n\n2. Uspallata - Pueblo de montaña, Las Bóvedas y Alta Montaña.\n\n3. Cacheuta - Termas de Cacheuta - Termas naturales, ideal familia.\n\n4. Ciudad de Mendoza - Parque General San Martín y Cerro de la Gloria - Pulmón de la ciudad.\n\n5. San Rafael - Cañón del Atuel y Valle Grande - Cañón rojo, rafting y bodegas.\n\nEscribí el número (1, 2, 3, 4 o 5) y te abro hoteles y hospedaje de ese lugar, resumido.`;
+// BODEGAS - ordenadas de mayor a menor conocidas. [nombre, zona, gpsGoogle, visita]
+const BODEGAS=[
+["Bodega Catena Zapata","Luján de Cuyo","Bodega Catena Zapata Lujan de Cuyo","Visita guiada + degustación premium. La más famosa del mundo por su pirámide. Reservar antes."],
+["Bodega Trapiche","Maipú","Bodega Trapiche Maipu Mendoza","Visita guiada + degustación. La más grande y visitada de Maipú, ideal para mañana a la mañana."],
+["Bodega Norton","Luján de Cuyo","Bodega Norton Lujan de Cuyo","Visita guiada + degustación. Histórica de Luján, jardines y restaurante."],
+["Bodega Zuccardi Valle de Uco","San Carlos","Bodega Zuccardi Piedra Infinita San Carlos","Visita guiada + degustación. Elegida mejor bodega del mundo varias veces, en Paraje Altamira."],
+["Bodega Salentein","Tunuyán","Bodega Salentein Tunuyan","Visita guiada + degustación + arte. Catedral del vino en Valle de Uco."],
+["Bodega Bianchi","San Rafael","Bodega Bianchi San Rafael Mendoza","Visita guiada + degustación. La más famosa del Sur, en San Rafael. Ideal familia, con tour y champagne."],
+["Bodega La Rural","Maipú","Bodega La Rural Maipu Museo del Vino","Visita guiada + Museo del Vino. Clásica de Maipú, ideal mañana."],
+["Bodega López","Maipú","Bodega Lopez Maipu Mendoza","Visita guiada + degustación. Histórica familiar de Maipú."],
+["El Enemigo","Luján de Cuyo","Bodega El Enemigo Chacras de Coria","Visita guiada + degustación. De Alejandro Vigil, en Chacras de Coria, muy buscada."],
+["Bodega Achával Ferrer","Luján de Cuyo","Bodega Achaval Ferrer Lujan de Cuyo","Visita guiada + degustación premium. Malbec de altura, en Perdriel."],
+["Bodega Pulenta Estate","Luján de Cuyo","Bodega Pulenta Estate Agrelo","Visita guiada + degustación. En Agrelo, Luján, vinos de familia."],
+["Bodega Mendel","Luján de Cuyo","Bodega Mendel Lujan de Cuyo","Visita guiada + degustación. En Mayor Drummond, Luján."],
+["Bodega Chandon","Luján de Cuyo","Bodega Chandon Lujan de Cuyo","Visita guiada + degustación de espumantes. En Agrelo."],
+["Bodega Navarro Correas","Luján de Cuyo","Bodega Navarro Correas Agrelo","Visita guiada + degustación. En Agrelo, Luján."],
+["Bodega Vistalba","Luján de Cuyo","Bodega Vistalba Lujan de Cuyo","Visita guiada + degustación. En Vistalba, Luján."],
+["Bodega Séptima","Luján de Cuyo","Bodega Septima Agrelo","Visita guiada + degustación. En Agrelo, Luján."],
+["Bodega Los Toneles","Guaymallén","Bodega Los Toneles Guaymallen","Visita guiada + degustación + restaurante. En Guaymallén, cerca de Ciudad."],
+["Bodega Tapiz","Maipú","Bodega Tapiz Maipu","Visita guiada + degustación. En Coquimbito, Maipú."],
+["Bodega Tempus Alba","Maipú","Bodega Tempus Alba Maipu","Visita guiada + degustación. En Coquimbito, Maipú."],
+["Familia Zuccardi Santa Rosa","Santa Rosa","Bodega Familia Zuccardi Santa Rosa Mendoza","Visita guiada + degustación. En Santa Rosa, Este."],
+["Bodega La Abeja","San Rafael","Bodega La Abeja San Rafael","Visita guiada + degustación. La bodega más antigua de San Rafael, 1883."],
+["Bodega Suter","San Rafael","Bodega Suter San Rafael","Visita guiada + degustación. Histórica de San Rafael."],
+["Bodega Goyenechea","San Rafael","Bodega Goyenechea Villa Atuel San Rafael","Visita guiada + degustación. En Villa Atuel, San Rafael."],
+["Bodega Domaine Bousquet","Tupungato","Bodega Domaine Bousquet Tupungato","Visita guiada + degustación orgánica. En Gualtallary, Tupungato."],
+["Bodega Andina","Tupungato","Bodega Andina Tupungato","Visita guiada + degustación. En Tupungato, Valle de Uco."],
+["Finca Sophenia","Tupungato","Finca Sophenia Tupungato","Visita guiada + degustación. En Gualtallary, Tupungato."],
+["Bodega Giménez Riili","Tunuyán","Bodega Gimenez Riili Tunuyan","Visita guiada + degustación. En Los Chacayes, Tunuyán."],
+["Bodega Atamisque","Tunuyán","Bodega Atamisque Tunuyan","Visita guiada + degustación. En Los Chacayes, Tunuyán."],
+["Bodega La Celia","San Carlos","Bodega La Celia San Carlos Mendoza","Visita guiada + degustación. En Eugenio Bustos, San Carlos."],
+["Bodega Tierras Altas","Luján de Cuyo","Bodega Tierras Altas Lujan de Cuyo","Visita guiada + degustación. En Luján de Cuyo."],
+["Bodega SinFin","Junín","Bodega SinFin Junin Mendoza","Visita guiada + degustación. En Junín, Este."],
+["Bodega Jorge Rubio","General Alvear","Bodega Jorge Rubio General Alvear","Visita guiada + degustación. En General Alvear, Sur."],
+["Bodega Faraón","General Alvear","Bodega Faraon General Alvear","Visita guiada + degustación. En General Alvear, Sur."],
+["Bodega Las Cañas","Rivadavia","Bodega Las Canas Rivadavia Mendoza","Visita guiada + degustación. En Rivadavia, Este."],
+["Bodega Casa El Enemigo","Luján de Cuyo","Casa Vigil Chacras de Coria","Visita guiada + almuerzo. Casa Vigil, en Chacras de Coria."]
+];
+function buscarBodega(t){for(let b of BODEGAS){if(t.includes(normalizar(b[0]).replace("bodega ",""))||t.includes(normalizar(b[0]))) return b;} return null;}
+function mostrarBodegas(zona){
+  let lista = zona ? BODEGAS.filter(b=>b[1]===zona) : BODEGAS.slice(0,5);
+  if(lista.length===0) lista = BODEGAS.filter(b=>b[1].includes(zona)||zona.includes(b[1])).slice(0,5);
+  if(lista.length===0) lista = BODEGAS.slice(0,5);
+  esperandoBodegas=lista; esperandoTop5=false; esperandoHotel=null; ultimaZona=zona||ultimaZona;
+  let titulo = zona ? `🍷 Bodegas en ${zona} - De mayor a menor conocidas` : `🍷 Bodegas más conocidas de Mendoza - De mayor a menor`;
+  let html=titulo+`\n\n`; lista.forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; }); html+=`\nEscribí 1, 2 o 3 para abrir la visita guiada y el GPS de esa bodega.`;
+  return html;
+}
+function mostrarDetalleBodega(b){
+  ultimaBodega=b; esperandoBodegas=null; esperandoTop5=false; ultimaZona=b[1];
+  let gps=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b[2])}&travelmode=driving`;
+  let search=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b[2])}`;
+  return `🍷 <b>${b[0]} - ${b[1]}</b>\n\n${b[3]}\n\n📍 <b>Ubicación exacta Google Maps:</b>\n${b[2]}\n\n<a href="${gps}" target="_blank">👉 TOCÁ ACÁ - GPS A ${b[0]}</a>\n<a href="${search}" target="_blank">Ver en el mapa</a>\n\n¿Querés que te arme el circuito de bodegas en ${b[1]} con GPS? Escribí "armame el circuito en ${b[1]}".`;
+}
 const D={
 "Ciudad de Mendoza":[-32.89,-68.84,"urbano","Parque General San Martin Mendoza","Portones Parque General San Martin","Cerro de la Gloria Mendoza","2,2 km a pie - 40 min","Ciudad de Mendoza, centro histórico, Parque San Martín y Cerro de la Gloria."],
-"Godoy Cruz":[-32.92,-68.84,"urbano","Godoy Cruz Mendoza","Plaza Godoy Cruz","Parque Benegas Godoy Cruz","2 km a pie - 35 min","Godoy Cruz, zona urbana con cervecerías y bodegas urbanas."],
+"Godoy Cruz":[-32.92,-68.84,"urbano","Godoy Cruz Mendoza","Plaza Godoy Cruz","Parque Benegas Godoy Cruz","2 km a pie - 35 min","Godoy Cruz, zona urbana."],
 "Guaymallén":[-32.90,-68.79,"urbano","Guaymallén Mendoza","Plaza Guaymallen","Parque Acceso Este Guaymallen","2 km a pie - 35 min","Guaymallén, zona urbana pegada a Ciudad."],
-"Las Heras":[-32.85,-68.84,"urbano","Las Heras Mendoza","Plaza Las Heras","Parque de la Familia Las Heras","2 km a pie - 35 min","Las Heras, zona urbana e histórica, puerta a Villavicencio."],
-"Chacras de Coria":[-33.02,-68.88,"urbano","Chacras de Coria Mendoza","Plaza Chacras de Coria","Plaza Chacras de Coria","1,8 km a pie - 30 min","Chacras de Coria, pueblo urbano con bodegas y gastronomía."],
-"Vistalba":[-33.03,-68.90,"urbano","Vistalba Lujan de Cuyo","Vistalba Mendoza","Bodega Vistalba","2 km a pie - 35 min","Vistalba, distrito urbano de Luján con bodegas boutique."],
+"Las Heras":[-32.85,-68.84,"urbano","Las Heras Mendoza","Plaza Las Heras","Parque de la Familia Las Heras","2 km a pie - 35 min","Las Heras, zona urbana e histórica."],
+"Chacras de Coria":[-33.02,-68.88,"urbano","Chacras de Coria Mendoza","Plaza Chacras de Coria","Plaza Chacras de Coria","1,8 km a pie - 30 min","Chacras de Coria, pueblo urbano con bodegas."],
+"Vistalba":[-33.03,-68.90,"urbano","Vistalba Lujan de Cuyo","Vistalba Mendoza","Bodega Vistalba","2 km a pie - 35 min","Vistalba, distrito urbano de Luján."],
 "Carrodilla":[-33.02,-68.86,"urbano","Carrodilla Lujan de Cuyo","Carrodilla Mendoza","Parque Carrodilla","2 km a pie - 35 min","Carrodilla, zona urbana de Luján."],
 "Luján de Cuyo":[-33.04,-68.88,"urbano","Luján de Cuyo Mendoza","Plaza Lujan de Cuyo","Bodega Norton Lujan de Cuyo","2,5 km a pie - 40 min","Luján de Cuyo, tierra del Malbec."],
-"Agrelo":[-33.08,-68.90,"rural","Agrelo Lujan de Cuyo","Agrelo Mendoza","Bodega Agrelo","2 km a pie - 35 min","Agrelo, zona rural de viñedos y bodegas de Luján."],
+"Agrelo":[-33.08,-68.90,"rural","Agrelo Lujan de Cuyo","Agrelo Mendoza","Bodega Agrelo","2 km a pie - 35 min","Agrelo, zona rural de viñedos de Luján."],
 "Perdriel":[-33.10,-68.88,"rural","Perdriel Lujan de Cuyo","Perdriel Mendoza","Bodega Perdriel","2 km a pie - 35 min","Perdriel, zona rural de viñedos."],
 "Maipú":[-32.98,-68.78,"urbano","Maipú Mendoza","Plaza Maipu","Bodega Trapiche Maipu","2,5 km a pie - 40 min","Maipú, cuna del vino y del olivo."],
 "Coquimbito":[-32.98,-68.80,"urbano","Coquimbito Maipu","Coquimbito Mendoza","Bodega Coquimbito","2 km a pie - 35 min","Coquimbito, distrito urbano de Maipú."],
 "Fray Luis Beltrán":[-32.99,-68.75,"rural","Fray Luis Beltran Maipu","Fray Luis Beltran Mendoza","Plaza Fray Luis Beltran","2 km a pie - 35 min","Fray Luis Beltrán, zona rural de Maipú."],
-"Lavalle":[-32.72,-68.59,"rural","Lavalle Mendoza","Plaza Lavalle Mendoza","Parque Lavalle","2 km a pie - 35 min","Lavalle, zona rural del norte, con lagunas y campo."],
+"Lavalle":[-32.72,-68.59,"rural","Lavalle Mendoza","Plaza Lavalle Mendoza","Parque Lavalle","2 km a pie - 35 min","Lavalle, zona rural del norte."],
 "Costa de Araujo":[-32.74,-68.69,"rural","Costa de Araujo Lavalle","Costa de Araujo Mendoza","Plaza Costa de Araujo","2 km a pie - 35 min","Costa de Araujo, zona rural de Lavalle."],
 "Jocolí":[-32.70,-68.70,"rural","Jocoli Lavalle","Jocoli Mendoza","Plaza Jocoli","2 km a pie - 35 min","Jocolí, zona rural de Lavalle."],
 "San Martín":[-33.08,-68.47,"urbano","San Martin Mendoza","Plaza San Martin Mendoza","Museo San Martin","2 km a pie - 35 min","San Martín, zona urbana del Este."],
@@ -61,7 +114,6 @@ const D={
 "Junín":[-33.25,-68.72,"urbano","Junin Mendoza","Plaza Junin Mendoza","Plaza Junin","2 km a pie - 35 min","Junín, zona urbana del Este."],
 "Medrano":[-33.22,-68.73,"rural","Medrano Junin Mendoza","Medrano Mendoza","Plaza Medrano","2 km a pie - 35 min","Medrano, zona rural de Junín."],
 "Rivadavia":[-33.19,-68.46,"urbano","Rivadavia Mendoza","Plaza Rivadavia Mendoza","Plaza Rivadavia","2 km a pie - 35 min","Rivadavia, zona urbana del Este."],
-"La Central":[-33.18,-68.50,"rural","La Central Rivadavia","La Central Mendoza","Plaza La Central","2 km a pie - 35 min","La Central, zona rural de Rivadavia."],
 "Santa Rosa":[-33.25,-68.20,"rural","Santa Rosa Mendoza","Plaza Santa Rosa Mendoza","Plaza Santa Rosa","2 km a pie - 35 min","Santa Rosa, zona rural del Este."],
 "La Dormida":[-33.28,-68.10,"rural","La Dormida Santa Rosa","La Dormida Mendoza","Plaza La Dormida","2 km a pie - 35 min","La Dormida, zona rural de Santa Rosa."],
 "La Paz":[-33.46,-67.55,"urbano","La Paz Mendoza","Plaza La Paz Mendoza","Plaza La Paz","2 km a pie - 35 min","La Paz, zona urbana del Este."],
@@ -78,23 +130,23 @@ const D={
 "Altamira":[-33.70,-69.12,"rural","Paraje Altamira San Carlos","Paraje Altamira Mendoza","Bodega Altamira","2,5 km a pie - 45 min","Altamira, zona rural de vinos de altura."],
 "Laguna del Diamante":[-34.13,-69.68,"rural","Laguna del Diamante Mendoza","Laguna del Diamante","Mirador Laguna del Diamante","3 km a pie - 1 h","Laguna del Diamante, laguna de montaña en San Carlos."],
 "San Rafael":[-34.62,-68.33,"urbano","San Rafael Mendoza","Plaza San Rafael","Parque San Rafael","2 km a pie - 35 min","San Rafael, Sur, Cañón del Atuel y ciudad."],
-"Valle Grande":[-34.58,-68.55,"rural","Valle Grande San Rafael","Valle Grande San Rafael","Mirador Valle Grande","3 km a pie - 55 min","Valle Grande, zona rural de San Rafael, río Atuel."],
-"Cañón del Atuel":[-34.65,-68.60,"rural","Canon del Atuel San Rafael","Canon del Atuel","Mirador Canon del Atuel","3 km a pie - 55 min","Cañón del Atuel, cañón rojo con miradores."],
+"Valle Grande":[-34.58,-68.55,"rural","Valle Grande San Rafael","Valle Grande San Rafael","Mirador Valle Grande","3 km a pie - 55 min","Valle Grande, zona rural de San Rafael."],
+"Cañón del Atuel":[-34.65,-68.60,"rural","Canon del Atuel San Rafael","Canon del Atuel","Mirador Canon del Atuel","3 km a pie - 55 min","Cañón del Atuel, cañón rojo."],
 "Los Reyunos":[-34.58,-68.63,"rural","Dique Los Reyunos San Rafael","Dique Los Reyunos","Mirador Dique Los Reyunos","2,8 km a pie - 50 min","Los Reyunos, dique con lago."],
 "El Nihuil":[-34.80,-68.70,"rural","El Nihuil San Rafael","El Nihuil Mendoza","Mirador El Nihuil","2,5 km a pie - 45 min","El Nihuil, dique y lago en San Rafael."],
 "Monte Comán":[-34.58,-67.85,"rural","Monte Coman San Rafael","Monte Coman Mendoza","Plaza Monte Coman","2 km a pie - 35 min","Monte Comán, zona rural de San Rafael."],
 "General Alvear":[-35.00,-67.71,"urbano","General Alvear Mendoza","Plaza General Alvear","Plaza General Alvear","2 km a pie - 35 min","General Alvear, Sur, zona urbana."],
 "Bowen":[-35.00,-67.85,"rural","Bowen General Alvear","Bowen Mendoza","Plaza Bowen","2 km a pie - 35 min","Bowen, zona rural de General Alvear."],
 "Carmensa":[-35.02,-67.65,"rural","Carmensa General Alvear","Carmensa Mendoza","Plaza Carmensa","2 km a pie - 35 min","Carmensa, zona rural de General Alvear."],
-"Malargüe":[-35.47,-69.58,"urbano","Malargue Mendoza","Plaza Malargue","Plaza Malargue","2 km a pie - 35 min","Malargüe, Sur profundo, volcanes y Las Leñas."],
+"Malargüe":[-35.47,-69.58,"urbano","Malargue Mendoza","Plaza Malargue","Plaza Malargue","2 km a pie - 35 min","Malargüe, Sur profundo."],
 "Las Leñas":[-35.14,-70.08,"rural","Las Lenas Malargue","Las Lenas","Mirador Las Lenas","2,5 km a pie - 50 min","Las Leñas, centro de esquí en Malargüe."],
 "Los Molles":[-35.10,-69.90,"rural","Los Molles Malargue","Los Molles Mendoza","Termas Los Molles","2 km a pie - 40 min","Los Molles, zona rural de Malargüe con termas."],
 "Potrerillos":[-32.95,-69.20,"rural","Dique Potrerillos Mendoza","Dique Potrerillos","Mirador Dique Potrerillos","3,5 km a pie - 1 h","Potrerillos, dique turquesa y montaña."],
-"Cacheuta":[-32.95,-69.12,"rural","Termas de Cacheuta Mendoza","Termas de Cacheuta","Mirador Rio Mendoza Cacheuta","1,8 km a pie - 35 min","Cacheuta, termas al lado del río Mendoza."],
-"Uspallata":[-32.60,-69.35,"rural","Uspallata Mendoza","Uspallata Mendoza","Las Bovedas Uspallata","3 km a pie - 50 min","Uspallata, pueblo de montaña, Las Bóvedas."],
-"Villavicencio":[-32.52,-69.01,"rural","Reserva Natural Villavicencio","Hotel Villavicencio","Mirador Reserva Natural Villavicencio","2,5 km a pie - 45 min","Villavicencio, reserva natural con hotel histórico."],
+"Cacheuta":[-32.95,-69.12,"rural","Termas de Cacheuta Mendoza","Termas de Cacheuta","Mirador Rio Mendoza Cacheuta","1,8 km a pie - 35 min","Cacheuta, termas al lado del río."],
+"Uspallata":[-32.60,-69.35,"rural","Uspallata Mendoza","Uspallata Mendoza","Las Bovedas Uspallata","3 km a pie - 50 min","Uspallata, pueblo de montaña."],
+"Villavicencio":[-32.52,-69.01,"rural","Reserva Natural Villavicencio","Hotel Villavicencio","Mirador Reserva Natural Villavicencio","2,5 km a pie - 45 min","Villavicencio, reserva natural."],
 "Los Penitentes":[-32.84,-69.84,"rural","Los Penitentes Mendoza","Los Penitentes","Mirador Los Penitentes","2 km a pie - 45 min","Los Penitentes, nieve y alta montaña."],
-"Puente del Inca":[-32.82,-69.91,"rural","Puente del Inca Mendoza","Puente del Inca","Mirador Puente del Inca","1,5 km a pie - 30 min","Puente del Inca, puente natural en Alta Montaña."],
+"Puente del Inca":[-32.82,-69.91,"rural","Puente del Inca Mendoza","Puente del Inca","Mirador Puente del Inca","1,5 km a pie - 30 min","Puente del Inca, puente natural."],
 "Aconcagua":[-32.65,-70.01,"rural","Parque Provincial Aconcagua","Parque Provincial Aconcagua","Laguna de Horcones Aconcagua","3 km a pie - 1 h","Parque Aconcagua, techo de América."],
 "Cristo Redentor":[-32.82,-70.07,"rural","Cristo Redentor Mendoza","Cristo Redentor","Mirador Cristo Redentor","2 km a pie - 40 min","Cristo Redentor, paso a Chile."],
 "El Challao":[-32.86,-68.87,"urbano","El Challao Las Heras","El Challao Mendoza","Plaza El Challao","2 km a pie - 35 min","El Challao, zona urbana de Las Heras."],
@@ -116,55 +168,57 @@ const ZONAS={}; for(let k in D){ZONAS[normalizar(k)]=k;}
 Object.assign(ZONAS,{"lujan":"Luján de Cuyo","maipu":"Maipú","ciudad":"Ciudad de Mendoza","mendoza ciudad":"Ciudad de Mendoza","centro":"Ciudad de Mendoza","aristides":"Ciudad de Mendoza","tunuyan":"Tunuyán","tupungato":"Tupungato","san carlos":"San Carlos","san rafael":"San Rafael","san martin":"San Martín","malargue":"Malargüe","general alvear":"General Alvear","alvear":"General Alvear","penitentes":"Los Penitentes","reyunos":"Los Reyunos","laguna diamante":"Laguna del Diamante","diamante":"Laguna del Diamante","canon del atuel":"Cañón del Atuel","valle grande":"Valle Grande","las lenas":"Las Leñas","puente inca":"Puente del Inca","aconcagua":"Aconcagua","cristo":"Cristo Redentor","gualtallary":"Gualtallary","manzano":"Manzano Histórico","chacras":"Chacras de Coria","coquimbito":"Coquimbito","fray luis":"Fray Luis Beltrán","costa araujo":"Costa de Araujo","jocoli":"Jocolí","palmira":"Palmira","medrano":"Medrano","la central":"La Central","la dormida":"La Dormida","la paz":"La Paz","los chacayes":"Los Chacayes","san jose":"San José","la consulta":"La Consulta","eugenio bustos":"Eugenio Bustos","pareditas":"Pareditas","monte coman":"Monte Comán","bowen":"Bowen","carmensa":"Carmensa","los molles":"Los Molles","el nihuil":"El Nihuil","challao":"El Challao","borbollon":"El Borbollón","panquehua":"Panquehua","blanco encalada":"Blanco Encalada","las compuertas":"Las Compuertas","villa nueva":"Villa Nueva","dorrego":"Dorrego","rodeo de la cruz":"Rodeo de la Cruz","benegas":"Benegas","san vicente":"San Vicente","bermejo":"Bermejo","el algarrobal":"El Algarrobal","el plumerillo":"El Plumerillo","capdevila":"Capdevila","carrodilla":"Carrodilla","vistalba":"Vistalba","perdriel":"Perdriel","santa rosa":"Santa Rosa","junin":"Junín","rivadavia":"Rivadavia","lavalle":"Lavalle","godoy cruz":"Godoy Cruz","guaymallen":"Guaymallén","las heras":"Las Heras","uspallata":"Uspallata","villavicencio":"Villavicencio","potrerillos":"Potrerillos","cacheuta":"Cacheuta"});
 const MAPA_NUMERO={"1":"Potrerillos","2":"Uspallata","3":"Cacheuta","4":"Ciudad de Mendoza","5":"San Rafael"};
 function listaHoteles(zona){return [{n:"Hotel principal en "+zona,t:"Hotel - Centro",p:"Desde $75.000 / noche"},{n:"Cabañas en "+zona,t:"Cabaña 4-6 personas - Parrilla",p:"Desde $68.000 / noche"},{n:"Hospedaje económico en "+zona,t:"Hostel / Depto 2 personas",p:"Desde $28.000 / noche"}];}
-function mostrarHoteles(zona){
-  esperandoTop5=false; esperandoHotel=zona; hotelActual=listaHoteles(zona);
-  let html=`<b>🏨 Hospedaje en ${zona} - Resumido</b>\n\n`;
-  hotelActual.forEach((h,i)=>{ html+=`${i+1}. ${h.n}\n${h.t}\n${h.p}\n✅ Disponible - Consultar fecha\n`; });
-  html+=`\nEscribí 1, 2 o 3 para elegir uno de estos 3.`;
-  return html;
-}
-function mostrarDetalleHotel(zona, idx){
-  let h=listaHoteles(zona)[idx];
-  esperandoHotel=null; esperandoTop5=false; ultimaZona=zona;
-  let q=encodeURIComponent(h.n+" "+zona+" Mendoza");
-  return `<b>${h.n} - ${zona}</b>\n${h.t}\n${h.p}\n✅ Disponible - Consultar fecha\n\n<a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank">Ver ubicación y disponibilidad 👉</a>\n\nEscribí "armame el circuito en ${zona}" para el GPS a pie y en auto.`;
-}
+function mostrarHoteles(zona){esperandoTop5=false;esperandoHotel=zona;esperandoBodegas=null;let html=`<b>🏨 Hospedaje en ${zona} - Resumido</b>\n\n`;listaHoteles(zona).forEach((h,i)=>{html+=`${i+1}. ${h.n}\n${h.t}\n${h.p}\n✅ Disponible - Consultar fecha\n`;});html+=`\nEscribí 1, 2 o 3 para elegir uno de estos 3.`;return html;}
+function mostrarDetalleHotel(zona,idx){let h=listaHoteles(zona)[idx];esperandoHotel=null;esperandoTop5=false;ultimaZona=zona;let q=encodeURIComponent(h.n+" "+zona+" Mendoza");return `<b>${h.n} - ${zona}</b>\n${h.t}\n${h.p}\n✅ Disponible - Consultar fecha\n\n<a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank">Ver ubicación y disponibilidad 👉</a>\n\nEscribí "armame el circuito en ${zona}" para el GPS a pie y en auto.`;}
 function detectarZona(t){let mejor=null,mp=9999;for(let k in ZONAS){let p=t.indexOf(k);if(p!==-1&&p<mp){mp=p;mejor=ZONAS[k];}}return mejor;}
 async function climaDe(zona){let d=D[zona]||[-32.89,-68.84];try{let r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${d[0]}&longitude=${d[1]}&current=temperature_2m,wind_speed_10m&timezone=auto`);let j=await r.json();return `${j.current.temperature_2m}°C, viento ${j.current.wind_speed_10m} km/h`;}catch(e){return "consultá el clima en tu app";}}
-async function circuitoCompleto(zona){let d=D[zona]||[-32.89,-68.84,"urbano",zona+" Mendoza",zona,zona,"2 km a pie","Caminata con paisaje."];let clima=await climaDe(zona);let auto=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(d[3])}&travelmode=driving`;let pie=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(d[4])}&destination=${encodeURIComponent(d[5])}&travelmode=walking`;return `<b>Circuito en ${zona} - LISTO PARA SALIR</b>\n\n🚗 <b>En auto:</b>\n<a href="${auto}" target="_blank">👉 TOCÁ ACÁ - GPS EN AUTO A ${d[3]}</a>\n\n🚶 <b>A pie - Para caminar y disfrutar el paisaje:</b>\n${d[7]}\n📏 ${d[6]}\n<a href="${pie}" target="_blank">👉 TOCÁ ACÁ - RUTA A PIE DE ${d[4]} A ${d[5]}</a>\n\n🌤️ <b>Clima ahora:</b> ${clima}\n\n🛑 <b>Paradas:</b> Bar, Restaurant y Kiosco en ${zona}`;}
+async function circuitoCompleto(zona){let d=D[zona]||[-32.89,-68.84,"urbano",zona+" Mendoza",zona,zona,"2 km a pie","Caminata con paisaje."];let clima=await climaDe(zona);let auto=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(d[3])}&travelmode=driving`;let pie=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(d[4])}&destination=${encodeURIComponent(d[5])}&travelmode=walking`;return `<b>Circuito en ${zona} - LISTO PARA SALIR</b>\n\n🚗 <b>En auto:</b>\n<a href="${auto}" target="_blank">👉 TOCÁ ACÁ - GPS EN AUTO A ${d[3]}</a>\n\n🚶 <b>A pie:</b>\n${d[7]}\n📏 ${d[6]}\n<a href="${pie}" target="_blank">👉 TOCÁ ACÁ - RUTA A PIE DE ${d[4]} A ${d[5]}</a>\n\n🌤️ <b>Clima ahora:</b> ${clima}\n\n🛑 <b>Paradas:</b> Bar, Restaurant y Kiosco en ${zona}`;}
 async function responder(original){
   let t=normalizar(original);
-  // SOLO NÚMERO - según contexto, no siempre Top5. Así no hay bucle.
+  // Números según contexto: bodegas > hoteles > Top5
   if(/^[1-5]$/.test(t)){
+    if(esperandoBodegas && ["1","2","3","4","5"].includes(t) && esperandoBodegas[parseInt(t)-1]){ mostrarBot(mostrarDetalleBodega(esperandoBodegas[parseInt(t)-1])); return; }
     if(esperandoHotel && ["1","2","3"].includes(t)){ mostrarBot(mostrarDetalleHotel(esperandoHotel, parseInt(t)-1)); return; }
     if(esperandoTop5){ let z=MAPA_NUMERO[t]; ultimaZona=z; mostrarBot(mostrarHoteles(z)); return; }
-    if(esperandoHotel){ mostrarBot(`Ese número ya no es válido. Escribí 1, 2 o 3 para elegir un hospedaje en ${esperandoHotel}, o escribí la localidad que querés.`); return; }
-    // Sin contexto, no repite: pide localidad
     mostrarBot(`Escribí la localidad que querés, por ejemplo: Lavalle, Tupungato o Laguna del Diamante. O tocá ¿Dónde ir? para ver los 5 más visitados.`); return;
   }
-  // Números de 2 dígitos como "18" ya no disparan nada ni repiten
-  if(/^\d+$/.test(t)){ mostrarBot(`Escribí la localidad que querés, por ejemplo: Lavalle, Tupungato o Laguna del Diamante. O tocá ¿Dónde ir? para ver los 5 más visitados.`); return; }
+  if(/^\d+$/.test(t)){ mostrarBot(`Escribí la localidad que querés, por ejemplo: Lavalle, Tupungato o Laguna del Diamante.`); return; }
   esperandoTop5=false;
+  let bodegaMencionada = buscarBodega(t);
+  let esVisita = t.includes("visita guiada") || t.includes("visita") || t.includes("a ver la visita") || t.includes("tour");
+  // Si pide visita guiada y ya había una bodega, muestra esa
+  if(esVisita && ultimaBodega && !bodegaMencionada){ mostrarBot(mostrarDetalleBodega(ultimaBodega)); return; }
+  if(bodegaMencionada){ mostrarBot(mostrarDetalleBodega(bodegaMencionada)); return; }
   let zd=detectarZona(t); if(zd) ultimaZona=zd; let zona=zd||ultimaZona;
   let esSi=(t==="si"||t==="sii"||t.startsWith("si ")||t.startsWith("dale")||t==="dale"||t.includes("armame"));
   let esCircuito=t.includes("circuito")||t.includes("gps")||t.includes("kilometros")||t.includes("km")||t.includes("clima")||t.includes("temperatura");
-  let esVino=t.includes("vino")||t.includes("bodega")||t.includes("degustacion")||t.includes("malbec");
+  let esVino=t.includes("vino")||t.includes("bodega")||t.includes("degustacion")||t.includes("malbec")||t.includes("caminos del vino")||t.includes("caminos");
   let esHosp=t.includes("hospedaje")||t.includes("hotel")||t.includes("cabana")||t.includes("dormir")||t.includes("alojamiento")||t.includes("alquiler")||t.includes("hoteles");
   let esTrekking=t.includes("trek")||t.includes("senderismo")||t.includes("caminata")||t.includes("caminar");
   let esPais=t.includes("paisaje")||t.includes("montana")||t.includes("nieve")||esTrekking;
-  let esDonde=t.includes("donde ir")||t.includes("donde")||t.includes("que hacer")||t.includes("lugares");
-  let esCharlaZona=t.includes("es una")||t.includes("es un")||t.includes("segun tengo")||t.includes("region")||t.includes("oasis")||t.includes("valle");
-  if(esCircuito&&zona){esperandoHotel=null;ultimoTema="circuito";mostrarBot("Armando tu circuito... dame 2 segundos ⏳");mostrarBot(await circuitoCompleto(zona));return;}
-  if(esSi&&ultimaZona){esperandoHotel=null;if(ultimoTema==="paisaje"||ultimoTema==="circuito"){mostrarBot(await circuitoCompleto(ultimaZona));return;}mostrarBot(`¡Dale! Seguimos con <b>${ultimaZona}</b>. ¿Querés que te arme el circuito con GPS para ${ultimaZona}?`);return;}
+  let esDonde=t.includes("donde ir")||t.includes("donde")||t.includes("que hacer")||t.includes("lugares")||t.includes("contame de bodegas");
+  let esOtroLugarVino=t.includes("otro lugar")||t.includes("otro lugar de mendoza")||t.includes("no hace vinos")||t.includes("solo ahi");
+  if(esOtroLugarVino){ esperandoBodegas=null; mostrarBot(`No, no es solo Maipú y Luján. En Mendoza TODOS los departamentos hacen vinos.\n\n🍷 Los Caminos del Vino son 4:\n1. Luján de Cuyo - Catena Zapata, Norton, El Enemigo\n2. Maipú - Trapiche, La Rural, López\n3. Valle de Uco - Salentein, Zuccardi, Domaine Bousquet\n4. Sur y Este - Bianchi en San Rafael, Familia Zuccardi en Santa Rosa, Jorge Rubio en General Alvear\n\nDecime qué zona querés y te muestro sus bodegas con GPS. Por ejemplo: "bodegas en San Rafael" o "bodegas en Tunuyán".`); return; }
+  if(esCircuito&&zona){esperandoHotel=null;esperandoBodegas=null;ultimoTema="circuito";mostrarBot("Armando tu circuito... dame 2 segundos ⏳");mostrarBot(await circuitoCompleto(zona));return;}
+  if(esSi&&ultimaZona){if(ultimoTema==="paisaje"||ultimoTema==="circuito"){mostrarBot(await circuitoCompleto(ultimaZona));return;}mostrarBot(`¡Dale! Seguimos con <b>${ultimaZona}</b>. ¿Querés que te arme el circuito con GPS para ${ultimaZona}?`);return;}
+  // BODEGAS: si pide bodegas con zona, lista de esa zona. Si pide sin zona, top 5 general. Si pide mañana, top que abren a la mañana
+  if(esVino){
+    if(t.includes("manana")||t.includes("mañana")||t.includes("a la manana")){
+      esperandoBodegas=BODEGAS.slice(0,5); esperandoTop5=false; esperandoHotel=null;
+      let html=`🍷 <b>Bodegas para visitar mañana a la mañana - Las más conocidas</b>\n\n`;
+      BODEGAS.slice(0,5).forEach((b,i)=>{ html+=`${i+1}. ${b[0]} - ${b[1]}\n${b[3]}\n`; });
+      html+=`\nEscribí 1, 2, 3, 4 o 5 para abrir la visita guiada y el GPS de esa bodega.`;
+      mostrarBot(html); return;
+    }
+    if(zona){ ultimoTema="vino"; mostrarBot(mostrarBodegas(zona)); return; }
+    ultimoTema="vino"; mostrarBot(mostrarBodegas(null)); return;
+  }
   if(esHosp&&zona){ultimoTema="hospedaje";mostrarBot(mostrarHoteles(zona));return;}
-  if(esTrekking&&zona){esperandoHotel=null;ultimoTema="paisaje";mostrarBot(`¡Buenísimo! En ${zona} tenés senderos lindos. ${D[zona]?D[zona][7]:""}\n\n¿Querés que te arme el circuito a pie con GPS para ${zona}?`);return;}
-  if(esVino&&zona){esperandoHotel=null;ultimoTema="vino";mostrarBot(`¡Buenísimo! Para vinos en <b>${zona}</b> te recomiendo bodegas con visita guiada. ¿Querés que te arme el circuito con GPS?`);return;}
-  if(esPais&&zona){esperandoHotel=null;ultimoTema="paisaje";mostrarBot(`En <b>${zona}</b> tenés paisajes espectaculares. ¿Querés que te arme el circuito a pie para ${zona}?`);return;}
-  if(esDonde&&zona){esperandoHotel=null;ultimoTema="donde";mostrarBot(`En <b>${zona}</b> arrancá por bodegas, después comer y cerrar con atardecer. ¿Querés el plan con GPS para ${zona}?`);return;}
-  if(esDonde&&!zona){esperandoTop5=true;esperandoHotel=null;mostrarBot(TOP5);return;}
-  if(esCharlaZona&&zona){esperandoHotel=null;mostrarBot(`¡Exacto! ${D[zona][7]}\n\n¿Querés vinos, hospedaje, paisajes o circuito con GPS en ${zona}?`);return;}
-  if(zona){esperandoHotel=null;mostrarBot(`Sí, <b>${zona}</b> también lo tenemos. ${D[zona][7]}\n\n¿Qué querés hacer en ${zona}? Vinos, hospedaje, paisajes, trekking o "armame el circuito".`);return;}
-  if(esVino){mostrarBot("Para vinos te recomiendo Maipú y Luján de Cuyo. Decime la zona.");return;}
+  if(esTrekking&&zona){esperandoHotel=null;esperandoBodegas=null;ultimoTema="paisaje";mostrarBot(`¡Buenísimo! En ${zona} tenés senderos lindos. ${D[zona]?D[zona][7]:""}\n\n¿Querés que te arme el circuito a pie con GPS para ${zona}?`);return;}
+  if(esPais&&zona){esperandoHotel=null;esperandoBodegas=null;ultimoTema="paisaje";mostrarBot(`En <b>${zona}</b> tenés paisajes espectaculares. ¿Querés que te arme el circuito a pie para ${zona}?`);return;}
+  if(esDonde&&zona){esperandoHotel=null;esperandoBodegas=null;ultimoTema="donde";mostrarBot(`En <b>${zona}</b> arrancá por bodegas, después comer y cerrar con atardecer. ¿Querés el plan con GPS para ${zona}?`);return;}
+  if(esDonde&&!zona){esperandoTop5=true;esperandoHotel=null;esperandoBodegas=null;mostrarBot(TOP5);return;}
+  if(zona){esperandoHotel=null;esperandoBodegas=null;mostrarBot(`Sí, <b>${zona}</b> también lo tenemos. ${D[zona][7]}\n\n¿Qué querés hacer en ${zona}? Vinos, hospedaje, paisajes, trekking o "armame el circuito".`);return;}
   if(esHosp){mostrarBot("Tengo hospedaje en Luján, Maipú, Valle de Uco y San Rafael. Decime la zona.");return;}
   if(esPais){esperandoTop5=true;mostrarBot(TOP5);return;}
   esperandoTop5=true;mostrarBot(TOP5);
@@ -175,7 +229,6 @@ async function enviar(){let inp=document.getElementById("input");let txt=inp.val
 function rapido(txt){mostrarUsuario(txt);responder(txt);}
 let inpEl=document.getElementById("input");
 inpEl.addEventListener("input",function(){this.style.height="auto";this.style.height=Math.min(this.scrollHeight,120)+"px";});
-/* CORRECCIÓN 1: NO hay Enter para enviar. Enter = salto de línea. Solo ENVIAR envía. */
 </script>
 </body>
 </html>

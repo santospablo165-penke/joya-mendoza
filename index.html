@@ -35,7 +35,7 @@ body{font-family:Arial,sans-serif;background:#fdeef0;margin:0;padding:0;padding-
 <div class="input-bar"><textarea id="input" rows="1" placeholder="Escribí tu mensaje..." enterkeyhint="enter"></textarea><button onclick="enviar()">ENVIAR</button></div>
 <div class="bottom"><div>🏠<br>Inicio</div><div>❤️<br>Favoritos</div><div>🍷<br>Vinos</div><div class="active">💬<br>Chat</div><div>☰<br>Menu</div></div>
 <script>
-let ultimaZona=null, ultimoTema=null, esperandoTop5=false, esperandoHotel=null, esperandoBodegas=null, ultimaBodega=null, esperandoTipoHospedaje=false, zonaHospedaje=null, tipoHospedaje=null, listaHospedajeActual=null;
+let ultimaZona=null, ultimoTema=null, esperandoTop5=false, esperandoHotel=null, esperandoBodegas=null, ultimaBodega=null, esperandoTipoHospedaje=false, esperandoLocalidadHospedaje=false, zonaHospedaje=null, tipoHospedaje=null, listaHospedajeActual=null;
 function normalizar(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 \n]/g," ").replace(/ +/g," ").trim();}
 function capitalizar(s){return s.split(" ").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ");}
 const DESC_DEPTOS={
@@ -58,112 +58,143 @@ const DESC_DEPTOS={
 "Santa Rosa":"<b>Santa Rosa:</b> «Naturaleza abierta y descanso en el secano» (porta de entrada a la Reserva Ñacuñán).",
 "La Paz":"<b>La Paz:</b> «El portal del Este mendocino» (parada histórica y tradicional en el ingreso a la provincia)."
 };
-// Localidad de bodegas que NO están en el top, para buscar cercanas con tour
-const LOCALIDAD_BODEGA={
-"luigi bosca":"Luján de Cuyo",
-"trivento":"Maipú",
-"rutini":"Maipú",
-"lagarde":"Luján de Cuyo",
-"alta vista":"Luján de Cuyo",
-"belasco de baquedano":"Luján de Cuyo",
-"kaiken":"Luján de Cuyo",
-"ojo de agua":"Luján de Cuyo",
-"foster":"Luján de Cuyo",
-"escuchame":"Luján de Cuyo",
-"renacer":"Luján de Cuyo",
-"piedra negra":"Luján de Cuyo",
-"vins":"Luján de Cuyo",
-"linda":"Luján de Cuyo",
-"doña paula":"Luján de Cuyo",
-"santa julia":"Maipú",
-"familia schroeder":"Maipú",
-"tempus":"Maipú",
-"caro":"Maipú",
-"laur":"Maipú",
-"zuccardi":"Maipú",
-"viniterra":"Maipú",
-"finca la anita":"Maipú",
-"hinojosa":"Maipú",
-"altaluvia":"Tupungato",
-"salentein":"Tunuyán",
-"gimenez riili":"Tunuyán",
-"atamisque":"Tunuyán",
-"la celia":"San Carlos",
-"zuccardi piedra infinita":"San Carlos",
-"bianchi":"San Rafael",
-"la abeja":"San Rafael",
-"suter":"San Rafael",
-"goyenechea":"San Rafael",
-"faraon":"General Alvear",
-"jorge rubio":"General Alvear",
-"sinfin":"Junín",
-"las canas":"Rivadavia",
-"familia zuccardi":"Santa Rosa",
-"los toneles":"Guaymallén",
-"domaine bousquet":"Tupungato",
-"andina":"Tupungato",
-"sophenia":"Tupungato"
+// HOSPEDAJE COMPLETO POR DEPARTAMENTO: 3 hoteles + 3 cabañas (si hay) + alquiler temporario
+const HOTELES_POR_ZONA={
+"Ciudad de Mendoza":[{n:"Park Hyatt Mendoza",d:"Hotel 5 estrellas - Ciudad"},{n:"Hotel Diplomatic Mendoza",d:"Hotel 5 estrellas - Ciudad"},{n:"Hotel Sheraton Mendoza",d:"Hotel 4 estrellas - Ciudad"}],
+"Luján de Cuyo":[{n:"Hotel Entre Cielos Luján de Cuyo",d:"Hotel boutique - Viñedos, el más buscado"},{n:"Hotel Luján de Cuyo",d:"Hotel - Centro Luján"},{n:"Posada Cavieres Luján de Cuyo",d:"Posada boutique - Chacras de Coria"}],
+"Maipú":[{n:"Hotel Esplendor Maipú",d:"Hotel - Maipú"},{n:"Hotel Raíces Aconcagua Maipú",d:"Hotel - Maipú"},{n:"Hotel Huentala Maipú",d:"Hotel - Maipú"}],
+"San Rafael":[{n:"Hotel Tower Inn & Suites San Rafael",d:"Hotel 4 estrellas - Centro"},{n:"Hotel Kalton San Rafael",d:"Hotel - Centro"},{n:"Hotel San Rafael",d:"Hotel - Centro"}],
+"Tunuyán":[{n:"Hotel Valle de Uco Tunuyán",d:"Hotel - Valle de Uco"},{n:"Hotel Manzano Histórico Tunuyán",d:"Hotel - Manzano Histórico"},{n:"Hotel Tunuyán Centro",d:"Hotel - Centro Tunuyán"}],
+"Tupungato":[{n:"Hotel Tupungato",d:"Hotel - Centro Tupungato"},{n:"Hotel Gualtallary Tupungato",d:"Hotel boutique - Gualtallary"},{n:"Posada Tupungato",d:"Posada - Valle de Uco"}],
+"San Carlos":[{n:"Hotel San Carlos Mendoza",d:"Hotel - Centro San Carlos"},{n:"Hotel La Consulta San Carlos",d:"Hotel - La Consulta"},{n:"Posada San Carlos",d:"Posada - Valle de Uco"}],
+"Malargüe":[{n:"Hotel Malargüe",d:"Hotel - Centro Malargüe"},{n:"Hotel Las Leñas Malargüe",d:"Hotel - Las Leñas"},{n:"Hotel Los Molles Malargüe",d:"Hotel - Los Molles"}],
+"General Alvear":[{n:"Hotel General Alvear",d:"Hotel - Centro General Alvear"},{n:"Hotel Bowen General Alvear",d:"Hotel - Bowen"},{n:"Hotel Carmensa General Alvear",d:"Hotel - Carmensa"}],
+"San Martín":[{n:"Hotel San Martín Mendoza",d:"Hotel - Centro San Martín"},{n:"Hotel Palmira San Martín",d:"Hotel - Palmira"},{n:"Hotel San Martín Este",d:"Hotel - Este"}],
+"Junín":[{n:"Hotel Junín Mendoza",d:"Hotel - Centro Junín"},{n:"Hotel Medrano Junín",d:"Hotel - Medrano"},{n:"Posada Junín",d:"Posada - Junín"}],
+"Rivadavia":[{n:"Hotel Rivadavia Mendoza",d:"Hotel - Centro Rivadavia"},{n:"Hotel Rivadavia Este",d:"Hotel - Este"},{n:"Posada Rivadavia",d:"Posada - Rivadavia"}],
+"Santa Rosa":[{n:"Hotel Santa Rosa Mendoza",d:"Hotel - Centro Santa Rosa"},{n:"Hotel La Dormida Santa Rosa",d:"Hotel - La Dormida"},{n:"Posada Santa Rosa",d:"Posada - Santa Rosa"}],
+"Godoy Cruz":[{n:"Hotel Godoy Cruz",d:"Hotel - Godoy Cruz"},{n:"Hotel Benegas Godoy Cruz",d:"Hotel - Benegas"},{n:"Hotel Godoy Cruz Centro",d:"Hotel - Cerca de Ciudad"}],
+"Guaymallén":[{n:"Hotel Guaymallén",d:"Hotel - Guaymallén"},{n:"Hotel Villa Nueva Guaymallén",d:"Hotel - Villa Nueva"},{n:"Hotel Dorrego Guaymallén",d:"Hotel - Dorrego"}],
+"Las Heras":[{n:"Hotel Las Heras Mendoza",d:"Hotel - Las Heras"},{n:"Hotel El Challao Las Heras",d:"Hotel - El Challao"},{n:"Hotel Uspallata Las Heras",d:"Hotel - Uspallata"}],
+"Lavalle":[{n:"Hotel Lavalle Mendoza",d:"Hotel - Centro Lavalle"},{n:"Hotel Costa de Araujo Lavalle",d:"Hotel - Costa de Araujo"},{n:"Posada Lavalle",d:"Posada - Lavalle"}],
+"La Paz":[{n:"Hotel La Paz Mendoza",d:"Hotel - Centro La Paz"},{n:"Posada La Paz",d:"Posada - La Paz"},{n:"Hotel La Paz Este",d:"Hotel - Este"}],
+"Potrerillos":[{n:"Hotel Potrerillos",d:"Hotel - Dique Potrerillos"},{n:"Hotel Gran Potrerillos",d:"Hotel - Montaña"},{n:"Posada Potrerillos",d:"Posada - Dique"}],
+"Cacheuta":[{n:"Hotel Termas de Cacheuta",d:"Hotel - Termas de Cacheuta"},{n:"Hotel Cacheuta",d:"Hotel - Cacheuta"},{n:"Posada Cacheuta",d:"Posada - Río Mendoza"}],
+"Uspallata":[{n:"Hotel Uspallata",d:"Hotel - Uspallata"},{n:"Hotel Las Bóvedas Uspallata",d:"Hotel - Pueblo de montaña"},{n:"Posada Uspallata",d:"Posada - Montaña"}]
 };
-function localidadDeBodega(nombreNormalizado){
-  for(let k in LOCALIDAD_BODEGA){ if(nombreNormalizado.includes(k)) return LOCALIDAD_BODEGA[k]; }
-  return ultimaZona || zonaHospedaje || "Luján de Cuyo";
-}
-// 3 hospedajes más usados por turistas cerca de esa bodega / localidad
-function hospedajesCercaDe(nombre, localidad){
-  let base = [];
-  if(localidad==="Luján de Cuyo") base=[
-    {n:"Hotel Entre Cielos Luján de Cuyo",d:"Hotel boutique - Viñedos, el más buscado en Luján"},
-    {n:"Posada Cavieres Luján de Cuyo",d:"Posada boutique - Chacras de Coria"},
-    {n:"Hotel Luján de Cuyo",d:"Hotel - Centro Luján, cerca de bodegas"}];
-  else if(localidad==="Maipú") base=[
-    {n:"Hotel Esplendor Maipú",d:"Hotel - Maipú, cerca de bodegas"},
-    {n:"Hotel Raíces Aconcagua Maipú",d:"Hotel - Maipú"},
-    {n:"Cabañas Maipú",d:"Cabañas 4 personas - Viñedos"}];
-  else if(localidad==="San Rafael") base=[
-    {n:"Hotel Tower Inn & Suites San Rafael",d:"Hotel 4 estrellas - Centro"},
-    {n:"Cabañas Valle Grande San Rafael",d:"Cabañas 6 personas - Río Atuel"},
-    {n:"Hotel Kalton San Rafael",d:"Hotel - Centro"}];
-  else if(localidad==="Tunuyán"||localidad==="Tupungato"||localidad==="San Carlos") base=[
-    {n:"Cabañas Valle de Uco",d:"Cabañas 6 personas - Viñedos"},
-    {n:"Hotel Valle de Uco Tunuyán",d:"Hotel - Valle de Uco"},
-    {n:"Cabañas Manzano Histórico",d:"Cabañas 4 personas - Montaña"}];
-  else base=[
-    {n:"Hotel Diplomatic Mendoza",d:"Hotel 5 estrellas - Ciudad"},
-    {n:"Departamento Ciudad de Mendoza Centro",d:"Depto 4 personas - Peatonal"},
-    {n:"Cabañas Chacras de Coria",d:"Cabañas 6 personas - Parrilla y pileta"}];
-  let html=`\n\n<b>Cerca de ${nombre} dispones de estos hospedajes:</b>\n\n`;
-  base.forEach((h,i)=>{
-    let maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.n+" "+localidad+" Mendoza")}`;
-    let booking=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(h.n+" "+localidad)}`;
+const CABANAS_POR_ZONA={
+"Luján de Cuyo":[{n:"Cabañas Chacras de Coria",d:"Cabañas 6 personas - Parrilla y pileta"},{n:"Cabañas Luján de Cuyo",d:"Cabañas 4 personas - Jardín"},{n:"Cabañas Vistalba",d:"Cabañas 4 personas - Viñedos"}],
+"Maipú":[{n:"Cabañas Maipú",d:"Cabañas 4 personas - Viñedos"},{n:"Cabañas Coquimbito Maipú",d:"Cabañas 4 personas"},{n:"Cabañas Fray Luis Beltrán",d:"Cabañas 4 personas - Rural"}],
+"Ciudad de Mendoza":[{n:"Cabañas Ciudad de Mendoza",d:"Cabañas 4 personas - Cerca del Parque"},{n:"Cabañas Parque San Martín",d:"Cabañas 4 personas - Parque"},{n:"Cabañas Arístides",d:"Cabañas 2 personas - Arístides"}],
+"San Rafael":[{n:"Cabañas Valle Grande San Rafael",d:"Cabañas 6 personas - Río Atuel"},{n:"Cabañas Los Reyunos San Rafael",d:"Cabañas 4 personas - Dique"},{n:"Cabañas El Nihuil San Rafael",d:"Cabañas 4 personas - Lago"}],
+"Tunuyán":[{n:"Cabañas Manzano Histórico",d:"Cabañas 4 personas - Montaña"},{n:"Cabañas Los Chacayes Tunuyán",d:"Cabañas 4 personas - Viñedos"},{n:"Cabañas Valle de Uco",d:"Cabañas 6 personas - Viñedos"}],
+"Tupungato":[{n:"Cabañas Gualtallary",d:"Cabañas 4 personas - Viñedos"},{n:"Cabañas Tupungato",d:"Cabañas 4 personas - Montaña"},{n:"Cabañas San José Tupungato",d:"Cabañas 4 personas - Rural"}],
+"San Carlos":[{n:"Cabañas La Consulta San Carlos",d:"Cabañas 4 personas - Valle de Uco"},{n:"Cabañas Eugenio Bustos",d:"Cabañas 4 personas - Rural"},{n:"Cabañas Laguna del Diamante",d:"Cabañas 4 personas - Montaña"}],
+"Malargüe":[{n:"Cabañas Las Leñas Malargüe",d:"Cabañas 6 personas - Nieve"},{n:"Cabañas Los Molles Malargüe",d:"Cabañas 4 personas - Termas"},{n:"Cabañas Malargüe Centro",d:"Cabañas 4 personas - Centro"}],
+"General Alvear":[{n:"Cabañas Bowen General Alvear",d:"Cabañas 4 personas - Rural"},{n:"Cabañas Carmensa General Alvear",d:"Cabañas 4 personas - Rural"},{n:"Cabañas General Alvear",d:"Cabañas 4 personas - Centro"}],
+"Potrerillos":[{n:"Cabañas Potrerillos Dique",d:"Cabañas 6 personas - Vista dique"},{n:"Cabañas Gran Potrerillos",d:"Cabañas 4 personas - Montaña"},{n:"Cabañas Las Vegas Potrerillos",d:"Cabañas 4 personas"}],
+"Cacheuta":[{n:"Cabañas Cacheuta",d:"Cabañas 4 personas - Río Mendoza"},{n:"Cabañas Termas de Cacheuta",d:"Cabañas 4 personas - Termas"},{n:"Cabañas Cacheuta Montaña",d:"Cabañas 4 personas"}],
+"Uspallata":[{n:"Cabañas Uspallata",d:"Cabañas 4 personas - Montaña"},{n:"Cabañas Las Bóvedas Uspallata",d:"Cabañas 4 personas"},{n:"Cabañas Uspallata Centro",d:"Cabañas 4 personas"}],
+"Las Heras":[{n:"Cabañas Uspallata Las Heras",d:"Cabañas 4 personas - Montaña"},{n:"Cabañas Villavicencio Las Heras",d:"Cabañas 4 personas - Reserva"},{n:"Cabañas El Challao",d:"Cabañas 4 personas"}]
+};
+function mostrarHospedajeCompleto(zona){
+  esperandoLocalidadHospedaje=false; esperandoTipoHospedaje=false; esperandoTop5=false; esperandoBodegas=null; listaHospedajeActual=null;
+  ultimaZona=zona; zonaHospedaje=zona;
+  let hoteles = HOTELES_POR_ZONA[zona] || [{n:"Hotel "+zona,d:"Hotel - Centro "+zona},{n:"Hotel "+zona+" Centro",d:"Hotel - "+zona},{n:"Posada "+zona,d:"Posada - "+zona}];
+  let cabanas = CABANAS_POR_ZONA[zona] || null;
+  let html=`<b>🏨 Hospedaje en ${zona}</b>\n\n<b>3 mejores hoteles en ${zona}:</b>\n\n`;
+  hoteles.forEach((h,i)=>{
+    let maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.n+" "+zona+" Mendoza")}`;
+    let booking=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(h.n+" "+zona)}`;
     html+=`${i+1}. <b>${h.n}</b>\n${h.d}\n<a href="${maps}" target="_blank">👉 Ver en Google Maps</a>\n<a href="${booking}" target="_blank">👉 Ver disponibilidad y reservar</a>\n\n`;
   });
+  if(cabanas && cabanas.length){
+    html+=`<b>3 mejores cabañas en ${zona}:</b>\n\n`;
+    cabanas.forEach((c,i)=>{
+      let maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.n+" "+zona+" Mendoza")}`;
+      let booking=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(c.n+" "+zona)}`;
+      html+=`${i+1}. <b>${c.n}</b>\n${c.d}\n<a href="${maps}" target="_blank">👉 Ver en Google Maps</a>\n<a href="${booking}" target="_blank">👉 Ver disponibilidad y reservar</a>\n\n`;
+    });
+  }
+  let alquilerMaps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("departamentos alquiler temporario en "+zona+" Mendoza")}`;
+  let alquilerBooking=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent("Departamentos alquiler temporario en "+zona+" Mendoza")}`;
+  html+=`<b>Alquiler temporario en ${zona}:</b>\n<a href="${alquilerMaps}" target="_blank">👉 TOCÁ ACÁ - Alquiler temporario en ${zona} en Google Maps</a>\n<a href="${alquilerBooking}" target="_blank">👉 Ver departamentos y disponibilidad</a>`;
   return html;
 }
-// 3 bodegas cercanas CON TOUR en la misma localidad, con GPS y página
+// GRUPOS CON VARIAS SEDES
+const GRUPOS_MULTI={
+"fecovita":[
+ {n:"Fecovita - Sede Central Maipú",loc:"Maipú",q:"Fecovita Maipu Mendoza"},
+ {n:"Fecovita - San Martín",loc:"San Martín",q:"Fecovita San Martin Mendoza"},
+ {n:"Fecovita - Junín",loc:"Junín",q:"Fecovita Junin Mendoza"},
+ {n:"Fecovita - Rivadavia",loc:"Rivadavia",q:"Fecovita Rivadavia Mendoza"},
+ {n:"Fecovita - Santa Rosa",loc:"Santa Rosa",q:"Fecovita Santa Rosa Mendoza"}],
+"penaflor":[
+ {n:"Grupo Peñaflor - Bodega Trapiche",loc:"Maipú",q:"Bodega Trapiche Maipu Mendoza"},
+ {n:"Grupo Peñaflor - Bodega Navarro Correas",loc:"Luján de Cuyo",q:"Bodega Navarro Correas Agrelo"},
+ {n:"Grupo Peñaflor - Bodega El Esteco",loc:"Maipú",q:"Bodega El Esteco Mendoza"},
+ {n:"Grupo Peñaflor - Finca Las Moras",loc:"Maipú",q:"Finca Las Moras Maipu Mendoza"}],
+"mendoza vineyards":[
+ {n:"Mendoza Vineyards - Luján de Cuyo",loc:"Luján de Cuyo",q:"Mendoza Vineyards Lujan de Cuyo"},
+ {n:"Mendoza Vineyards - Maipú",loc:"Maipú",q:"Mendoza Vineyards Maipu Mendoza"}],
+"tonel":[
+ {n:"Bodegas Tonel - Maipú",loc:"Maipú",q:"Bodegas Tonel Maipu Mendoza"}],
+"luigi bosca":[
+ {n:"Luigi Bosca - Luján de Cuyo",loc:"Luján de Cuyo",q:"Bodega Luigi Bosca Lujan de Cuyo"},
+ {n:"Luigi Bosca - Maipú",loc:"Maipú",q:"Bodega Luigi Bosca Maipu Mendoza"}]
+};
+function buscarGrupoMulti(nombreNorm){ for(let k in GRUPOS_MULTI){ if(nombreNorm.includes(k)) return {clave:k, sedes:GRUPOS_MULTI[k]}; } return null; }
+function mostrarGrupoMulti(nombre, grupo){
+  esperandoBodegas = grupo.sedes.map(s=>[s.n, s.loc, s.q, "Visita guiada + degustación. Consultar disponibilidad de tour en esta sede."]);
+  esperandoTop5=false; esperandoHotel=null;
+  let html=`Perfecto, <b>${nombre}</b> te lo busco 👌\n\n<b>${nombre} tiene varios lugares, no uno solo.</b> Te muestro cada sede con su departamento y su GPS verídico:\n\n`;
+  grupo.sedes.forEach((s,i)=>{
+    let gps=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.q)}&travelmode=driving`;
+    let maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q)}`;
+    html+=`${i+1}. <b>${s.n} - ${s.loc}</b>\n<a href="${gps}" target="_blank">👉 TOCÁ ACÁ - GPS A ${s.n}</a>\n<a href="${maps}" target="_blank">👉 Ver en Google Maps</a>\n\n`;
+  });
+  html+=`Decime el número o el departamento que querés visitar, por ejemplo "Fecovita en San Martín" y te doy hospedajes cerca de esa sede y 3 bodegas cercanas con tour.`;
+  return html;
+}
+const LOCALIDAD_BODEGA={
+"luigi bosca":"Luján de Cuyo","trivento":"Maipú","rutini":"Maipú","lagarde":"Luján de Cuyo","alta vista":"Luján de Cuyo","belasco de baquedano":"Luján de Cuyo","kaiken":"Luján de Cuyo","ojo de agua":"Luján de Cuyo","foster":"Luján de Cuyo","renacer":"Luján de Cuyo","piedra negra":"Luján de Cuyo","dona paula":"Luján de Cuyo","santa julia":"Maipú","familia schroeder":"Maipú","tempus":"Maipú","caro":"Maipú","laur":"Maipú","viniterra":"Maipú","finca la anita":"Maipú","hinojosa":"Maipú","tonel":"Maipú","mendoza vineyards":"Luján de Cuyo","altaluvia":"Tupungato","salentein":"Tunuyán","gimenez riili":"Tunuyán","atamisque":"Tunuyán","la celia":"San Carlos","zuccardi piedra infinita":"San Carlos","bianchi":"San Rafael","la abeja":"San Rafael","suter":"San Rafael","goyenechea":"San Rafael","faraon":"General Alvear","jorge rubio":"General Alvear","sinfin":"Junín","las canas":"Rivadavia","familia zuccardi":"Santa Rosa","los toneles":"Guaymallén","domaine bousquet":"Tupungato","andina":"Tupungato","sophenia":"Tupungato"
+};
+function localidadDeBodega(nombreNormalizado){ for(let k in LOCALIDAD_BODEGA){ if(nombreNormalizado.includes(k)) return LOCALIDAD_BODEGA[k]; } return null; }
+function hospedajesCercaDe(nombre, localidad){
+  let base = [];
+  if(localidad==="Luján de Cuyo") base=[{n:"Hotel Entre Cielos Luján de Cuyo",d:"Hotel boutique - Viñedos, el más buscado en Luján"},{n:"Posada Cavieres Luján de Cuyo",d:"Posada boutique - Chacras de Coria"},{n:"Hotel Luján de Cuyo",d:"Hotel - Centro Luján, cerca de bodegas"}];
+  else if(localidad==="Maipú") base=[{n:"Hotel Esplendor Maipú",d:"Hotel - Maipú, cerca de bodegas"},{n:"Hotel Raíces Aconcagua Maipú",d:"Hotel - Maipú"},{n:"Cabañas Maipú",d:"Cabañas 4 personas - Viñedos"}];
+  else if(localidad==="San Rafael") base=[{n:"Hotel Tower Inn & Suites San Rafael",d:"Hotel 4 estrellas - Centro"},{n:"Cabañas Valle Grande San Rafael",d:"Cabañas 6 personas - Río Atuel"},{n:"Hotel Kalton San Rafael",d:"Hotel - Centro"}];
+  else if(localidad==="Tunuyán"||localidad==="Tupungato"||localidad==="San Carlos") base=[{n:"Cabañas Valle de Uco",d:"Cabañas 6 personas - Viñedos"},{n:"Hotel Valle de Uco Tunuyán",d:"Hotel - Valle de Uco"},{n:"Cabañas Manzano Histórico",d:"Cabañas 4 personas - Montaña"}];
+  else if(localidad==="San Martín"||localidad==="Junín"||localidad==="Rivadavia"||localidad==="Santa Rosa"||localidad==="La Paz") base=[{n:"Hotel San Martín Mendoza",d:"Hotel - Centro San Martín, Este"},{n:"Cabañas Junín Mendoza",d:"Cabañas 4 personas - Este"},{n:"Departamento San Martín Centro",d:"Depto 4 personas - Este"}];
+  else base=[{n:"Hotel Diplomatic Mendoza",d:"Hotel 5 estrellas - Ciudad"},{n:"Departamento Ciudad de Mendoza Centro",d:"Depto 4 personas - Peatonal"},{n:"Cabañas Chacras de Coria",d:"Cabañas 6 personas - Parrilla y pileta"}];
+  let html=`\n\n<b>Cerca de ${nombre} dispones de estos hospedajes:</b>\n\n`;
+  base.forEach((h,i)=>{ let maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.n+" "+localidad+" Mendoza")}`; let booking=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(h.n+" "+localidad)}`; html+=`${i+1}. <b>${h.n}</b>\n${h.d}\n<a href="${maps}" target="_blank">👉 Ver en Google Maps</a>\n<a href="${booking}" target="_blank">👉 Ver disponibilidad y reservar</a>\n\n`; });
+  return html;
+}
 function bodegasCercanasConTour(nombre, localidad){
   let lista = BODEGAS.filter(b=>b[1]===localidad).slice(0,3);
   if(lista.length===0) lista = BODEGAS.slice(0,3);
   esperandoBodegas = lista;
   let html=`\n<b>Si no hay tour en ${nombre}, en ${localidad} tenés estas 3 con tour disponible:</b>\n\n`;
-  lista.forEach((b,i)=>{
-    let gps=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b[2])}&travelmode=driving`;
-    let pagina=`https://www.google.com/search?q=${encodeURIComponent(b[0]+" "+b[1]+" Mendoza tour visita guiada")}`;
-    html+=`${i+1}. <b>${b[0]}</b> - ${b[1]}\n${b[3]}\n<a href="${gps}" target="_blank">👉 GPS a ${b[0]}</a>\n<a href="${pagina}" target="_blank">👉 Página de ${b[0]}</a>\n\n`;
-  });
+  lista.forEach((b,i)=>{ let gps=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b[2])}&travelmode=driving`; let pagina=`https://www.google.com/search?q=${encodeURIComponent(b[0]+" "+b[1]+" Mendoza tour visita guiada")}`; html+=`${i+1}. <b>${b[0]}</b> - ${b[1]}\n${b[3]}\n<a href="${gps}" target="_blank">👉 GPS a ${b[0]}</a>\n<a href="${pagina}" target="_blank">👉 Página de ${b[0]}</a>\n\n`; });
   html+=`Escribí 1, 2 o 3 para abrir el GPS de esa bodega.`;
   return html;
 }
-// NUEVO: bodega fuera del top -> Google + 3 hospedajes + 3 bodegas cercanas con tour. Sin preguntar.
 function mostrarBusquedaGoogle(nombreOriginal){
   let nombre = capitalizar(normalizar(nombreOriginal).replace(/^(quiero ir a|ir a|como llego a|como llegar a|donde queda|bodega|visitar|conocer)\s+/,""));
   if(!nombre) nombre = capitalizar(normalizar(nombreOriginal));
   let nombreNorm = normalizar(nombre);
+  let grupo = buscarGrupoMulti(nombreNorm);
+  if(grupo){ return mostrarGrupoMulti(nombre, grupo); }
   let localidad = localidadDeBodega(nombreNorm);
   let query = nombre + " Mendoza";
   let maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   let gps=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}&travelmode=driving`;
   let google=`https://www.google.com/search?q=${encodeURIComponent(query)}`;
-  esperandoTop5=false; esperandoHotel=null; ultimaZona=localidad;
+  esperandoTop5=false; esperandoHotel=null;
+  if(!localidad){ return `Perfecto, <b>${nombre}</b> te lo busco 👌\n\nAcá tenés la ubicación verídica de Google:\n\n<a href="${gps}" target="_blank">👉 TOCÁ ACÁ - GPS A ${nombre}</a>\n<a href="${maps}" target="_blank">👉 Ver ${nombre} en Google Maps</a>\n<a href="${google}" target="_blank">👉 Ver info, horarios y reseñas de ${nombre}</a>\n\n¿En qué departamento la querés visitar? Decime por ejemplo "${nombre} en Maipú" o "${nombre} en Luján de Cuyo" y te doy hospedajes cerca y 3 bodegas cercanas con tour.`; }
+  ultimaZona=localidad;
   return `Perfecto, <b>${nombre}</b> te lo busco 👌\n\nNo está en mi top guardado, pero acá tenés la ubicación verídica de Google:\n\n<a href="${gps}" target="_blank">👉 TOCÁ ACÁ - GPS A ${nombre}</a>\n<a href="${maps}" target="_blank">👉 Ver ${nombre} en Google Maps</a>\n<a href="${google}" target="_blank">👉 Ver info, horarios y reseñas de ${nombre}</a>${hospedajesCercaDe(nombre, localidad)}${bodegasCercanasConTour(nombre, localidad)}`;
 }
 function mostrarDepto(zona){
@@ -221,7 +252,9 @@ const BODEGAS=[
 ["Bodega Faraón","General Alvear","Bodega Faraon General Alvear","Visita guiada + degustación. En General Alvear, Sur."],
 ["Bodega Las Cañas","Rivadavia","Bodega Las Canas Rivadavia Mendoza","Visita guiada + degustación. En Rivadavia, Este."],
 ["Bodega Casa El Enemigo","Luján de Cuyo","Casa Vigil Chacras de Coria","Visita guiada + almuerzo. Casa Vigil, en Chacras de Coria."],
-["Bodega Trivento","Maipú","Bodega Trivento Maipu Mendoza","Visita guiada + degustación. En Maipú, una de las más grandes de Mendoza."]
+["Bodega Trivento","Maipú","Bodega Trivento Maipu Mendoza","Visita guiada + degustación. En Maipú, una de las más grandes de Mendoza."],
+["Bodegas Tonel","Maipú","Bodegas Tonel Maipu Mendoza","Visita guiada + degustación. En Maipú."],
+["Bodega Lagarde","Luján de Cuyo","Bodega Lagarde Lujan de Cuyo","Visita guiada + degustación. En Luján de Cuyo."]
 ];
 function buscarBodega(t){for(let b of BODEGAS){if(t.includes(normalizar(b[0]).replace("bodega ",""))||t.includes(normalizar(b[0]))) return b;} return null;}
 function mostrarBodegas(zona){
@@ -272,11 +305,7 @@ function mostrarHospedajePorTipo(tipo, zona){
   listaHospedajeActual = lista; tipoHospedaje = tipo; zonaHospedaje = z; esperandoTipoHospedaje=false; esperandoTop5=false; esperandoBodegas=null; esperandoHotel=z; ultimaZona=z;
   let nombreTipo = tipo==="cabana" ? "cabaña" : tipo;
   let html = `<b>🏨 ${nombreTipo.charAt(0).toUpperCase()+nombreTipo.slice(1)} en ${z} - Mejor disponibilidad</b>\n\n`;
-  lista.forEach((h,i)=>{
-    let maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.n+" "+z+" Mendoza")}`;
-    let booking=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(h.n+" "+z)}`;
-    html+=`${i+1}. <b>${h.n}</b>\n${h.d}\n${h.p}\n✅ Disponible\n<a href="${maps}" target="_blank">👉 Ver ubicación en Google Maps</a>\n<a href="${booking}" target="_blank">👉 Ver disponibilidad y reservar</a>\n\n`;
-  });
+  lista.forEach((h,i)=>{ let maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.n+" "+z+" Mendoza")}`; let booking=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(h.n+" "+z)}`; html+=`${i+1}. <b>${h.n}</b>\n${h.d}\n${h.p}\n✅ Disponible\n<a href="${maps}" target="_blank">👉 Ver ubicación en Google Maps</a>\n<a href="${booking}" target="_blank">👉 Ver disponibilidad y reservar</a>\n\n`; });
   html+=`Escribí 1, 2 o 3 para elegir uno de estos 3.`;
   return html;
 }
@@ -377,8 +406,27 @@ async function responder(original){
   }
   if(/^\d+$/.test(t)){ mostrarBot(`Escribí la localidad que querés, por ejemplo: Lavalle, Tupungato o Laguna del Diamante.`); return; }
   esperandoTop5=false;
+  // NUEVO: botón / palabra HOSPEDAJE -> borra todo y pregunta localidad. Nunca buscar "Hospedaje" en Google.
+  if(t==="hospedaje" || t==="hospedajes" || t==="quiero hospedaje" || t==="busco hospedaje" || t==="donde hospedarme" || t==="necesito hospedaje"){
+    ultimaZona=null; zonaHospedaje=null; ultimoTema=null; esperandoBodegas=null; esperandoHotel=null; listaHospedajeActual=null; esperandoTipoHospedaje=false; esperandoLocalidadHospedaje=true;
+    mostrarBot(`¿En qué localidad deseas hospedarte?`); return;
+  }
+  // Si estamos esperando la localidad de hospedaje, esa respuesta es un departamento
+  if(esperandoLocalidadHospedaje){
+    let z = detectarZona(t);
+    if(z){ mostrarBot(mostrarHospedajeCompleto(z)); return; }
+    mostrarBot(`¿En qué localidad deseas hospedarte? Decime por ejemplo: San Rafael, Luján de Cuyo, Maipú, Tunuyán o Ciudad de Mendoza.`); return;
+  }
   let esDondeIr = t.includes("donde ir") || t.includes("a donde ir") || t.includes("donde puedo ir") || t.includes("no se a donde ir") || t.includes("no se donde ir") || t.includes("otro lugar") && (t.includes("recomienda")||t.includes("recomendas")||t.includes("recomiendas")) || t.includes("algun otro lugar") || t.includes("algun lugar");
   if(esDondeIr){ mostrarDondeIr(); return; }
+  let grupoDetectado = buscarGrupoMulti(t);
+  let zonaDetectadaTemp = detectarZona(t);
+  if(grupoDetectado && zonaDetectadaTemp){
+    let sede = grupoDetectado.sedes.find(s=>s.loc===zonaDetectadaTemp);
+    if(sede){ mostrarBot(mostrarBusquedaGoogle(sede.n)); return; }
+    mostrarBot(mostrarGrupoMulti(capitalizar(grupoDetectado.clave), grupoDetectado)); return;
+  }
+  if(grupoDetectado){ mostrarBot(mostrarGrupoMulti(capitalizar(grupoDetectado.clave), grupoDetectado)); return; }
   let matchIr = t.match(/(?:quiero ir a|ir a|como llego a|como llegar a|donde queda|visitar|conocer)\s+(.+)/);
   let matchBodega = t.match(/(?:bodega)\s+(.+)/);
   let nombreBuscado = null;
@@ -389,7 +437,7 @@ async function responder(original){
     if(limpio && limpio.length>=3){
       let bodegaEncontrada = buscarBodega(t);
       let zonaEncontrada = detectarZona(t);
-      if(bodegaEncontrada){ mostrarBot(mostrarDetalleBodega(bodegaEncontrada)); return; }
+      if(bodegaEncontrada && !zonaEncontrada){ mostrarBot(mostrarDetalleBodega(bodegaEncontrada)); return; }
       if(zonaEncontrada && t===normalizar(zonaEncontrada)){ mostrarBot(mostrarDepto(zonaEncontrada)); return; }
       mostrarBot(mostrarBusquedaGoogle(nombreBuscado)); return;
     }
@@ -398,11 +446,9 @@ async function responder(original){
   let esVisita = t.includes("visita guiada") || t.includes("visita") || t.includes("a ver la visita") || t.includes("tour");
   if(esVisita && ultimaBodega && !bodegaMencionada){ mostrarBot(mostrarDetalleBodega(ultimaBodega)); return; }
   if(bodegaMencionada){ mostrarBot(mostrarDetalleBodega(bodegaMencionada)); return; }
-  // Si escribe solo el nombre de una bodega fuera del top, ej: "Luigi bosca" -> Google + hospedajes + cercanas con tour
   if(t.length>=3 && !t.includes("hola") && !t.includes("gracias") && !t.includes("vino") && !t.includes("bodega")){
     let zonaSola = detectarZona(t);
     if(!zonaSola){
-      // Es un nombre propio / lugar desconocido -> tratarlo como bodega/lugar fuera del top
       let esFraseComun = ["donde ir","que hacer","donde dormir","donde quedarme","como llego","quiero ir"].some(f=>t.includes(f));
       if(!esFraseComun && t.split(" ").length<=4){
         mostrarBot(mostrarBusquedaGoogle(original)); return;
@@ -424,17 +470,18 @@ async function responder(original){
   let esSi=(t==="si"||t==="sii"||t.startsWith("si ")||t.startsWith("dale")||t==="dale"||t.includes("armame"));
   let esCircuito=t.includes("circuito")||t.includes("gps")||t.includes("kilometros")||t.includes("km")||t.includes("clima")||t.includes("temperatura");
   let esVino=t.includes("vino")||t.includes("bodega")||t.includes("degustacion")||t.includes("malbec")||t.includes("caminos del vino")||t.includes("caminos");
+  // Hospedaje con localidad en la misma frase, ej: "hospedaje en San Rafael" -> directo completo
   let esHosp=t.includes("hospedaje")||t.includes("hospedarme")||t.includes("dormir")||t.includes("alojamiento")||t.includes("alquiler")||t.includes("donde dormir")||t.includes("donde quedarme");
+  if(esHosp && zd){ mostrarBot(mostrarHospedajeCompleto(zd)); return; }
+  if(esHosp && !zd && !tipoDetectado){
+    ultimaZona=null; zonaHospedaje=null; esperandoBodegas=null; esperandoHotel=null; esperandoTipoHospedaje=false; esperandoLocalidadHospedaje=true;
+    mostrarBot(`¿En qué localidad deseas hospedarte?`); return;
+  }
   let esCercaAlquiler = t.includes("cerca de donde")||t.includes("cerca de mi alquiler")||t.includes("cerca de donde voy a alquilar")||t.includes("cerca de donde alquilo")||t.includes("cerca de donde me hospedo")||t.includes("cerca de mi hospedaje");
   if(esCercaAlquiler && esVino){ mostrarBot(mostrarBodegasCerca(zonaHospedaje || ultimaZona)); return; }
   if(esCercaAlquiler){ mostrarBot(mostrarBodegasCerca(zonaHospedaje || ultimaZona)); return; }
   if(t.includes("bodega") && !bodegaMencionada){
     mostrarBot(mostrarBusquedaGoogle(original)); return;
-  }
-  if(esHosp && !tipoDetectado){
-    esperandoTipoHospedaje=true; esperandoBodegas=null; esperandoHotel=null; listaHospedajeActual=null; zonaHospedaje = zd || zonaHospedaje || ultimaZona || null; ultimoTema="hospedaje";
-    let zTxt = zonaHospedaje ? ` en ${zonaHospedaje}` : ` en Mendoza`;
-    mostrarBot(`¿Qué te gustaría para hospedarte${zTxt}?\nUn hotel, cabaña, departamento.`); return;
   }
   if(esHosp && tipoDetectado){
     let z = zd || zonaHospedaje || ultimaZona || "Mendoza";
